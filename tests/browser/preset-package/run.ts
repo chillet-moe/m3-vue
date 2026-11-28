@@ -3,18 +3,20 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { build, preview } from 'vite';
+import { build, createServer, preview } from 'vite';
 import { chromium } from 'playwright';
 import { m3ColorThemes } from '@chillet/m3-vue/vite';
 import { createColorTheme } from '@chillet/m3-vue/theme';
 const outDir = await mkdtemp(resolve(tmpdir(), 'm3-preset-consumer-'));
 const root = resolve('tests/browser/preset-package');
+const themes = { 'warning-theme': '#b3261e' };
+const dynamic = createColorTheme(themes['warning-theme']);
 try {
   const bundle = await build({
     configFile: false,
     root,
     logLevel: 'error',
-    plugins: [m3ColorThemes({ 'warning-theme': '#b3261e' })],
+    plugins: [m3ColorThemes(themes)],
     build: { outDir, emptyOutDir: true },
   });
   assert('output' in bundle);
@@ -49,7 +51,6 @@ try {
     assert.equal(await page.getByRole('textbox', { name: 'Name' }).count(), 1);
     const button = page.getByRole('button', { name: 'Delete' });
     assert.equal(await button.getAttribute('style'), null);
-    const dynamic = createColorTheme('#b3261e');
     // Compare actual paint against the runtime binding for the same seed and preset.
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
@@ -75,6 +76,31 @@ try {
       assert.equal(colors.fill, colors.runtimeColor);
     }
     assert.equal(await page.locator('[data-scope="text-field"] label, [data-scope="text-field"] legend').count(), 0);
+    const dev = await createServer({
+      configFile: false,
+      root,
+      plugins: [m3ColorThemes(themes)],
+      server: { host: '127.0.0.1', port: 0 },
+    });
+    try {
+      await dev.listen();
+      const url = dev.resolvedUrls!.local[0]!;
+      const token = '--md-ref-palette-primary40';
+      await page.goto(url);
+      const value = await button.evaluate((el, token) => getComputedStyle(el).getPropertyValue(token).trim(), token);
+      assert.equal(value, dynamic.style[token]);
+
+      const direct = await fetch(new URL('/@id/__x00__virtual:m3-color-themes.css?direct', url), {
+        headers: { Accept: 'text/css' },
+      });
+      assert.equal(direct.status, 200);
+      assert.match(direct.headers.get('content-type') ?? '', /^text\/css\b/i);
+      const css = await direct.text();
+      assert.ok(css.includes('.warning-theme'));
+      assert.ok(css.includes(`${token}: ${dynamic.style[token]}`));
+    } finally {
+      await dev.close();
+    }
     console.log('Published compact preset and static theme class passed, including light/dark runtime theme parity.');
   } finally {
     await browser.close();
