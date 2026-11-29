@@ -23,6 +23,7 @@ const props = ref({
   size: 'medium',
   labelClearance: undefined,
   labelBehavior: undefined,
+  labelTooltip: undefined,
   disabled: false,
   required: false,
   supportingText: 'Supporting text',
@@ -53,7 +54,7 @@ default from `fieldContextKey`; it is additive with any parent gap. See the
   </div>
 </DemoContainer>
 
-Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` only as an accessible-name fallback. See [Field layout](../guides/field-layout#label-behavior) for custom label layouts.
+Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` as an accessible-name fallback. Enable `label-tooltip` to show the external label on hover or focus. See [Field layout](../guides/field-layout#label-behavior) for labeling and tooltip defaults.
 
 ## Examples
 

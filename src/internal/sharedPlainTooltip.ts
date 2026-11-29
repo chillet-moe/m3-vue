@@ -146,7 +146,9 @@ function createRuntime(document: Document, onEmpty: () => void): Runtime {
     const activeElement = document.activeElement;
     let keyboardFocused = false;
     try {
-      keyboardFocused = Boolean(activeElement && trigger.contains(activeElement) && trigger.matches(':focus-visible'));
+      keyboardFocused = Boolean(
+        activeElement && trigger.contains(activeElement) && activeElement.matches(':focus-visible'),
+      );
     } catch {}
 
     try {

@@ -16,6 +16,8 @@ export type FieldLabelBehavior = 'floating' | 'external';
 export interface FieldContext {
   /** Whether fields render a floating label or leave visible labeling to the parent. */
   labelBehavior?: MaybeRef<FieldLabelBehavior | undefined>;
+  /** Show the external label on hover or focus. */
+  labelTooltip?: MaybeRef<boolean | undefined>;
   /** Default size for single-line field controls. */
   size?: MaybeRef<TextFieldSize | undefined>;
   /** Default block-start clearance reserved for floating labels in this component subtree. */

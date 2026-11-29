@@ -54,6 +54,18 @@ External labels belong to the parent layout. Arrange them above or beside fields
 
 <FieldLabelLayouts />
 
+### Label tooltips in compact toolbars
+
+A toolbar can show just the current value, such as `mm`, and reveal the field’s purpose on hover or keyboard focus. Press Escape to dismiss the tooltip. Select and Combobox hide it while their listbox is open.
+
+```vue
+<Select v-model="unit" :options="units" label="Coordinate unit" label-behavior="external" label-tooltip />
+```
+
+Label tooltips are off by default in both presets. Set `fieldLabelTooltip: true` in `M3VuePlugin` for the application, or override the default for one subtree with `provide(fieldContextKey, { ...inject(fieldContextKey, {}), labelTooltip: true })`. Spreading the inherited context preserves its other field settings. Both defaults accept a boolean or a reactive ref. An instance can enable the tooltip with `label-tooltip` or disable an inherited tooltip with `:label-tooltip="false"`.
+
+Only external labels use this tooltip. Its text comes from the first nonblank value of `label` and the explicit `aria-label`. If both are blank, the field skips the tooltip. The accessible naming rules above still apply.
+
 ## Layout gap tokens
 
 Use these tokens in the parent grid or flex layout:

@@ -27,6 +27,7 @@ const props = ref({
   size: 'medium',
   labelClearance: undefined,
   labelBehavior: undefined,
+  labelTooltip: undefined,
   disabled: false,
   required: false,
   placeholder: 'Choose an option',
@@ -56,7 +57,7 @@ default from `fieldContextKey`; it adds to any parent gap. See the
 
 <ApiTable component="Select" v-model="props" :exclude="['options', 'multiple']" />
 
-Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` only as an accessible-name fallback. See [Field layout](../guides/field-layout#label-behavior) for custom label layouts.
+Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` as an accessible-name fallback. Enable `label-tooltip` to show the external label on hover or focus. See [Field layout](../guides/field-layout#label-behavior) for labeling and tooltip defaults.
 
 ## Menu Appearance
 

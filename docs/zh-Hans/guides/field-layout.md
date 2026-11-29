@@ -54,6 +54,18 @@ compact 预设选择 small 字段和 small 按钮：在根字号为 16px 时，�
 
 <FieldLabelLayouts />
 
+### 紧凑工具栏中的标签工具提示
+
+工具栏可以只显示当前值（例如 `mm`），并在悬停或键盘聚焦时显示字段用途。按 Escape 可关闭工具提示。Select 和 Combobox 会在列表框打开时隐藏工具提示。
+
+```vue
+<Select v-model="unit" :options="units" label="坐标单位" label-behavior="external" label-tooltip />
+```
+
+两种预设中的标签工具提示默认均为关闭。可在 `M3VuePlugin` 中设置 `fieldLabelTooltip: true` 作为应用默认值，或使用 `provide(fieldContextKey, { ...inject(fieldContextKey, {}), labelTooltip: true })` 为子树覆盖默认值。展开继承的上下文可保留其他字段设置。两个默认值都接受布尔值或响应式 ref。实例可通过 `label-tooltip` 启用工具提示，或通过 `:label-tooltip="false"` 禁用继承的工具提示。
+
+此工具提示仅用于外部标签。其文本取自 `label` 和显式设置的 `aria-label` 中第一个非空白值。两者都为空时，字段不会显示工具提示。以上无障碍命名规则仍然适用。
+
 ## 布局间距 token
 
 在父级 grid 或 flex 布局中使用以下 token：

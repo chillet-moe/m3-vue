@@ -22,6 +22,8 @@ export type M3FieldOptions = {
   fieldSize?: FieldContext['size'];
   /** Default label presentation for TextField, Select and Combobox. */
   fieldLabelBehavior?: FieldContext['labelBehavior'];
+  /** Show tooltips for external field labels. Defaults to false. */
+  fieldLabelTooltip?: FieldContext['labelTooltip'];
 };
 
 /** Installs appearance defaults, providing each context once so shape and size coexist. */
@@ -33,8 +35,13 @@ export function installM3StyleDefaults(
   if (options.rowSize !== undefined) app.provide(rowSizeContextKey, options.rowSize);
   if (options.appearance !== undefined) app.provide(appearanceContextKey, { appearance: options.appearance });
   if (options.shape !== undefined) app.provide(shapeContextKey, options.shape);
-  if (options.fieldSize !== undefined || options.fieldLabelBehavior !== undefined) {
-    app.provide(fieldContextKey, { size: options.fieldSize, labelBehavior: options.fieldLabelBehavior });
+  const { fieldSize, fieldLabelBehavior, fieldLabelTooltip } = options;
+  if (fieldSize !== undefined || fieldLabelBehavior !== undefined || fieldLabelTooltip !== undefined) {
+    app.provide(fieldContextKey, {
+      size: fieldSize,
+      labelBehavior: fieldLabelBehavior,
+      labelTooltip: fieldLabelTooltip,
+    });
   }
 
   if (options.buttonDefaults !== undefined) {

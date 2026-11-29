@@ -2,6 +2,7 @@
 import { useShape, type M3Shape } from '@/styles/shape';
 import type { StyleValue } from 'vue';
 defineOptions({ inheritAttrs: false });
+import vTooltip, { type TooltipConfig } from '@/directives/Tooltip/vTooltip';
 import { isHTMLTag } from '@/internal/elementEnvironment';
 
 import { computed, inject, mergeProps, ref, unref, useAttrs, useId, useSlots, watch } from 'vue';
@@ -39,6 +40,9 @@ type TextFieldSharedProps = {
 
   /** Floating label or externally arranged visible label; label remains an accessible-name fallback. */
   labelBehavior?: FieldLabelBehavior;
+
+  /** Show the external label on hover or focus. Inherits the field default. */
+  labelTooltip?: boolean;
 
   /** Optional explicit id for native control element. */
   id?: string;
@@ -129,6 +133,7 @@ const { messages } = useM3Locale();
 
 const props = withDefaults(defineProps<TextFieldProps>(), {
   label: undefined,
+  labelTooltip: undefined,
   id: undefined,
   as: 'input',
   size: undefined,
@@ -206,6 +211,15 @@ const invalid = computed(() => Boolean(props.error));
 const rootRef = ref<HTMLDivElement>();
 const containerRef = ref<HTMLDivElement>();
 const pickerOpen = ref(false);
+const labelTooltip = computed<TooltipConfig | undefined>(() => {
+  const enabled = props.labelTooltip ?? unref(fieldContext?.labelTooltip);
+  if (!enabled || labelBehavior.value !== 'external' || pickerOpen.value) return undefined;
+
+  const ariaLabel = attrs['aria-label'];
+  const content = props.label?.trim() || (typeof ariaLabel === 'string' ? ariaLabel.trim() : '');
+  return content ? { content, interactive: false, triggerAria: 'none' } : undefined;
+});
+
 const normalizedInputType = computed(() => props.type.toLowerCase());
 const pickerKind = computed(() => {
   if (props.as !== 'input') return undefined;
@@ -401,7 +415,13 @@ defineExpose({
     :data-picker="pickerKind"
     :style="[labelClearanceStyle, attrs.style as StyleValue]"
   >
-    <div ref="containerRef" :class="'m3-text-field-container'" data-scope="text-field" data-part="container">
+    <div
+      ref="containerRef"
+      v-tooltip="labelTooltip"
+      :class="'m3-text-field-container'"
+      data-scope="text-field"
+      data-part="container"
+    >
       <label
         v-if="props.label && labelBehavior === 'floating'"
         :class="'m3-text-field-label'"

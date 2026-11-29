@@ -70,6 +70,9 @@ export type SelectProps = {
   /** Floating label or externally arranged visible label; label remains an accessible-name fallback. */
   labelBehavior?: FieldLabelBehavior;
 
+  /** Show the external label on hover or focus. Inherits the field default. */
+  labelTooltip?: boolean;
+
   /** Optional explicit id for the trigger element. */
   id?: string;
 
@@ -155,6 +158,7 @@ const generatedId = useId();
 
 const props = withDefaults(defineProps<SelectProps>(), {
   label: undefined,
+  labelTooltip: undefined,
   id: undefined,
   supportingText: undefined,
   error: undefined,
@@ -426,6 +430,7 @@ provideShape(() => props.shape);
         class="m3-select-field"
         :label="props.label"
         :label-behavior="labelBehavior"
+        :label-tooltip="open ? false : props.labelTooltip"
         :supporting-text="props.supportingText"
         :error="fieldError"
         :disabled="props.disabled"

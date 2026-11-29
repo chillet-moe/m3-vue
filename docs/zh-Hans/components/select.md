@@ -27,6 +27,7 @@ const props = ref({
   size: 'medium',
   labelClearance: undefined,
   labelBehavior: undefined,
+  labelTooltip: undefined,
   disabled: false,
   required: false,
   placeholder: 'Choose an option',
@@ -53,7 +54,7 @@ Select 提供锚定菜单以供选择一个或多个选项，并支持可选图�
 
 <ApiTable component="Select" v-model="props" :exclude="['options', 'multiple']" />
 
-标签遵循共享的 `fieldLabelBehavior` 默认值（`floating`；compact 中为 `external`）。可用 `label-behavior` 覆盖。External 模式不显示内置标签和描边缺口，不应用 `labelClearance`，且仅将 `label` 用作无障碍名称的回退值。自定义标签布局请参阅[字段布局](../guides/field-layout#标签行为)。
+标签遵循共享的 `fieldLabelBehavior` 默认值（`floating`；compact 中为 `external`）。可用 `label-behavior` 覆盖。External 模式不显示内置标签和描边缺口，不应用 `labelClearance`，并将 `label` 用作无障碍名称的回退值。启用 `label-tooltip` 后，悬停或聚焦时会显示外部标签。有关标签和工具提示默认值，请参阅[字段布局](../guides/field-layout#标签行为)。
 
 ## 菜单外观
 

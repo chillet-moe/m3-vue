@@ -6,7 +6,7 @@ import type { SelectModelValue, SelectOption, SelectProps } from '@/components/S
 
 export type ComboboxProps = Omit<SelectProps, 'filterable'>;
 
-const props = withDefaults(defineProps<ComboboxProps>(), { showSelectedIcon: undefined });
+const props = withDefaults(defineProps<ComboboxProps>(), { showSelectedIcon: undefined, labelTooltip: undefined });
 // Vue forwards attrs to Select. Cache the declared props across attribute-only updates.
 const forwardedProps = computed(() => ({ ...props }));
 
