@@ -300,7 +300,6 @@ const shape = useShape(() => props.shape);
   >
     <input
       v-if="props.name"
-      data-scope="input-otp"
       data-part="native"
       type="hidden"
       :name="props.name"
@@ -314,7 +313,6 @@ const shape = useShape(() => props.shape);
       :key="index"
       :ref="(el) => setInputRef(el, index)"
       class="m3-input-otp-input"
-      data-scope="input-otp"
       data-part="input"
       :data-filled="characters[index] ? 'true' : 'false'"
       :type="props.mask ? 'password' : 'text'"

@@ -16,6 +16,7 @@
     --md-dialog-container-elevation: initial;
     --md-dialog-container-shape: initial;
     --md-dialog-container-width: initial;
+    --md-dialog-container-height: initial;
     --md-dialog-content-visual-overflow-inset: initial;
     --md-dialog-headline-color: initial;
     --md-dialog-headline-font: initial;
@@ -41,6 +42,7 @@
     --_dialog-container-elevation: var(--md-dialog-container-elevation, var(--md-overlay-modal-elevation));
     --_dialog-container-shape: var(--md-dialog-container-shape, var(--_shape-radius, var(--md-shape-overlay)));
     --_dialog-container-width: var(--md-dialog-container-width, 35rem);
+    --_dialog-container-height: var(--md-dialog-container-height, auto);
     --_dialog-content-visual-overflow-inset: var(--md-dialog-content-visual-overflow-inset, 0.5rem);
     --_dialog-with-icon-icon-size: var(--md-dialog-with-icon-icon-size, 1.5rem);
     --_dialog-with-icon-icon-color: var(--md-dialog-with-icon-icon-color, var(--md-sys-color-secondary));
@@ -125,7 +127,8 @@
     flex-direction: column;
     gap: --density-space(16, 8, 2);
 
-    inline-size: min(var(--_dialog-container-width), calc(100vi - 3rem));
+    inline-size: var(--_dialog-container-width);
+    block-size: var(--_dialog-container-height);
     min-inline-size: min(17.5rem, calc(100vi - 3rem));
     max-inline-size: calc(100vi - 3rem);
     max-block-size: calc(100vb - 3rem);
@@ -196,7 +199,7 @@
     --_scrollbar-content-color: var(--_dialog-supporting-text-color);
     @apply surface-scrollbar;
 
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     min-block-size: 0;
     margin-block: calc(-1 * var(--_dialog-content-visual-overflow-inset));
     padding-block: var(--_dialog-content-visual-overflow-inset);

@@ -111,11 +111,11 @@ const handleKeydown = (event: KeyboardEvent) => {
     @click="handleClick"
     @keydown="handleKeydown"
   >
-    <span class="m3-tab-content" data-scope="tabs" data-part="trigger-content">
-      <span v-if="$slots.icon" class="m3-tab-icon" data-scope="tabs" data-part="trigger-icon">
+    <span class="m3-tab-content" data-part="trigger-content">
+      <span v-if="$slots.icon" class="m3-tab-icon" data-part="trigger-icon">
         <slot name="icon" :active="active" />
       </span>
-      <span class="m3-tab-label" data-scope="tabs" data-part="trigger-label">
+      <span class="m3-tab-label" data-part="trigger-label">
         <slot :active="active" />
       </span>
     </span>

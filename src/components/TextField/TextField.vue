@@ -415,26 +415,19 @@ defineExpose({
     :data-picker="pickerKind"
     :style="[labelClearanceStyle, attrs.style as StyleValue]"
   >
-    <div
-      ref="containerRef"
-      v-tooltip="labelTooltip"
-      :class="'m3-text-field-container'"
-      data-scope="text-field"
-      data-part="container"
-    >
+    <div ref="containerRef" v-tooltip="labelTooltip" :class="'m3-text-field-container'" data-part="container">
       <label
         v-if="props.label && labelBehavior === 'floating'"
         :class="'m3-text-field-label'"
-        data-scope="text-field"
         data-part="label"
         :for="inputId"
         >{{ props.label }}</label
       >
 
-      <span v-if="slots.leading" :class="'m3-text-field-leading-slot'" data-scope="text-field" data-part="leading">
+      <span v-if="slots.leading" :class="'m3-text-field-leading-slot'" data-part="leading">
         <slot name="leading" />
       </span>
-      <span v-if="slots.prefix" :class="'m3-text-field-prefix-slot'" data-scope="text-field" data-part="prefix">
+      <span v-if="slots.prefix" :class="'m3-text-field-prefix-slot'" data-part="prefix">
         <slot name="prefix" />
       </span>
 
@@ -443,7 +436,6 @@ defineExpose({
         ref="controlRef"
         v-model="nativeControlValue"
         class="m3-text-field-input m3-text-field-textarea"
-        data-scope="text-field"
         data-part="input"
         v-bind="controlBindings()"
       />
@@ -452,20 +444,14 @@ defineExpose({
         ref="controlRef"
         v-model="nativeControlValue"
         class="m3-text-field-input"
-        data-scope="text-field"
         data-part="input"
         v-bind="controlBindings()"
       />
 
-      <span v-if="slots.suffix" :class="'m3-text-field-suffix-slot'" data-scope="text-field" data-part="suffix">
+      <span v-if="slots.suffix" :class="'m3-text-field-suffix-slot'" data-part="suffix">
         <slot name="suffix" />
       </span>
-      <span
-        v-if="slots.trailing || pickerKind"
-        :class="'m3-text-field-trailing-slot'"
-        data-scope="text-field"
-        data-part="trailing"
-      >
+      <span v-if="slots.trailing || pickerKind" :class="'m3-text-field-trailing-slot'" data-part="trailing">
         <slot name="trailing" />
         <IconButton
           v-if="pickerKind"
@@ -479,7 +465,7 @@ defineExpose({
         />
       </span>
 
-      <fieldset :class="'m3-text-field-outline'" data-scope="text-field" data-part="outline" aria-hidden="true">
+      <fieldset :class="'m3-text-field-outline'" data-part="outline" aria-hidden="true">
         <legend v-if="props.label && labelBehavior === 'floating'">{{ props.label }}</legend>
       </fieldset>
     </div>
@@ -488,7 +474,6 @@ defineExpose({
       v-if="supportingMessage || slots.supporting"
       :id="supportingId"
       :class="'m3-text-field-supporting'"
-      data-scope="text-field"
       data-part="supporting"
       aria-live="polite"
     >

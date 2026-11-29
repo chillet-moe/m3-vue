@@ -55,7 +55,7 @@ defineSlots<{
     :aria-hidden="hidden || !accessibleLabel ? 'true' : undefined"
     :aria-label="accessibleLabel"
   >
-    <span v-if="variant === 'large'" class="m3-badge-label" data-scope="badge" data-part="label">
+    <span v-if="variant === 'large'" class="m3-badge-label" data-part="label">
       <slot>{{ resolvedContent }}</slot>
     </span>
   </span>

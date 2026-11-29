@@ -42,7 +42,6 @@ export function renderPaginationStep(
         'span',
         {
           class: 'm3-pagination-nav-text',
-          'data-scope': 'pagination',
           'data-part': `${direction}-text`,
         },
         text,
@@ -50,7 +49,6 @@ export function renderPaginationStep(
       const icon = h(Icon, {
         name: next ? 'chevron_right' : 'chevron_left',
         class: 'm3-pagination-nav-icon',
-        'data-scope': 'pagination',
         'data-part': `${direction}-icon`,
         'aria-hidden': 'true',
       });

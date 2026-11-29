@@ -119,18 +119,12 @@ const shape = useShape(() => props.shape);
     @keydown="handleKeydown"
     v-bind="pressShapeMorphAttrs"
   >
-    <span
-      v-if="hasIcon()"
-      class="m3-fab-menu-item-icon"
-      data-scope="floating-action-button-menu"
-      data-part="item-icon"
-      aria-hidden="true"
-    >
+    <span v-if="hasIcon()" class="m3-fab-menu-item-icon" data-part="item-icon" aria-hidden="true">
       <Icon v-if="props.icon" :name="props.icon" />
       <slot v-else name="icon" :disabled="disabled" />
     </span>
 
-    <span class="m3-fab-menu-item-label" data-scope="floating-action-button-menu" data-part="item-label">
+    <span class="m3-fab-menu-item-label" data-part="item-label">
       <slot :disabled="disabled" />
     </span>
   </component>

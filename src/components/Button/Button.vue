@@ -116,7 +116,6 @@ const slots = defineSlots<{
     <span
       v-if="props.leadingIcon || slots.leading"
       :class="['m3-button-leading', 'm3-button-icon']"
-      data-scope="button"
       data-part="leading"
     >
       <Icon v-if="props.leadingIcon" :name="props.leadingIcon" :disabled="disabled" />
@@ -130,7 +129,6 @@ const slots = defineSlots<{
     <span
       v-if="props.trailingIcon || slots.trailing"
       :class="['m3-button-trailing', 'm3-button-icon']"
-      data-scope="button"
       data-part="trailing"
     >
       <Icon v-if="props.trailingIcon" :name="props.trailingIcon" :disabled="disabled" />

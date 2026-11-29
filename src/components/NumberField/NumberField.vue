@@ -113,7 +113,6 @@ function onKeydown(event: KeyboardEvent) {
           :key="direction"
           variant="standard"
           :icon="direction === 'increment' ? 'keyboard_arrow_up' : 'keyboard_arrow_down'"
-          data-scope="number-field"
           :data-part="direction"
           :aria-label="messages.numberField[direction]"
           :disabled="next === value"

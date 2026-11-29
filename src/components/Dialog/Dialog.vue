@@ -9,13 +9,17 @@ export type DialogProps = {
   /** Whether clicking the backdrop closes the dialog. */
   closeOnBackdrop?: boolean;
 
-  /** Dialog surface width. Such as '28rem'. */
+  /** Dialog surface width. Such as '28rem', 'auto', or 'fit-content'. */
   width?: string;
+
+  /** Dialog surface height. Such as '36rem' or '720px'. */
+  height?: string;
 };
 
 const props = withDefaults(defineProps<DialogProps>(), {
   closeOnBackdrop: true,
   width: undefined,
+  height: undefined,
 });
 
 const open = defineModel<boolean>('open', { default: false });
@@ -55,7 +59,16 @@ const actionsRef = useTemplateRef<HTMLElement>('actions');
 const headlineId = `dialog-headline-${useId()}`;
 const contentId = `dialog-content-${useId()}`;
 
-const rootStyle = computed<CSSProperties>(() => (props.width ? { '--md-dialog-container-width': props.width } : {}));
+const rootStyle = computed<CSSProperties>(() => {
+  const style: Record<string, string> = {};
+  if (props.width) {
+    style['--md-dialog-container-width'] = props.width;
+  }
+  if (props.height) {
+    style['--md-dialog-container-height'] = props.height;
+  }
+  return style;
+});
 
 const { showModal, close, onBeforeToggle, onCancel, onClose, onBackdropClick } = useNativeDialog({
   dialogRef,
@@ -92,34 +105,20 @@ const shape = useShape(() => props.shape);
     @close="onClose"
     @click="onBackdropClick"
   >
-    <div ref="surface" class="m3-dialog-surface" data-scope="dialog" data-part="surface">
-      <div v-if="$slots.icon" ref="icon" :class="'m3-dialog-icon'" data-scope="dialog" data-part="icon">
+    <div ref="surface" class="m3-dialog-surface" data-part="surface">
+      <div v-if="$slots.icon" ref="icon" :class="'m3-dialog-icon'" data-part="icon">
         <slot name="icon" />
       </div>
 
-      <h2
-        v-if="$slots.headline"
-        :id="headlineId"
-        ref="headline"
-        :class="'m3-dialog-headline'"
-        data-scope="dialog"
-        data-part="headline"
-      >
+      <h2 v-if="$slots.headline" :id="headlineId" ref="headline" :class="'m3-dialog-headline'" data-part="headline">
         <slot name="headline" />
       </h2>
 
-      <div
-        v-if="$slots.default"
-        :id="contentId"
-        ref="content"
-        :class="'m3-dialog-content'"
-        data-scope="dialog"
-        data-part="content"
-      >
+      <div v-if="$slots.default" :id="contentId" ref="content" :class="'m3-dialog-content'" data-part="content">
         <slot />
       </div>
 
-      <div v-if="$slots.actions" ref="actions" :class="'m3-dialog-actions'" data-scope="dialog" data-part="actions">
+      <div v-if="$slots.actions" ref="actions" :class="'m3-dialog-actions'" data-part="actions">
         <slot name="actions" />
       </div>
     </div>

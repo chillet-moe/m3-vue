@@ -118,7 +118,6 @@ const shape = useShape(() => props.shape);
     <input
       v-if="selectable"
       :class="'m3-chip-input'"
-      data-scope="chip"
       data-part="input"
       :type="selectionItem.inputType()"
       :name="selectionItem.inputName()"
@@ -129,29 +128,20 @@ const shape = useShape(() => props.shape);
       @change="handleChange"
     />
 
-    <img
-      v-if="leadingSource === 'avatar'"
-      :src="avatarSrc"
-      class="m3-chip-avatar"
-      data-scope="chip"
-      data-part="avatar"
-      alt=""
-    />
+    <img v-if="leadingSource === 'avatar'" :src="avatarSrc" class="m3-chip-avatar" data-part="avatar" alt="" />
     <Icon
       v-else-if="leadingSource"
       :name="leadingSource === 'icon' ? leadingIcon : selectedIcon || undefined"
       :class="['m3-chip-leading', 'm3-chip-icon']"
-      data-scope="chip"
       data-part="leading"
       aria-hidden="true"
     />
-    <span :class="'m3-chip-content'" data-scope="chip" data-part="content">
-      <span :class="'m3-chip-label'" data-scope="chip" data-part="label"><slot /></span>
+    <span :class="'m3-chip-content'" data-part="content">
+      <span :class="'m3-chip-label'" data-part="label"><slot /></span>
       <Icon
         v-if="hasTrailing && trailingIcon"
         :name="trailingIcon"
         :class="['m3-chip-trailing', 'm3-chip-icon']"
-        data-scope="chip"
         data-part="trailing"
         aria-hidden="true"
       />

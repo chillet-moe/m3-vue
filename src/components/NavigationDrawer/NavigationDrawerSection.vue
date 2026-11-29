@@ -113,7 +113,6 @@ const rowSize = provideRowSize(() => props.size);
       v-state-layer
       v-focus-ring
       class="m3-navigation-drawer-section-trigger m3-state-layer"
-      data-scope="navigation-drawer-section"
       data-part="trigger"
       type="button"
       :disabled="mergedDisabled"
@@ -125,12 +124,7 @@ const rowSize = provideRowSize(() => props.size);
       v-tooltip="tooltip"
       @click="toggle"
     >
-      <span
-        v-if="props.icon || $slots.icon"
-        class="m3-navigation-drawer-section-leading"
-        data-scope="navigation-drawer-section"
-        data-part="leading"
-      >
+      <span v-if="props.icon || $slots.icon" class="m3-navigation-drawer-section-leading" data-part="leading">
         <slot name="icon" v-bind="slotProps">
           <Icon v-if="props.icon" :name="props.icon" class="m3-navigation-drawer-section-icon m3-icon-morph" />
         </slot>
@@ -139,7 +133,6 @@ const rowSize = provideRowSize(() => props.size);
       <span
         v-if="props.label || slots.label"
         class="m3-navigation-drawer-section-label m3-text-morph"
-        data-scope="navigation-drawer-section"
         data-part="label"
       >
         <slot name="label" v-bind="slotProps">{{ props.label }}</slot>
@@ -148,7 +141,6 @@ const rowSize = provideRowSize(() => props.size);
       <Icon
         name="keyboard_arrow_down"
         class="m3-navigation-drawer-section-chevron"
-        data-scope="navigation-drawer-section"
         data-part="chevron"
         aria-hidden="true"
       />
@@ -157,15 +149,10 @@ const rowSize = provideRowSize(() => props.size);
     <div
       :id="contentId"
       class="m3-navigation-drawer-section-content"
-      data-scope="navigation-drawer-section"
       data-part="content"
       :aria-hidden="expanded ? undefined : 'true'"
     >
-      <div
-        class="m3-navigation-drawer-section-content-inner"
-        data-scope="navigation-drawer-section"
-        data-part="content-inner"
-      >
+      <div class="m3-navigation-drawer-section-content-inner" data-part="content-inner">
         <slot v-bind="slotProps" />
       </div>
     </div>

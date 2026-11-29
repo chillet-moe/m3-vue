@@ -72,14 +72,13 @@ const shape = useShape(() => shapeProp);
     aria-atomic="true"
     :aria-labelledby="contentId"
   >
-    <div :id="contentId" :class="'m3-snackbar-content'" data-scope="snackbar" data-part="content">
+    <div :id="contentId" :class="'m3-snackbar-content'" data-part="content">
       <slot />
     </div>
 
     <Button
       v-if="actionLabel || $slots.action"
       :class="'m3-snackbar-action-button'"
-      data-scope="snackbar"
       data-part="action-button"
       variant="text"
       size="small"
@@ -95,7 +94,6 @@ const shape = useShape(() => shapeProp);
     <IconButton
       v-if="dismissible || $slots.dismiss"
       :class="'m3-snackbar-dismiss-button'"
-      data-scope="snackbar"
       data-part="dismiss-button"
       variant="standard"
       size="small"

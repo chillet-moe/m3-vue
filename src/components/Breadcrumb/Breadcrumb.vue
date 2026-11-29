@@ -84,13 +84,12 @@ defineSlots<{
   <nav class="m3-breadcrumb" data-scope="breadcrumb" data-part="root" :aria-label="ariaLabel">
     <slot v-if="$slots.default" />
 
-    <ol v-else class="m3-breadcrumb-list" data-scope="breadcrumb" data-part="list">
+    <ol v-else class="m3-breadcrumb-list" data-part="list">
       <template v-for="({ item, tag, href }, index) in renderedItems" :key="`${item.label}-${index}`">
-        <li class="m3-breadcrumb-item" data-scope="breadcrumb" data-part="item">
+        <li class="m3-breadcrumb-item" data-part="item">
           <span
             v-if="item.ellipsis"
             class="m3-breadcrumb-ellipsis"
-            data-scope="breadcrumb"
             data-part="ellipsis"
             role="img"
             :aria-label="ellipsisLabel"
@@ -106,7 +105,6 @@ defineSlots<{
             :is="tag"
             v-else
             :class="['m3-state-layer', item.current ? 'm3-breadcrumb-page' : 'm3-breadcrumb-link']"
-            data-scope="breadcrumb"
             :data-part="item.current ? 'page' : 'link'"
             :data-disabled="item.disabled ? 'true' : 'false'"
             :href="href"
@@ -126,7 +124,6 @@ defineSlots<{
         <li
           v-if="index < renderedItems.length - 1"
           class="m3-breadcrumb-separator"
-          data-scope="breadcrumb"
           data-part="separator"
           aria-hidden="true"
         >

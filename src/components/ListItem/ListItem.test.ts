@@ -27,10 +27,10 @@ describe('ListItem', () => {
     await nextTick();
 
     const root = container.querySelector<HTMLElement>('[data-scope="item"][data-part="root"]');
-    const title = container.querySelector<HTMLElement>('[data-scope="item"][data-part="title"]');
-    const description = container.querySelector<HTMLElement>('[data-scope="item"][data-part="description"]');
-    const leading = container.querySelector<HTMLElement>('[data-scope="item"][data-part="leading"]');
-    const trailing = container.querySelector<HTMLElement>('[data-scope="item"][data-part="trailing"]');
+    const title = container.querySelector<HTMLElement>('[data-scope="item"] [data-part="title"]');
+    const description = container.querySelector<HTMLElement>('[data-scope="item"] [data-part="description"]');
+    const leading = container.querySelector<HTMLElement>('[data-scope="item"] [data-part="leading"]');
+    const trailing = container.querySelector<HTMLElement>('[data-scope="item"] [data-part="trailing"]');
 
     expect(root?.tagName).toBe('BUTTON');
     expect(root?.hasAttribute('data-list-group-item')).toBe(true);
@@ -125,8 +125,8 @@ describe('ListItem', () => {
     await nextTick();
 
     const root = container.querySelector<HTMLElement>('[data-scope="item"][data-part="root"]');
-    const leading = container.querySelector<HTMLElement>('[data-scope="item"][data-part="leading"]');
-    const trailing = container.querySelector<HTMLElement>('[data-scope="item"][data-part="trailing"]');
+    const leading = container.querySelector<HTMLElement>('[data-scope="item"] [data-part="leading"]');
+    const trailing = container.querySelector<HTMLElement>('[data-scope="item"] [data-part="trailing"]');
 
     expect(root?.dataset.selected).toBe('true');
     expect(root?.getAttribute('aria-current')).toBe('page');

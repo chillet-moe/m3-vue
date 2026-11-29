@@ -101,29 +101,15 @@ const shape = useShape(() => props.shape);
     @close="onClose"
     @click="onBackdropClick"
   >
-    <h2
-      v-if="$slots.headline"
-      :id="headlineId"
-      ref="headline"
-      class="m3-side-sheet-headline"
-      data-scope="side-sheet"
-      data-part="headline"
-    >
+    <h2 v-if="$slots.headline" :id="headlineId" ref="headline" class="m3-side-sheet-headline" data-part="headline">
       <slot name="headline" />
     </h2>
 
-    <div
-      v-if="$slots.default"
-      :id="contentId"
-      ref="content"
-      class="m3-side-sheet-content"
-      data-scope="side-sheet"
-      data-part="content"
-    >
+    <div v-if="$slots.default" :id="contentId" ref="content" class="m3-side-sheet-content" data-part="content">
       <slot />
     </div>
 
-    <div v-if="$slots.actions" ref="actions" class="m3-side-sheet-actions" data-scope="side-sheet" data-part="actions">
+    <div v-if="$slots.actions" ref="actions" class="m3-side-sheet-actions" data-part="actions">
       <slot name="actions" />
     </div>
   </dialog>

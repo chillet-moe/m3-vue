@@ -116,13 +116,7 @@ watch(locked, (off) => {
         :disabled="locked"
         @click="toggle"
       >
-        <ColorSwatch
-          :value="value"
-          class="m3-color-field-swatch"
-          data-scope="color-field"
-          data-part="preview"
-          aria-hidden="true"
-        />
+        <ColorSwatch :value="value" class="m3-color-field-swatch" data-part="preview" aria-hidden="true" />
       </IconButton>
     </template>
   </TextField>

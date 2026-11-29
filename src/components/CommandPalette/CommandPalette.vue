@@ -149,12 +149,11 @@ function handleKeydown(event: KeyboardEvent) {
     @click="onBackdropClick"
     @cancel="composing && $event.preventDefault()"
   >
-    <label class="palette-search" data-scope="command-palette" data-part="search">
+    <label class="palette-search" data-part="search">
       <Icon class="palette-search-icon" name="search" aria-hidden="true" />
       <input
         v-model="query"
         class="palette-input"
-        data-scope="command-palette"
         data-part="input"
         role="combobox"
         aria-autocomplete="list"
@@ -174,7 +173,6 @@ function handleKeydown(event: KeyboardEvent) {
       :id="listId"
       ref="list"
       class="palette-results"
-      data-scope="command-palette"
       data-part="results"
       role="listbox"
       :aria-label="label ?? messages.commandPalette.label"
@@ -183,7 +181,7 @@ function handleKeydown(event: KeyboardEvent) {
         <CommandPaletteItem v-for="(command, index) in results" :key="command.id" :command="command" :index="index" />
       </slot>
     </div>
-    <div role="status" class="palette-status" data-scope="command-palette" data-part="status">
+    <div role="status" class="palette-status" data-part="status">
       {{ open && !results.length ? messages.commandPalette.noResults : '' }}
     </div>
   </dialog>

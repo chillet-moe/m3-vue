@@ -95,15 +95,15 @@ const rowSize = provideRowSize(() => props.size);
     :data-icon-only="props.iconOnly ? 'true' : undefined"
     :aria-label="props.ariaLabel"
   >
-    <div v-if="$slots.header" class="m3-navigation-drawer-header" data-scope="navigation-drawer" data-part="header">
+    <div v-if="$slots.header" class="m3-navigation-drawer-header" data-part="header">
       <slot name="header" v-bind="slotProps" />
     </div>
 
-    <div class="m3-navigation-drawer-items" data-scope="navigation-drawer" data-part="items">
+    <div class="m3-navigation-drawer-items" data-part="items">
       <Content><slot v-bind="slotProps" /></Content>
     </div>
 
-    <div v-if="$slots.footer" class="m3-navigation-drawer-footer" data-scope="navigation-drawer" data-part="footer">
+    <div v-if="$slots.footer" class="m3-navigation-drawer-footer" data-part="footer">
       <slot name="footer" v-bind="slotProps" />
     </div>
   </nav>

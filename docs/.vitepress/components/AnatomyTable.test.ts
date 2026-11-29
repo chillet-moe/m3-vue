@@ -27,16 +27,34 @@ it('documents the parts rendered by both picker modes and pagination steps', asy
   try {
     for (const scope of ['date-picker', 'date-range-picker', 'time-picker', 'pagination'] as const) {
       const rendered = new Set<string>();
+      const belongsToScope = (el: HTMLElement) => {
+        const ownScope = el.getAttribute('data-scope');
+        if (ownScope === scope) return true;
+        if (ownScope) {
+          return (
+            el.dataset.part !== 'root' &&
+            el.parentElement?.closest('[data-scope]')?.getAttribute('data-scope') === scope
+          );
+        }
+        return el.closest('[data-scope]')?.getAttribute('data-scope') === scope;
+      };
       const collect = () => {
-        for (const part of host.querySelectorAll<HTMLElement>(`[data-scope="${scope}"][data-part]`)) {
-          rendered.add(part.dataset.part!);
+        for (const part of host.querySelectorAll<HTMLElement>(
+          `[data-scope="${scope}"][data-part], [data-scope="${scope}"] [data-part]`,
+        )) {
+          if (belongsToScope(part)) {
+            rendered.add(part.dataset.part!);
+          }
         }
       };
 
       collect();
       if (scope === 'date-picker' || scope === 'date-range-picker') {
         for (const control of ['month-switch', 'year-switch']) {
-          host.querySelector<HTMLButtonElement>(`[data-scope="${scope}"][data-part="${control}"]`)!.click();
+          const button = Array.from(
+            host.querySelectorAll<HTMLButtonElement>(`[data-scope="${scope}"] [data-part="${control}"]`),
+          ).find(belongsToScope)!;
+          button.click();
           await nextTick();
           collect();
         }

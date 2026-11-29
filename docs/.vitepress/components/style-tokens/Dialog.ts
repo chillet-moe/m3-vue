@@ -62,6 +62,18 @@ export const dialogStyleTokens = [
     category: 'Shape',
   },
   {
+    name: '--md-dialog-container-width',
+    description: 'Controls dialog surface width (supports lengths, auto, or fit-content).',
+    fallback: '35rem',
+    category: 'Layout',
+  },
+  {
+    name: '--md-dialog-container-height',
+    description: 'Controls dialog surface height.',
+    fallback: 'auto',
+    category: 'Layout',
+  },
+  {
     name: '--md-dialog-headline-color',
     description: 'Controls headline color.',
     fallback: 'var(--md-sys-color-on-surface)',

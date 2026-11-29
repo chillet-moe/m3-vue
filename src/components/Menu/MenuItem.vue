@@ -197,12 +197,7 @@ const shape = useShape(() => shapeProp);
     @click="handleClick"
     @keydown="handleKeydown"
   >
-    <span
-      v-if="$slots.leading || (isCheckable && slotProps.checked)"
-      class="m3-menu-item-leading"
-      data-scope="menu-item"
-      data-part="leading"
-    >
+    <span v-if="$slots.leading || (isCheckable && slotProps.checked)" class="m3-menu-item-leading" data-part="leading">
       <slot v-if="$slots.leading" name="leading" v-bind="slotProps" />
       <Icon v-else name="check" aria-hidden="true" />
     </span>
@@ -210,20 +205,13 @@ const shape = useShape(() => shapeProp);
     <span
       class="m3-menu-item-content"
       :class="{ 'm3-menu-item-label': !$slots.default && !$slots.supporting }"
-      data-scope="menu-item"
       data-part="content"
     >
       <template v-if="$slots.default || $slots.supporting">
-        <span class="m3-menu-item-label" data-scope="menu-item" data-part="label">
+        <span class="m3-menu-item-label" data-part="label">
           <slot v-bind="slotProps">{{ label }}</slot>
         </span>
-        <span
-          v-if="$slots.supporting"
-          :id="supportingId"
-          class="m3-menu-item-supporting"
-          data-scope="menu-item"
-          data-part="supporting"
-        >
+        <span v-if="$slots.supporting" :id="supportingId" class="m3-menu-item-supporting" data-part="supporting">
           <slot name="supporting" v-bind="slotProps" />
         </span>
       </template>
@@ -233,24 +221,18 @@ const shape = useShape(() => shapeProp);
     <span
       v-if="submenu || $slots.trailing || $slots.badge || $slots.trailingText"
       class="m3-menu-item-suffix"
-      data-scope="menu-item"
       data-part="suffix"
     >
-      <span v-if="$slots.trailing || submenu" class="m3-menu-item-trailing" data-scope="menu-item" data-part="trailing">
+      <span v-if="$slots.trailing || submenu" class="m3-menu-item-trailing" data-part="trailing">
         <slot v-if="$slots.trailing" name="trailing" v-bind="slotProps" />
         <Icon v-else name="arrow_right" aria-hidden="true" />
       </span>
 
-      <span v-if="$slots.badge" class="m3-menu-item-badge" data-scope="menu-item" data-part="badge">
+      <span v-if="$slots.badge" class="m3-menu-item-badge" data-part="badge">
         <slot name="badge" v-bind="slotProps" />
       </span>
 
-      <span
-        v-if="$slots.trailingText"
-        class="m3-menu-item-trailing-text"
-        data-scope="menu-item"
-        data-part="trailing-text"
-      >
+      <span v-if="$slots.trailingText" class="m3-menu-item-trailing-text" data-part="trailing-text">
         <slot name="trailingText" v-bind="slotProps" />
       </span>
     </span>

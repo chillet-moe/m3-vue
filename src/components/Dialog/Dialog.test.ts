@@ -63,6 +63,7 @@ describe('Dialog', () => {
             {
               open: open.value,
               width: '28rem',
+              height: '36rem',
               'onUpdate:open': (value: boolean) => {
                 open.value = value;
               },
@@ -83,6 +84,7 @@ describe('Dialog', () => {
     expect(dialog).not.toBeNull();
     expect(dialog?.open).toBe(true);
     expect(dialog?.style.getPropertyValue('--md-dialog-container-width')).toBe('28rem');
+    expect(dialog?.style.getPropertyValue('--md-dialog-container-height')).toBe('36rem');
     expect(document.body.style.overflowY).toBe('hidden');
     expect(document.body.hasAttribute('data-m3-scroll-lock')).toBe(true);
     expect(document.documentElement.style.getPropertyValue('--scrollbar-width')).not.toBe('');

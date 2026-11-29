@@ -327,7 +327,7 @@ provideShape('sharp');
 
 ### data-scope 与 data-part
 
-当属性和 token 不够用时，使用组件文档中的 **Anatomy**。`data-scope` 标识组件，`data-part` 标识稳定部件。在 scoped CSS 中，深层选择器应以自己的 class 为锚点：
+当属性和 token 不够用时，使用组件文档中的 **Anatomy**。`data-scope` 标识组件根边界，`data-part` 标识稳定部件。在 scoped CSS 中，深层选择器应以自己的 class 为锚点：
 
 ```css
 .search-field :deep([data-part='label']) {
@@ -339,7 +339,7 @@ provideShape('sharp');
 
 ## 正文排版
 
-对于渲染后的 Markdown 或其他文章内容，请使用 `.m3-prose`。元素样式规则会在同时带有 `data-scope` 和 `data-part` 的嵌入式组件部件处停止。为自定义组件根节点添加 `data-m3-prose-exclude`，即可设置相同的边界。字体和颜色等继承属性遵循正常的 CSS 层叠规则。组件内部的 `.m3-prose` 容器可以让其中的文章重新应用正文排版样式。
+对于渲染后的 Markdown 或其他文章内容，请使用 `.m3-prose`。元素样式规则会在带有 `data-scope` 的嵌入式组件根节点处停止。为自定义组件根节点添加 `data-m3-prose-exclude`，即可设置相同的边界。字体和颜色等继承属性遵循正常的 CSS 层叠规则。组件内部的 `.m3-prose` 容器可以让其中的文章重新应用正文排版样式。
 
 ## 字段间距
 

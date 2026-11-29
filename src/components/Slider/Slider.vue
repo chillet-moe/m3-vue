@@ -759,7 +759,6 @@ onBeforeUnmount(() => {
       data-track="active"
       aria-hidden="true"
       class="m3-slider-track m3-slider-track-active"
-      data-scope="slider"
       data-part="track-active"
       data-slider-percent-target="true"
     />
@@ -767,7 +766,6 @@ onBeforeUnmount(() => {
       data-track="inactive"
       aria-hidden="true"
       class="m3-slider-track m3-slider-track-inactive"
-      data-scope="slider"
       data-part="track-inactive"
       data-slider-percent-target="true"
     />
@@ -830,7 +828,6 @@ onBeforeUnmount(() => {
       data-value-indicator-anchor="true"
       aria-hidden="true"
       class="m3-slider-handle"
-      data-scope="slider"
       data-part="handle"
       data-slider-percent-target="true"
     />
@@ -844,12 +841,11 @@ onBeforeUnmount(() => {
       data-slider-percent-target="true"
       popover="manual"
       class="m3-slider-value-indicator vtt-popover"
-      data-scope="slider"
       data-part="value-indicator"
       role="tooltip"
       :aria-hidden="isValueIndicatorVisible ? undefined : 'true'"
     >
-      <span class="m3-slider-value-indicator-text" data-scope="slider" data-part="value-indicator-text">
+      <span class="m3-slider-value-indicator-text" data-part="value-indicator-text">
         {{ valueText }}
       </span>
     </div>

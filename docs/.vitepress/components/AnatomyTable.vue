@@ -25,16 +25,33 @@ const highlightEnabled = useLocalStorage('anatomy-highlight-enabled', false);
 const highlightedPart = ref<string | null>(null);
 const collapsed = useLocalStorage('m3-vue-docs:table-collapsed:anatomy', false);
 
+function belongsToScope(el: HTMLElement, scope: string): boolean {
+  const ownScope = el.getAttribute('data-scope');
+  if (ownScope === scope) return true;
+  if (ownScope) {
+    return (
+      el.dataset.part !== 'root' && el.parentElement?.closest('[data-scope]')?.getAttribute('data-scope') === scope
+    );
+  }
+  return el.closest('[data-scope]')?.getAttribute('data-scope') === scope;
+}
+
+function queryScopedParts(scope: string, part: string): HTMLElement[] {
+  const candidates = document.querySelectorAll<HTMLElement>(
+    `[data-scope="${scope}"][data-part="${part}"], [data-scope="${scope}"] [data-part="${part}"]`,
+  );
+  return Array.from(candidates).filter((el) => belongsToScope(el, scope));
+}
+
 function highlightElements(part: string) {
   if (!highlightEnabled.value) return;
-  const elements = document.querySelectorAll<HTMLElement>(`[data-scope="${props.scope}"][data-part="${part}"]`);
-  for (const el of elements) {
+  for (const el of queryScopedParts(props.scope, part)) {
     el.dataset.anatomyHighlight = 'true';
   }
 }
 
 function clearHighlights() {
-  const highlighted = document.querySelectorAll<HTMLElement>(`[data-scope="${props.scope}"][data-anatomy-highlight]`);
+  const highlighted = document.querySelectorAll<HTMLElement>('[data-anatomy-highlight]');
   for (const el of highlighted) {
     delete el.dataset.anatomyHighlight;
   }
@@ -85,7 +102,10 @@ const anatomyData = computed(() => {
   return (
     anatomy.value?.parts.map((part: AnatomyPart) => ({
       ...part,
-      selector: `[data-scope="${props.scope}"][data-part="${part.part}"]`,
+      selector:
+        part.part === 'root'
+          ? `[data-scope="${props.scope}"][data-part="root"]`
+          : `[data-scope="${props.scope}"] [data-part="${part.part}"]`,
     })) ?? []
   );
 });

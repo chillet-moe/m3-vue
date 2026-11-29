@@ -36,7 +36,7 @@ try {
     await page.locator('[data-scope="switch"][data-part="root"]').waitFor();
     const actual = await page.evaluate(() => ({
       density: getComputedStyle(document.documentElement).getPropertyValue('--md-density').trim(),
-      font: getComputedStyle(document.querySelector('[data-scope="switch"][data-part="label"]')!).fontSize,
+      font: getComputedStyle(document.querySelector('[data-scope="switch"] [data-part="label"]')!).fontSize,
       switchSize: document.querySelector('[data-scope="switch"][data-part="root"]')!.getAttribute('data-size'),
       buttonSize: document.querySelector('[data-scope="icon-button"][data-part="root"]')!.getAttribute('data-size'),
       fieldSize: document.querySelector('[data-scope="text-field"][data-part="root"]')!.getAttribute('data-size'),

@@ -15,6 +15,7 @@ import DialogWithIconSrc from '../../demos/dialog/DialogWithIcon.vue?raw';
 const props = ref({
   closeOnBackdrop: true,
   width: undefined,
+  height: undefined,
 });
 
 const open = ref(false);
@@ -69,15 +70,16 @@ function clearDialogContent() {
 </template>
 ```
 
-## 宽度
+## 尺寸
 
-使用 `width` 属性设置对话框表面的宽度。
+使用 `width` 和 `height` 属性设置对话框表面的尺寸。`width` 除了支持长度值外，也支持 `auto`、`fit-content` 等固有尺寸关键字；宽高都会自动限制在视口范围内。
 
 ```vue
-<Dialog width="28rem" />
+<Dialog width="28rem" height="36rem" />
+<Dialog width="fit-content" />
 ```
 
-若要通过样式表自定义宽度，请在 `Dialog` 根元素上设置 `--md-dialog-container-width`。根原生 `<dialog>` 仍保持全屏，以确保背景点击和模态定位正常工作；该 token 控制内部表面的宽度。
+若要通过样式表自定义尺寸，请在 `Dialog` 根元素上设置 `--md-dialog-container-width` 或 `--md-dialog-container-height`。根原生 `<dialog>` 仍保持全屏，以确保背景点击和模态定位正常工作；这些 token 控制内部表面的尺寸。
 
 ```vue
 <Dialog class="wide-dialog" />
@@ -86,6 +88,7 @@ function clearDialogContent() {
 ```css
 .wide-dialog {
   --md-dialog-container-width: 40rem;
+  --md-dialog-container-height: 36rem;
 }
 ```
 

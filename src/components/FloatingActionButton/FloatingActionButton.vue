@@ -85,7 +85,6 @@ const shape = useShape(() => props.shape);
     <span
       v-if="icon || $slots.icon"
       class="m3-fab-icon"
-      data-scope="floating-action-button"
       data-part="icon"
       :aria-hidden="$slots.default ? 'true' : undefined"
     >
@@ -93,7 +92,7 @@ const shape = useShape(() => props.shape);
       <slot v-else name="icon" :disabled="disabled" />
     </span>
 
-    <span v-if="$slots.default" class="m3-fab-label" data-scope="floating-action-button" data-part="label">
+    <span v-if="$slots.default" class="m3-fab-label" data-part="label">
       <slot name="default" :disabled="disabled" />
     </span>
   </component>

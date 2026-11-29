@@ -304,7 +304,6 @@ const shape = useShape(() => props.shape);
     <div
       ref="surface"
       class="m3-bottom-sheet-surface"
-      data-scope="bottom-sheet"
       data-part="surface"
       @pointerdown="onSurfacePointerDown"
       @pointermove="onSurfacePointerMove"
@@ -320,40 +319,19 @@ const shape = useShape(() => props.shape);
         v-if="props.showDragHandle"
         ref="drag-handle"
         class="m3-bottom-sheet-drag-handle"
-        data-scope="bottom-sheet"
         data-part="drag-handle"
         aria-hidden="true"
       />
 
-      <h2
-        v-if="$slots.headline"
-        :id="headlineId"
-        ref="headline"
-        class="m3-bottom-sheet-headline"
-        data-scope="bottom-sheet"
-        data-part="headline"
-      >
+      <h2 v-if="$slots.headline" :id="headlineId" ref="headline" class="m3-bottom-sheet-headline" data-part="headline">
         <slot name="headline" />
       </h2>
 
-      <div
-        v-if="$slots.default"
-        ref="content"
-        :id="contentId"
-        class="m3-bottom-sheet-content"
-        data-scope="bottom-sheet"
-        data-part="content"
-      >
+      <div v-if="$slots.default" ref="content" :id="contentId" class="m3-bottom-sheet-content" data-part="content">
         <slot />
       </div>
 
-      <div
-        v-if="$slots.actions"
-        ref="actions"
-        class="m3-bottom-sheet-actions"
-        data-scope="bottom-sheet"
-        data-part="actions"
-      >
+      <div v-if="$slots.actions" ref="actions" class="m3-bottom-sheet-actions" data-part="actions">
         <slot name="actions" />
       </div>
     </div>

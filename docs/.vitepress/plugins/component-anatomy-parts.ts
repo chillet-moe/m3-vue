@@ -29,9 +29,12 @@ export const additionalAnatomyParts = {
     { part: 'display', element: 'div', conditional: true },
     { part: 'inputs', element: 'div', conditional: true },
   ],
-  pagination: ['previous', 'next'].flatMap((direction) => [
-    { part: direction, element: 'PaginationLink', conditional: false },
-    { part: `${direction}-text`, element: 'span', conditional: false },
-    { part: `${direction}-icon`, element: 'Icon', conditional: false },
-  ]),
+  pagination: [
+    { part: 'text', element: 'span', conditional: false },
+    ...['previous', 'next'].flatMap((direction) => [
+      { part: direction, element: 'PaginationLink', conditional: false },
+      { part: `${direction}-text`, element: 'span', conditional: false },
+      { part: `${direction}-icon`, element: 'Icon', conditional: false },
+    ]),
+  ],
 } satisfies Record<string, Omit<AnatomyPart, 'children'>[]>;

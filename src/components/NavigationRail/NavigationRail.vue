@@ -86,7 +86,7 @@ const shape = provideShape(() => props.shape);
   >
     <slot name="leading" v-bind="slotProps" />
 
-    <div class="m3-navigation-rail-items" data-scope="navigation-rail" data-part="items">
+    <div class="m3-navigation-rail-items" data-part="items">
       <Content><slot v-bind="slotProps" /></Content>
     </div>
 

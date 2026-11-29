@@ -367,8 +367,8 @@ Variables starting with `--_` are private implementation details.
 
 ### data-scope and data-part
 
-When props and tokens are insufficient, use the component's documented **Anatomy**. `data-scope` identifies the
-component and `data-part` identifies a stable part. In scoped CSS, anchor deep selectors to your own class:
+When props and tokens are insufficient, use the component's documented **Anatomy**. `data-scope` marks the
+component root boundary and `data-part` identifies a stable part. In scoped CSS, anchor deep selectors to your own class:
 
 ```css
 .search-field :deep([data-part='label']) {
@@ -381,8 +381,8 @@ See [Vue Scope Boundaries](./vue-scope-isolation) for selector behavior.
 
 ## Prose
 
-Use `.m3-prose` for rendered Markdown or other article content. Its element rules stop at embedded component parts
-marked with both `data-scope` and `data-part`. Add `data-m3-prose-exclude` to the root of a custom widget to give it the
+Use `.m3-prose` for rendered Markdown or other article content. Its element rules stop at embedded component roots
+marked with `data-scope`. Add `data-m3-prose-exclude` to the root of a custom widget to give it the
 same boundary. Inherited properties such as font and color follow the normal CSS cascade. An inner `.m3-prose`
 container can opt an article inside a widget back into prose styling.
 

@@ -39,13 +39,9 @@ function bindRow(element: Element | ComponentPublicInstance | null) {
     @click="palette.execute(command)"
   >
     <Icon v-if="command.icon" :name="command.icon" aria-hidden="true" />
-    <span class="palette-name" data-scope="command-palette" data-part="name">{{ command.name }}</span>
-    <span v-if="command.group" class="palette-group" data-scope="command-palette" data-part="group">{{
-      command.group
-    }}</span>
-    <kbd v-if="command.shortcut" class="palette-shortcut" data-scope="command-palette" data-part="shortcut">{{
-      command.shortcut
-    }}</kbd>
+    <span class="palette-name" data-part="name">{{ command.name }}</span>
+    <span v-if="command.group" class="palette-group" data-part="group">{{ command.group }}</span>
+    <kbd v-if="command.shortcut" class="palette-shortcut" data-part="shortcut">{{ command.shortcut }}</kbd>
   </div>
 </template>
 

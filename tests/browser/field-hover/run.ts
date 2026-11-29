@@ -38,7 +38,7 @@ try {
     await page.locator('#invalid').setChecked(invalid);
     for (const index of [0, 1, 2]) {
       const field = page.getByTestId(`field-${index}`);
-      const container = field.locator('[data-scope="text-field"][data-part="container"]');
+      const container = field.locator('[data-scope="text-field"] [data-part="container"]');
       const input = field.locator('[data-part="input"]');
       await page.mouse.move(1150, 650);
       const idle = await appearance(field);
@@ -46,12 +46,12 @@ try {
       const hover = await appearance(field);
       assert.notDeepEqual(hover, idle, `field ${index}: visible hover feedback`);
       for (const part of ['leading', 'trailing']) {
-        await field.locator(`[data-scope="text-field"][data-part="${part}"]`).hover();
+        await field.locator(`[data-scope="text-field"] [data-part="${part}"]`).hover();
         assert.deepEqual(await appearance(field), hover, `field ${index}: ${part} hover`);
       }
       await container.hover({ position: { x: 4, y: 28 } });
       assert.deepEqual(await appearance(field), hover, `field ${index}: container padding hover`);
-      await field.locator('[data-scope="text-field"][data-part="supporting"]').hover();
+      await field.locator('[data-scope="text-field"] [data-part="supporting"]').hover();
       assert.deepEqual(await appearance(field), idle, `field ${index}: supporting text excluded`);
       await input.focus();
       const focused = await appearance(field);
@@ -66,7 +66,7 @@ try {
       const field = page.getByTestId(`field-${index}`);
       await page.mouse.move(1150, 650);
       const idle = await appearance(field);
-      await field.locator('[data-scope="text-field"][data-part="container"]').hover();
+      await field.locator('[data-scope="text-field"] [data-part="container"]').hover();
       assert.deepEqual(await appearance(field), idle, `field ${index}: ${toggle} has no hover`);
     }
     await page.locator(`#${toggle}`).uncheck();

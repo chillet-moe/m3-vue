@@ -15,6 +15,7 @@ import DialogWithIconSrc from '../demos/dialog/DialogWithIcon.vue?raw';
 const props = ref({
   closeOnBackdrop: true,
   width: undefined,
+  height: undefined,
 });
 
 const open = ref(false);
@@ -73,15 +74,16 @@ function clearDialogContent() {
 </template>
 ```
 
-## Width
+## Size
 
-Use the `width` prop for the dialog surface width.
+Use `width` and `height` props to control the dialog surface size. `width` accepts lengths as well as intrinsic keywords such as `auto` or `fit-content`; both dimensions stay clamped to the viewport.
 
 ```vue
-<Dialog width="28rem" />
+<Dialog width="28rem" height="36rem" />
+<Dialog width="fit-content" />
 ```
 
-For stylesheet-level customization, set `--md-dialog-container-width` on the `Dialog` root. The root native `<dialog>` remains fullscreen so backdrop clicks and modal positioning keep working, while the token controls the inner surface.
+For stylesheet-level customization, set `--md-dialog-container-width` or `--md-dialog-container-height` on the `Dialog` root. The root native `<dialog>` remains fullscreen so backdrop clicks and modal positioning keep working, while these tokens control the inner surface.
 
 ```vue
 <Dialog class="wide-dialog" />
@@ -90,6 +92,7 @@ For stylesheet-level customization, set `--md-dialog-container-width` on the `Di
 ```css
 .wide-dialog {
   --md-dialog-container-width: 40rem;
+  --md-dialog-container-height: 36rem;
 }
 ```
 

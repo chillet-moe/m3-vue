@@ -77,15 +77,19 @@ function walkNode(
   parentConditional: boolean,
   results: Map<string, AnatomyPart[]>,
   currentParent: AnatomyPart | null,
+  currentScope: string | null,
 ): void {
   if (node.type !== NodeTypes.ELEMENT) {
     return;
   }
 
-  const scope = getStaticAttrValue(node, 'data-scope');
+  const ownScope = getStaticAttrValue(node, 'data-scope');
   const part = getStaticAttrValue(node, 'data-part');
+  const effectiveScope = ownScope ?? currentScope;
+  const scopeChanged = Boolean(ownScope && ownScope !== currentScope);
+  const effectiveParent = scopeChanged ? null : currentParent;
 
-  if (scope && part) {
+  if (effectiveScope && part) {
     const conditional = parentConditional || isConditional(node);
     const partNode: AnatomyPart = {
       part,
@@ -94,26 +98,26 @@ function walkNode(
       children: [],
     };
 
-    if (currentParent) {
-      currentParent.children.push(partNode);
+    if (effectiveParent) {
+      effectiveParent.children.push(partNode);
     }
 
-    if (!results.has(scope)) {
-      results.set(scope, []);
+    if (!results.has(effectiveScope)) {
+      results.set(effectiveScope, []);
     }
-    results.get(scope)!.push(partNode);
+    results.get(effectiveScope)!.push(partNode);
 
-    // Continue walking children with this part as parent
+    // Continue walking children with this part as parent and inherited scope
     for (const child of node.children) {
-      walkNode(child, false, results, partNode);
+      walkNode(child, false, results, partNode, effectiveScope);
     }
     return;
   }
 
-  // Not a data-scope/data-part element, walk children
+  // Not a data-part element, walk children while preserving inherited scope
   const cond = parentConditional || (node.tag !== 'template' && isConditional(node));
   for (const child of node.children) {
-    walkNode(child, cond, results, currentParent);
+    walkNode(child, cond, results, effectiveParent, effectiveScope);
   }
 }
 
@@ -128,7 +132,7 @@ function extractAnatomy(source: string, filename: string): Map<string, Component
   const scopedParts = new Map<string, AnatomyPart[]>();
 
   for (const child of templateAst.children) {
-    walkNode(child, false, scopedParts, null);
+    walkNode(child, false, scopedParts, null, null);
   }
 
   const result = new Map<string, ComponentAnatomy>();

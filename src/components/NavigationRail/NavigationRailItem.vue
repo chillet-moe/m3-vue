@@ -105,7 +105,7 @@ const shape = useShape(() => props.shape);
     @click="handleClick"
     @keydown="handleKeydown"
   >
-    <span class="m3-navigation-rail-item-indicator" data-scope="navigation-rail-item" data-part="indicator">
+    <span class="m3-navigation-rail-item-indicator" data-part="indicator">
       <span
         v-state-layer
         aria-hidden="true"
@@ -113,8 +113,8 @@ const shape = useShape(() => props.shape);
         data-state-layer-hover-from="target"
       />
 
-      <span class="m3-navigation-rail-item-icon-layer" data-scope="navigation-rail-item" data-part="icon-layer">
-        <span class="m3-navigation-rail-item-icon" data-scope="navigation-rail-item" data-part="icon">
+      <span class="m3-navigation-rail-item-icon-layer" data-part="icon-layer">
+        <span class="m3-navigation-rail-item-icon" data-part="icon">
           <slot name="icon" v-bind="slotProps">
             <Icon v-if="props.icon" :name="props.icon" class="m3-icon-morph" />
           </slot>
@@ -124,7 +124,6 @@ const shape = useShape(() => props.shape);
       <span
         v-if="props.label || slots.default"
         class="m3-navigation-rail-item-label m3-navigation-rail-item-label-expanded m3-text-morph"
-        data-scope="navigation-rail-item"
         data-part="label"
         :aria-hidden="isExpanded ? undefined : 'true'"
       >
@@ -135,7 +134,6 @@ const shape = useShape(() => props.shape);
     <span
       v-if="props.label || slots.default"
       class="m3-navigation-rail-item-label m3-navigation-rail-item-label-collapsed m3-text-morph"
-      data-scope="navigation-rail-item"
       data-part="label"
       :aria-hidden="isExpanded ? 'true' : undefined"
     >

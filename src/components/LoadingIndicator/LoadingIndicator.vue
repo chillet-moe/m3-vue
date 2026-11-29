@@ -130,7 +130,6 @@ useElementEnvironment(activeIndicatorRef, (document, path) => {
   >
     <svg
       class="m3-loading-indicator-active-svg"
-      data-scope="loading-indicator"
       data-part="active-indicator-svg"
       viewBox="0 0 380 380"
       focusable="false"
@@ -139,7 +138,6 @@ useElementEnvironment(activeIndicatorRef, (document, path) => {
       <path
         ref="activeIndicator"
         class="m3-loading-indicator-active"
-        data-scope="loading-indicator"
         data-part="active-indicator"
         :d="staticLoadingIndicatorFrame.path"
       />

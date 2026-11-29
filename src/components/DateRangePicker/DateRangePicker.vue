@@ -260,24 +260,23 @@ const shape = useShape(() => props.shape);
     :style="popoverStyle"
     @toggle="popover.handlePopoverToggle"
   >
-    <div ref="surfaceRef" class="m3-date-picker-surface" data-scope="date-range-picker" data-part="surface">
-      <div class="m3-date-range-picker-summary" data-scope="date-range-picker" data-part="summary">
-        <span class="m3-date-range-picker-prompt" data-scope="date-range-picker" data-part="prompt">
+    <div ref="surfaceRef" class="m3-date-picker-surface" data-part="surface">
+      <div class="m3-date-range-picker-summary" data-part="summary">
+        <span class="m3-date-range-picker-prompt" data-part="prompt">
           {{ activeSelectionLabel }}
         </span>
-        <div class="m3-date-range-picker-endpoints" data-scope="date-range-picker" data-part="endpoints">
+        <div class="m3-date-range-picker-endpoints" data-part="endpoints">
           <button
             v-state-layer
             type="button"
             v-focus-ring
             class="m3-date-range-picker-endpoint m3-state-layer"
-            data-scope="date-range-picker"
             data-part="start-selector"
             :data-active="picker.activeSelection.value === 'start' ? 'true' : 'false'"
             :aria-pressed="picker.activeSelection.value === 'start' ? 'true' : 'false'"
             @click="picker.setActiveSelection('start')"
           >
-            <span class="m3-date-range-picker-value" data-scope="date-range-picker" data-part="value">
+            <span class="m3-date-range-picker-value" data-part="value">
               {{ startValueLabel }}
             </span>
           </button>
@@ -286,13 +285,12 @@ const shape = useShape(() => props.shape);
             type="button"
             v-focus-ring
             class="m3-date-range-picker-endpoint m3-state-layer"
-            data-scope="date-range-picker"
             data-part="end-selector"
             :data-active="picker.activeSelection.value === 'end' ? 'true' : 'false'"
             :aria-pressed="picker.activeSelection.value === 'end' ? 'true' : 'false'"
             @click="picker.setActiveSelection('end')"
           >
-            <span class="m3-date-range-picker-value" data-scope="date-range-picker" data-part="value">
+            <span class="m3-date-range-picker-value" data-part="value">
               {{ endValueLabel }}
             </span>
           </button>
@@ -300,42 +298,33 @@ const shape = useShape(() => props.shape);
       </div>
 
       <CalendarNavigation :picker="picker" scope="date-range-picker" :messages="messages.datePicker">
-        <div class="m3-date-range-picker-calendars" data-scope="date-range-picker" data-part="calendars">
+        <div class="m3-date-range-picker-calendars" data-part="calendars">
           <section
             v-for="page in calendarPages"
             :key="page.key"
             class="m3-date-range-picker-calendar-pane"
-            data-scope="date-range-picker"
             data-part="calendar-pane"
             :data-month-offset="page.offset"
           >
-            <div class="m3-date-range-picker-calendar-title" data-scope="date-range-picker" data-part="calendar-title">
+            <div class="m3-date-range-picker-calendar-title" data-part="calendar-title">
               {{ page.label }}
             </div>
 
-            <div class="m3-date-picker-weekdays" data-scope="date-range-picker" data-part="weekdays" aria-hidden="true">
+            <div class="m3-date-picker-weekdays" data-part="weekdays" aria-hidden="true">
               <span
                 v-for="weekday in picker.weekdayLabels.value"
                 :key="weekday.key"
                 class="m3-date-picker-weekday"
-                data-scope="date-range-picker"
                 data-part="weekday"
                 >{{ weekday.label }}</span
               >
             </div>
 
-            <div
-              role="grid"
-              class="m3-date-picker-grid"
-              data-scope="date-range-picker"
-              data-part="grid"
-              :aria-label="page.label"
-            >
+            <div role="grid" class="m3-date-picker-grid" data-part="grid" :aria-label="page.label">
               <span
                 v-for="(day, index) in page.days"
                 :key="`${page.key}-${day.date}`"
                 class="m3-date-range-picker-day-cell"
-                data-scope="date-range-picker"
                 data-part="day-cell"
                 :data-date="day.date"
                 :data-selected="day.selected ? 'true' : undefined"
@@ -354,7 +343,6 @@ const shape = useShape(() => props.shape);
                   role="gridcell"
                   v-focus-ring
                   class="m3-date-picker-day m3-state-layer"
-                  data-scope="date-range-picker"
                   data-part="day"
                   :data-date="day.date"
                   :data-selected="day.selected ? 'true' : undefined"
@@ -384,7 +372,7 @@ const shape = useShape(() => props.shape);
         </div>
       </CalendarNavigation>
 
-      <div class="m3-date-picker-actions" data-scope="date-range-picker" data-part="actions">
+      <div class="m3-date-picker-actions" data-part="actions">
         <Button variant="text" @click="handleCancel">{{ cancelText }}</Button>
         <Button variant="text" @click="handleConfirm">{{ confirmText }}</Button>
       </div>

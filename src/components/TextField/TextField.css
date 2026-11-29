@@ -300,6 +300,7 @@
     --_trailing-action-margin-block: -0.25rem;
 
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
     min-inline-size: 0;
   }
@@ -387,11 +388,13 @@
   }
 
   .m3-text-field-container {
+    box-sizing: border-box;
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 
+    inline-size: 100%;
     min-block-size: var(--_container-height);
     min-inline-size: 0;
     padding-block: var(--_container-vertical-padding);
@@ -497,6 +500,7 @@
 
   .m3-text-field-input {
     flex: 1;
+    inline-size: 100%;
     min-inline-size: 0;
     border: 0;
     outline: 0;

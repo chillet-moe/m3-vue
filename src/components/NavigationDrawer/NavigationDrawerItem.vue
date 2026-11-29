@@ -128,32 +128,17 @@ const rowSize = provideRowSize(() => props.size);
     @click="handleClick"
     @keydown="handleKeydown"
   >
-    <span
-      v-if="props.icon || $slots.icon"
-      class="m3-navigation-drawer-item-leading"
-      data-scope="navigation-drawer-item"
-      data-part="leading"
-    >
+    <span v-if="props.icon || $slots.icon" class="m3-navigation-drawer-item-leading" data-part="leading">
       <slot name="icon" v-bind="slotProps">
         <Icon v-if="props.icon" :name="props.icon" class="m3-navigation-drawer-item-icon m3-icon-morph" />
       </slot>
     </span>
 
-    <span
-      v-if="props.label || slots.default"
-      class="m3-navigation-drawer-item-label m3-text-morph"
-      data-scope="navigation-drawer-item"
-      data-part="label"
-    >
+    <span v-if="props.label || slots.default" class="m3-navigation-drawer-item-label m3-text-morph" data-part="label">
       <slot v-bind="slotProps">{{ props.label }}</slot>
     </span>
 
-    <span
-      v-if="slots.trailing"
-      class="m3-navigation-drawer-item-trailing"
-      data-scope="navigation-drawer-item"
-      data-part="trailing"
-    >
+    <span v-if="slots.trailing" class="m3-navigation-drawer-item-trailing" data-part="trailing">
       <slot name="trailing" v-bind="slotProps" />
     </span>
   </component>

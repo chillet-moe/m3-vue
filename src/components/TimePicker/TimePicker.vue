@@ -420,16 +420,15 @@ const shape = useShape(() => props.shape);
     :style="popoverStyle"
     @toggle="popover.handlePopoverToggle"
   >
-    <div ref="surfaceRef" class="m3-time-picker-surface" data-scope="time-picker" data-part="surface">
-      <header class="m3-time-picker-header" data-scope="time-picker" data-part="header">
-        <div :id="titleId" class="m3-time-picker-title" data-scope="time-picker" data-part="title">
+    <div ref="surfaceRef" class="m3-time-picker-surface" data-part="surface">
+      <header class="m3-time-picker-header" data-part="header">
+        <div :id="titleId" class="m3-time-picker-title" data-part="title">
           {{ titleText }}
         </div>
 
         <div
           :key="picker.inputMode.value"
           :class="isClock ? 'm3-time-picker-display' : 'm3-time-picker-inputs'"
-          data-scope="time-picker"
           :data-part="isClock ? 'display' : 'inputs'"
         >
           <template v-if="isClock">
@@ -438,7 +437,6 @@ const shape = useShape(() => props.shape);
               type="button"
               v-focus-ring
               class="m3-time-picker-display-field m3-state-layer"
-              data-scope="time-picker"
               data-part="hour-display"
               :data-selected="picker.activeSelection.value === 'hour' ? 'true' : undefined"
               :aria-pressed="picker.activeSelection.value === 'hour' ? 'true' : 'false'"
@@ -447,16 +445,13 @@ const shape = useShape(() => props.shape);
               {{ picker.displayHour.value }}
             </button>
 
-            <span class="m3-time-picker-display-separator" data-scope="time-picker" data-part="display-separator"
-              >:</span
-            >
+            <span class="m3-time-picker-display-separator" data-part="display-separator">:</span>
 
             <button
               v-state-layer
               type="button"
               v-focus-ring
               class="m3-time-picker-display-field m3-state-layer"
-              data-scope="time-picker"
               data-part="minute-display"
               :data-selected="picker.activeSelection.value === 'minute' ? 'true' : undefined"
               :aria-pressed="picker.activeSelection.value === 'minute' ? 'true' : 'false'"
@@ -466,11 +461,10 @@ const shape = useShape(() => props.shape);
             </button>
           </template>
           <template v-else>
-            <label class="m3-time-picker-input-field" data-scope="time-picker" data-part="hour-input-field">
+            <label class="m3-time-picker-input-field" data-part="hour-input-field">
               <input
                 ref="hourInputRef"
                 class="m3-time-picker-input"
-                data-scope="time-picker"
                 data-part="hour-input"
                 inputmode="numeric"
                 autocomplete="off"
@@ -485,27 +479,23 @@ const shape = useShape(() => props.shape);
                   picker.applyInputText();
                 "
               />
-              <span class="m3-time-picker-input-label" data-scope="time-picker" data-part="input-label">{{
-                messages.timePicker.hour
-              }}</span>
+              <span class="m3-time-picker-input-label" data-part="input-label">{{ messages.timePicker.hour }}</span>
               <span
                 v-if="picker.hourInputError.value"
                 :id="hourErrorId"
                 class="m3-time-picker-input-error"
-                data-scope="time-picker"
                 data-part="input-error"
               >
                 {{ picker.hourInputError.value }}
               </span>
             </label>
 
-            <span class="m3-time-picker-input-separator" data-scope="time-picker" data-part="input-separator">:</span>
+            <span class="m3-time-picker-input-separator" data-part="input-separator">:</span>
 
-            <label class="m3-time-picker-input-field" data-scope="time-picker" data-part="minute-input-field">
+            <label class="m3-time-picker-input-field" data-part="minute-input-field">
               <input
                 ref="minuteInputRef"
                 class="m3-time-picker-input"
-                data-scope="time-picker"
                 data-part="minute-input"
                 inputmode="numeric"
                 autocomplete="off"
@@ -520,14 +510,11 @@ const shape = useShape(() => props.shape);
                   picker.applyInputText();
                 "
               />
-              <span class="m3-time-picker-input-label" data-scope="time-picker" data-part="input-label">{{
-                messages.timePicker.minute
-              }}</span>
+              <span class="m3-time-picker-input-label" data-part="input-label">{{ messages.timePicker.minute }}</span>
               <span
                 v-if="picker.minuteInputError.value"
                 :id="minuteErrorId"
                 class="m3-time-picker-input-error"
-                data-scope="time-picker"
                 data-part="input-error"
               >
                 {{ picker.minuteInputError.value }}
@@ -538,7 +525,6 @@ const shape = useShape(() => props.shape);
           <div
             v-if="picker.format.value === '12h'"
             class="m3-time-picker-period"
-            data-scope="time-picker"
             data-part="period-selector"
             role="group"
             :aria-label="messages.timePicker.selectPeriod"
@@ -550,7 +536,6 @@ const shape = useShape(() => props.shape);
               type="button"
               v-focus-ring
               class="m3-time-picker-period-button m3-state-layer"
-              data-scope="time-picker"
               data-part="period-option"
               :data-selected="picker.period.value === period ? 'true' : undefined"
               :aria-pressed="picker.period.value === period"
@@ -562,10 +547,9 @@ const shape = useShape(() => props.shape);
         </div>
       </header>
 
-      <div v-if="isClock" class="m3-time-picker-clock" data-scope="time-picker" data-part="clock">
+      <div v-if="isClock" class="m3-time-picker-clock" data-part="clock">
         <div
           class="m3-time-picker-clock-face"
-          data-scope="time-picker"
           data-part="clock-face"
           :aria-label="
             picker.activeSelection.value === 'hour' ? messages.timePicker.selectHour : messages.timePicker.selectMinute
@@ -576,13 +560,7 @@ const shape = useShape(() => props.shape);
           @pointercancel="handleClockPointerCancel"
           @keydown="handleClockKeydown"
         >
-          <div
-            class="m3-time-picker-clock-hand"
-            data-scope="time-picker"
-            data-part="clock-hand"
-            aria-hidden="true"
-            :style="clockHandStyle"
-          />
+          <div class="m3-time-picker-clock-hand" data-part="clock-hand" aria-hidden="true" :style="clockHandStyle" />
 
           <button
             v-state-layer
@@ -591,7 +569,6 @@ const shape = useShape(() => props.shape);
             type="button"
             v-focus-ring
             class="m3-time-picker-clock-option m3-state-layer"
-            data-scope="time-picker"
             data-part="clock-option"
             :data-selected="option.selected ? 'true' : undefined"
             :data-ring="option.ring"
@@ -605,14 +582,13 @@ const shape = useShape(() => props.shape);
         </div>
       </div>
 
-      <div class="m3-time-picker-actions" data-scope="time-picker" data-part="actions">
+      <div class="m3-time-picker-actions" data-part="actions">
         <IconButton
           class="m3-time-picker-action"
           :icon="isClock ? 'keyboard' : 'schedule'"
           variant="standard"
           size="small"
           :aria-label="isClock ? messages.timePicker.switchToTextInput : messages.timePicker.switchToClockInput"
-          data-scope="time-picker"
           data-part="mode-toggle"
           @click="toggleInputMode"
         />

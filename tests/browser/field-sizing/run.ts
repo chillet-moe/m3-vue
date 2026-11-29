@@ -19,7 +19,7 @@ try {
       const fieldSizes = await page.locator('section[data-size]').evaluateAll((sections) =>
         sections.map((section) => {
           const slider = section.querySelector<HTMLElement>('[data-scope="slider-field"]')!;
-          const text = section.querySelector<HTMLElement>('[data-scope="text-field"][data-part="container"]')!;
+          const text = section.querySelector<HTMLElement>('[data-scope="text-field"] [data-part="container"]')!;
           const input = text.querySelector('input')!;
           return {
             size: section.getAttribute('data-size'),
@@ -33,7 +33,7 @@ try {
       }
       const metrics = await page.locator('section[data-size="small"]').evaluate((root) => ({
         button: root.querySelector('[data-scope="button"][data-part="root"]')!.getBoundingClientRect().height,
-        fields: [...root.querySelectorAll('[data-scope="text-field"][data-part="container"]')].map((el) => {
+        fields: [...root.querySelectorAll('[data-scope="text-field"] [data-part="container"]')].map((el) => {
           const input = el.querySelector('input')!;
           const style = getComputedStyle(input);
           const rect = el.getBoundingClientRect();

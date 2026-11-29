@@ -183,7 +183,7 @@ describe('Combobox', () => {
 
     try {
       await nextTick();
-      const prefix = () => container.querySelector('[data-scope="text-field"][data-part="prefix"]');
+      const prefix = () => container.querySelector('[data-scope="text-field"] [data-part="prefix"]');
       const decoration = () => container.querySelector('[role="option"] [data-part="trailing"]');
       expect(prefix()?.textContent).toBe('$');
       expect(decoration()?.textContent).toBe('alabama');

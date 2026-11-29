@@ -676,7 +676,7 @@ describe('TextField', () => {
     const type = ref('text');
     const app = createApp(() => h(TextField, { modelValue: '', type: type.value }));
     app.mount(container);
-    const field = container.querySelector<HTMLElement>('[data-scope="text-field"][data-part="container"]')!;
+    const field = container.querySelector<HTMLElement>('[data-scope="text-field"] [data-part="container"]')!;
     field.style.setProperty('anchor-name', '--authored-field-anchor');
 
     try {

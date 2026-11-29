@@ -132,7 +132,7 @@ const shape = provideShape(() => shapeProp);
     @click="menuActions.onMenuClick"
     @focusin="menuActions.onMenuFocusIn"
   >
-    <div ref="surface" class="m3-menu-surface" data-scope="menu" data-part="surface">
+    <div ref="surface" class="m3-menu-surface" data-part="surface">
       <MenuContentRenderer v-if="items?.length" :items="items" />
       <slot />
     </div>

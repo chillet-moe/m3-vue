@@ -71,7 +71,6 @@ const shape = useShape(() => shapeProp);
       :aria-checked="indeterminate ? 'mixed' : checked"
       @change="handleChange"
       :class="'m3-checkbox-input'"
-      data-scope="checkbox"
       data-part="input"
       type="checkbox"
       :disabled="disabled"
@@ -83,15 +82,14 @@ const shape = useShape(() => shapeProp);
     <span
       v-state-layer
       :class="[presentation ? undefined : 'm3-state-layer', 'm3-checkbox-control']"
-      data-scope="checkbox"
       data-part="control"
       :data-state-layer-hover-from="presentation ? undefined : 'target'"
       aria-hidden="true"
     >
-      <span :class="'m3-checkbox-icon'" data-scope="checkbox" data-part="icon" />
+      <span :class="'m3-checkbox-icon'" data-part="icon" />
     </span>
 
-    <span v-if="$slots.default" :class="'m3-checkbox-label'" data-scope="checkbox" data-part="label"><slot /></span>
+    <span v-if="$slots.default" :class="'m3-checkbox-label'" data-part="label"><slot /></span>
   </component>
 </template>
 

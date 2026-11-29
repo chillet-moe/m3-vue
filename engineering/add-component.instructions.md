@@ -43,7 +43,7 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 
 编写模板 class、布局或 scoped 样式时使用 `$vue-scoped-css`。
 
-- 在组件模板元素上标记 kebab-case 的 `data-scope` 和表达角色的 `data-part`，包括条件渲染的部件。根部件为 `root`。使用稳定的 `data-size`、`data-variant` 等属性表达适用的状态。
+- 在组件根元素（以及多根/条件根的各顶层根元素）上标记 kebab-case 的 `data-scope`，并在根元素及需要暴露的内部部件（包括条件渲染部件）上标记表达角色的 `data-part`（内部元素不再重复 `data-scope`）。根部件为 `root`。使用稳定的 `data-size`、`data-variant` 等属性表达适用的状态。
 - 组件样式沿用同类组件的独立 CSS 和 `@layer`。优先使用 CSS 逻辑属性、现有排版、尺寸、`--md-shape-*` 和密度规则。父子组件之间传递语义色使用 `--md-color-container`、`--md-color-on-container` 和 `--md-state-layer-color`。按压、悬停等反馈优先使用现有[状态层](../docs/zh-Hans/utilities/state-layer.md)。
 - 有稳定定制需求的部件或状态才暴露 `--md-<component>-*`。在 `@layer tokens` 的 `:where(:root)` 中用 `initial` 声明公开 token，在组件私有 `--_*` 变量的 fallback 中给出默认值。可参考 [CheckBox 的 token 定义](../src/components/CheckBox/CheckBox.css)。
 - scoped 样式中的正向标签选择器只用于本 SFC 声明的原生元素。纯 class 或属性选择器仍可能命中子组件根。调整子组件根布局时，在调用处传入语义 class。定制内部部件时优先用公开 token，必要时用该实例的 class 限定 `:deep([data-part='…'])` 的范围。

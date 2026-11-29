@@ -121,16 +121,34 @@ function resolveTargets(token: StyleTokenMeta): StyleTokenTarget[] {
   ];
 }
 
+function belongsToScope(el: HTMLElement, scope: string): boolean {
+  const ownScope = el.getAttribute('data-scope');
+  if (ownScope === scope) return true;
+  if (ownScope) {
+    return (
+      el.dataset.part !== 'root' && el.parentElement?.closest('[data-scope]')?.getAttribute('data-scope') === scope
+    );
+  }
+  return el.closest('[data-scope]')?.getAttribute('data-scope') === scope;
+}
+
+function queryScopedParts(root: Document | HTMLElement, scope: string, part: string): HTMLElement[] {
+  const candidates = root.querySelectorAll<HTMLElement>(
+    `[data-scope="${scope}"][data-part="${part}"], [data-scope="${scope}"] [data-part="${part}"]`,
+  );
+  return Array.from(candidates).filter((el) => belongsToScope(el, scope));
+}
+
 function resolveTargetElements(target: StyleTokenTarget, root: Document | HTMLElement = document) {
   if (target.selector) {
     return Array.from(root.querySelectorAll<HTMLElement>(target.selector));
   }
 
   const part = target.part ?? 'root';
-  let elements = Array.from(root.querySelectorAll<HTMLElement>(`[data-scope="${target.scope}"][data-part="${part}"]`));
+  let elements = queryScopedParts(root, target.scope, part);
 
   if (elements.length === 0 && part !== 'root') {
-    elements = Array.from(root.querySelectorAll<HTMLElement>(`[data-scope="${target.scope}"][data-part="root"]`));
+    elements = queryScopedParts(root, target.scope, 'root');
   }
 
   return elements;
@@ -214,7 +232,7 @@ function getPreviewHosts(target: StyleTokenTarget, elements: HTMLElement[]) {
   const hosts = new Set<HTMLElement>();
 
   for (const element of elements) {
-    hosts.add(element.closest<HTMLElement>(`[data-scope="${target.scope}"][data-part="root"]`) ?? element);
+    hosts.add(element.closest<HTMLElement>(`[data-scope="${target.scope}"]`) ?? element);
   }
 
   return Array.from(hosts);

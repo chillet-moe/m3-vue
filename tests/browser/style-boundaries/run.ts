@@ -27,11 +27,11 @@ try {
 
   for (const [selector, properties] of [
     ['[data-scope="button"][data-part="root"]', ['color', 'background-color']],
-    ['[data-scope="text-field"][data-part="outline"]', ['border-width', 'border-color']],
-    ['[data-scope="select"] [data-scope="text-field"][data-part="outline"]', ['border-width', 'border-color']],
+    ['[data-scope="text-field"] [data-part="outline"]', ['border-width', 'border-color']],
+    ['[data-scope="select"] [data-scope="text-field"] [data-part="outline"]', ['border-width', 'border-color']],
     ['[data-scope="menu"][data-part="divider"]', ['border-width', 'margin-block']],
     ['[data-scope="pagination"][data-part="content"]', ['padding-inline-start', 'list-style-type']],
-    ['[data-scope="breadcrumb"][data-part="list"]', ['padding-inline-start', 'list-style-type']],
+    ['[data-scope="breadcrumb"] [data-part="list"]', ['padding-inline-start', 'list-style-type']],
   ] as const) {
     const a = await readStyle(inside.locator(selector).first(), [...properties]);
     const b = await readStyle(outside.locator(selector).first(), [...properties]);

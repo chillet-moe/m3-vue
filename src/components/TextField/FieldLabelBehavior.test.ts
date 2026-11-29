@@ -36,7 +36,7 @@ for (const Component of [TextField, Select, Combobox]) {
     });
     app.mount(host);
     try {
-      const inputs = host.querySelectorAll('[data-scope="text-field"][data-part="input"]');
+      const inputs = host.querySelectorAll('[data-scope="text-field"] [data-part="input"]');
       expect(inputs[0]?.getAttribute('aria-label')).toBe('Name');
       expect(inputs[2]?.getAttribute('aria-label')).toBeNull();
       expect(inputs[2]?.getAttribute('aria-labelledby')).toBe('visible-label');

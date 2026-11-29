@@ -328,7 +328,6 @@ const shape = provideShape(() => props.shape);
       ref="trigger"
       type="button"
       class="m3-state-layer m3-fab-menu-trigger"
-      data-scope="floating-action-button-menu"
       data-part="trigger"
       :data-open="open ? 'true' : 'false'"
       :aria-label="ariaLabel"
@@ -343,7 +342,6 @@ const shape = provideShape(() => props.shape);
       <Icon
         :name="icon"
         class="m3-fab-menu-trigger-icon"
-        data-scope="floating-action-button-menu"
         data-part="trigger-icon"
         :data-visible="open ? 'false' : 'true'"
         aria-hidden="true"
@@ -351,7 +349,6 @@ const shape = provideShape(() => props.shape);
       <Icon
         :name="closeIcon"
         class="m3-fab-menu-close-icon"
-        data-scope="floating-action-button-menu"
         data-part="close-icon"
         :data-visible="open ? 'true' : 'false'"
         aria-hidden="true"
@@ -365,7 +362,6 @@ const shape = provideShape(() => props.shape);
       role="menu"
       aria-orientation="vertical"
       class="m3-fab-menu-popover"
-      data-scope="floating-action-button-menu"
       data-part="popover"
       :data-color="color"
       :data-size="size"
@@ -376,7 +372,7 @@ const shape = provideShape(() => props.shape);
       @keydown="handleMenuKeydown"
       @focusin="menuActions.onMenuFocusIn"
     >
-      <div ref="surface" class="m3-fab-menu-surface" data-scope="floating-action-button-menu" data-part="surface">
+      <div ref="surface" class="m3-fab-menu-surface" data-part="surface">
         <slot />
       </div>
     </div>

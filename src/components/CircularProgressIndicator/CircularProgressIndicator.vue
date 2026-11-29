@@ -253,7 +253,6 @@ useElementEnvironment(rootRef, (document, root) => {
       ref="trackPath"
       v-if="initialTrackPath"
       class="m3-circular-progress-indicator-track"
-      data-scope="circular-progress-indicator"
       data-part="track"
       :d="initialTrackPath"
     />
@@ -261,7 +260,6 @@ useElementEnvironment(rootRef, (document, root) => {
       ref="activePath"
       v-if="initialActivePath"
       class="m3-circular-progress-indicator-active"
-      data-scope="circular-progress-indicator"
       data-part="active-indicator"
       :d="initialActivePath"
     />

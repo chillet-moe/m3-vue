@@ -52,14 +52,13 @@ defineSlots<{
     :aria-hidden="presentation ? 'true' : undefined"
     :data-state-layer-hover-target="presentation ? undefined : ''"
   >
-    <span class="m3-radio-icon" data-scope="radio" data-part="icon" aria-hidden="true">
-      <span :class="'m3-radio-inner'" data-scope="radio" data-part="inner" />
+    <span class="m3-radio-icon" data-part="icon" aria-hidden="true">
+      <span :class="'m3-radio-inner'" data-part="inner" />
     </span>
 
     <input
       v-if="!presentation"
       :class="'m3-radio-input'"
-      data-scope="radio"
       data-part="input"
       type="radio"
       :checked="checked"
@@ -73,13 +72,12 @@ defineSlots<{
     <span
       v-state-layer
       :class="[presentation ? undefined : 'm3-state-layer', 'm3-radio-control']"
-      data-scope="radio"
       data-part="control"
       :data-state-layer-hover-from="presentation ? undefined : 'target'"
       aria-hidden="true"
     />
 
-    <span v-if="$slots.default" :class="'m3-radio-label'" data-scope="radio" data-part="label"><slot /></span>
+    <span v-if="$slots.default" :class="'m3-radio-label'" data-part="label"><slot /></span>
   </component>
 </template>
 

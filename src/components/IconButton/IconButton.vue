@@ -95,7 +95,7 @@ defineSlots<{
     ref="rootRef"
     v-bind="mergeProps(pressShapeMorphAttrs, getRootAttrs())"
   >
-    <Icon v-if="props.icon" :name="props.icon" data-scope="icon-button" data-part="icon" :disabled="disabled" />
+    <Icon v-if="props.icon" :name="props.icon" data-part="icon" :disabled="disabled" />
     <slot name="default" :disabled="disabled" />
   </component>
 </template>

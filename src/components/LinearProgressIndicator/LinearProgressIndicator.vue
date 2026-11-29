@@ -263,26 +263,19 @@ useElementEnvironment(rootRef, (document) => {
     :aria-valuetext="ariaValueTextResolved"
     :style="[displayedProgressStyle, rootStyle]"
   >
-    <div
-      class="m3-linear-progress-indicator-viewport"
-      data-scope="linear-progress-indicator"
-      data-part="viewport"
-      aria-hidden="true"
-    >
-      <div class="m3-linear-progress-indicator-track" data-scope="linear-progress-indicator" data-part="track" />
+    <div class="m3-linear-progress-indicator-viewport" data-part="viewport" aria-hidden="true">
+      <div class="m3-linear-progress-indicator-track" data-part="track" />
 
       <div
         v-for="segment in isDeterminate ? determinateSegments : indeterminateSegments"
         :key="segment"
         class="m3-linear-progress-indicator-active"
-        data-scope="linear-progress-indicator"
         data-part="active-indicator"
         :data-segment="segment"
       >
         <svg
           v-if="isWavy"
           class="m3-linear-progress-indicator-active-wavy"
-          data-scope="linear-progress-indicator"
           data-part="active-indicator-wavy"
           :viewBox="waveViewBox"
           :width="layout.width"
@@ -299,7 +292,6 @@ useElementEnvironment(rootRef, (document) => {
       <div
         v-if="isStopIndicatorVisible"
         class="m3-linear-progress-indicator-stop-indicator"
-        data-scope="linear-progress-indicator"
         data-part="stop-indicator"
       />
     </div>

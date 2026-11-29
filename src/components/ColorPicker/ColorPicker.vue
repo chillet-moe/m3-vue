@@ -211,10 +211,9 @@ async function sample() {
     :aria-disabled="disabled"
     @keydown="keydown"
   >
-    <div class="m3-color-row" data-scope="color-picker" data-part="toolbar">
+    <div class="m3-color-row" data-part="toolbar">
       <ColorSwatch
         class="m3-color-preview"
-        data-scope="color-picker"
         data-part="preview"
         :value="value"
         role="img"
@@ -270,7 +269,7 @@ async function sample() {
       @adjust="editor.editPolar('srgb', diagramLayout.model, $event)"
       @opacity="setAlpha"
     />
-    <div class="m3-color-row" data-scope="color-picker" data-part="representation">
+    <div class="m3-color-row" data-part="representation">
       <ButtonGroup
         v-model="model"
         type="connected"
@@ -325,14 +324,8 @@ async function sample() {
         </MenuContainer>
       </Menu>
     </div>
-    <div :key="`${space}-${model}`" class="m3-color-channels" data-scope="color-picker" data-part="channels">
-      <label
-        v-for="field in fields"
-        :key="field.symbol"
-        class="m3-color-channel"
-        data-scope="color-picker"
-        data-part="channel"
-      >
+    <div :key="`${space}-${model}`" class="m3-color-channels" data-part="channels">
+      <label v-for="field in fields" :key="field.symbol" class="m3-color-channel" data-part="channel">
         {{ field.symbol }}
         <SliderField
           :value="field.value"

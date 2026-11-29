@@ -119,7 +119,7 @@ describe('component defaults', () => {
             ?.classList.contains(`m3-slider-${expectedSize}`),
         ).toBe(true);
         const menus = root.querySelectorAll<HTMLElement>(
-          '[data-scope="menu"][data-part="root"], [data-scope="select"][data-part="menu"]',
+          '[data-scope="menu"][data-part="root"], [data-scope="select"] [data-part="menu"]',
         );
         expect(menus.length).toBe(2);
         for (const menu of menus) expect(menu.dataset.color).toBe(expectedColor);

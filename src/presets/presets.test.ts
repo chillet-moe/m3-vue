@@ -97,7 +97,7 @@ it('compact installs external labels, while application and component overrides 
       expect(host.querySelectorAll('label')).toHaveLength(override ? 3 : 0);
       if (!override)
         expect(
-          [...host.querySelectorAll('[data-scope="text-field"][data-part="input"]')].map((el) =>
+          [...host.querySelectorAll('[data-scope="text-field"] [data-part="input"]')].map((el) =>
             el.getAttribute('aria-label'),
           ),
         ).toEqual(['Name', 'Units', 'Material']);

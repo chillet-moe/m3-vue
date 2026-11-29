@@ -54,21 +54,14 @@ defineSlots<{
     :close-on-select="false"
   >
     <template v-if="showSelectedIcon || option.leadingIcon || slots.leading" #leading>
-      <span class="m3-select-option-leading-content" data-scope="select" data-part="option-leading-content">
-        <span
-          v-if="showSelectedIcon"
-          class="m3-select-option-check"
-          data-scope="select"
-          data-part="option-check"
-          aria-hidden="true"
-        >
+      <span class="m3-select-option-leading-content" data-part="option-leading-content">
+        <span v-if="showSelectedIcon" class="m3-select-option-check" data-part="option-check" aria-hidden="true">
           <Icon name="check" />
         </span>
 
         <span
           v-if="option.leadingIcon || slots.leading"
           class="m3-select-option-icon"
-          data-scope="select"
           data-part="option-icon"
           aria-hidden="true"
         >

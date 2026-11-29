@@ -417,7 +417,6 @@ provideShape(() => props.shape);
   >
     <div
       class="m3-select-trigger"
-      data-scope="select"
       data-part="trigger"
       @pointerdown="handleTriggerPointerDown"
       @click="handleFieldClick"
@@ -469,16 +468,15 @@ provideShape(() => props.shape);
             v-if="props.clearable && select.hasValue.value && !props.disabled"
             v-focus-ring
             class="m3-select-clear-button m3-state-layer"
-            data-scope="select"
             data-part="clear-button"
             type="button"
             :aria-label="clearLabel"
             @mousedown.stop.prevent
             @click.stop="select.clearValue"
           >
-            <Icon class="m3-select-clear-icon" name="close" data-scope="select" data-part="clear-icon" />
+            <Icon class="m3-select-clear-icon" name="close" data-part="clear-icon" />
           </button>
-          <span class="m3-select-indicator" data-scope="select" data-part="indicator" aria-hidden="true">
+          <span class="m3-select-indicator" data-part="indicator" aria-hidden="true">
             <Icon name="arrow_drop_down" />
           </span>
         </template>
@@ -512,7 +510,6 @@ provideShape(() => props.shape);
       ref="menuRef"
       v-model:open="open"
       class="m3-select-menu"
-      data-scope="select"
       data-part="menu"
       :color="props.menuColor"
       :style="{ 'position-anchor': anchorName }"
@@ -538,7 +535,6 @@ provideShape(() => props.shape);
             tag="div"
             name="m3-select-options"
             class="m3-select-options"
-            data-scope="select"
             data-part="options"
           >
             <SelectItem
@@ -559,7 +555,6 @@ provideShape(() => props.shape);
               v-if="props.filterable && !select.hasFilteredOptions.value"
               key="no-results"
               class="m3-select-empty"
-              data-scope="select"
               data-part="empty"
               aria-live="polite"
             >

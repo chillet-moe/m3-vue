@@ -70,7 +70,6 @@ defineSlots<{
       v-if="!presentation"
       v-model="checked"
       :class="'m3-switch-input'"
-      data-scope="switch"
       data-part="input"
       type="checkbox"
       :disabled="disabled"
@@ -81,7 +80,6 @@ defineSlots<{
 
     <span
       :class="'m3-switch-control'"
-      data-scope="switch"
       data-part="control"
       :data-with-icon="uncheckedIcon ? 'true' : 'false'"
       aria-hidden="true"
@@ -89,17 +87,16 @@ defineSlots<{
       <span
         v-state-layer
         :class="[presentation ? undefined : 'm3-state-layer', 'm3-switch-handle']"
-        data-scope="switch"
         data-part="handle"
         :data-state-layer-hover-from="presentation ? undefined : 'target'"
       >
-        <span v-if="uncheckedIcon || checkedIcon" class="m3-switch-icon" data-scope="switch" data-part="icon">{{
+        <span v-if="uncheckedIcon || checkedIcon" class="m3-switch-icon" data-part="icon">{{
           checked ? checkedIcon : uncheckedIcon
         }}</span>
       </span>
     </span>
 
-    <span v-if="$slots.default" :class="'m3-switch-label'" data-scope="switch" data-part="label"><slot /></span>
+    <span v-if="$slots.default" :class="'m3-switch-label'" data-part="label"><slot /></span>
   </component>
 </template>
 

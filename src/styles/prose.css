@@ -58,7 +58,7 @@
 
 @layer base {
   /* Embedded components own their root and descendant styling. */
-  @scope (.m3-prose) to (:scope :is([data-scope][data-part], [data-m3-prose-exclude])) {
+  @scope (.m3-prose) to (:scope :is([data-scope], [data-m3-prose-exclude])) {
     :scope {
       color: var(--md-sys-color-on-surface);
       font-family: var(--md-sys-typescale-body-large-font), sans-serif;

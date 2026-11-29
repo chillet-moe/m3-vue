@@ -198,7 +198,6 @@ const tracks = computed(() => {
     <div
       ref="plane"
       class="m3-color-plane"
-      data-scope="color-picker"
       data-part="plane"
       :data-wheel="layout.wheel"
       :style="{
@@ -218,7 +217,6 @@ const tracks = computed(() => {
       v-for="track in tracks"
       :key="track.part"
       class="m3-color-track"
-      data-scope="color-picker"
       :data-part="track.part"
       :style="{ '--_gradient': track.gradient, '--_marker-x': fraction(track.axis) * 100 + '%' }"
       role="slider"

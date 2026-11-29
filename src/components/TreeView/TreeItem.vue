@@ -86,55 +86,28 @@ const shape = useShape(() => props.shape);
       v-state-layer
       ref="row"
       class="m3-tree-row m3-state-layer"
-      data-scope="tree-item"
       data-part="row"
       @click="
         actions.focus(item.value);
         actions.activate(item.value);
       "
     >
-      <span
-        class="m3-tree-disclosure"
-        data-scope="tree-item"
-        data-part="disclosure"
-        aria-hidden="true"
-        @click="handleDisclosureClick"
-      >
-        <svg v-if="state.branch" viewBox="0 0 24 24" data-scope="tree-item" data-part="arrow">
-          <path
-            d="m9 6 6 6-6 6"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            data-scope="tree-item"
-            data-part="arrow-path"
-          />
+      <span class="m3-tree-disclosure" data-part="disclosure" aria-hidden="true" @click="handleDisclosureClick">
+        <svg v-if="state.branch" viewBox="0 0 24 24" data-part="arrow">
+          <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" data-part="arrow-path" />
         </svg>
       </span>
-      <span
-        v-if="$slots.leading || item.icon"
-        class="m3-tree-leading"
-        data-scope="tree-item"
-        data-part="leading"
-        aria-hidden="true"
+      <span v-if="$slots.leading || item.icon" class="m3-tree-leading" data-part="leading" aria-hidden="true"
         ><slot name="leading" v-bind="state"><Icon v-if="item.icon" :name="item.icon" /></slot
       ></span>
-      <span class="m3-tree-label" data-scope="tree-item" data-part="label"
-        ><slot name="label" v-bind="state">{{ item.label }}</slot></span
-      >
-      <span
-        v-if="item.count !== undefined"
-        class="m3-tree-count"
-        data-scope="tree-item"
-        data-part="count"
-        aria-hidden="true"
-        >{{ item.count }}</span
-      >
+      <span class="m3-tree-label" data-part="label"><slot name="label" v-bind="state">{{ item.label }}</slot></span>
+      <span v-if="item.count !== undefined" class="m3-tree-count" data-part="count" aria-hidden="true">{{
+        item.count
+      }}</span>
       <span
         v-if="$slots.trailing"
         ref="trailing"
         class="m3-tree-trailing"
-        data-scope="tree-item"
         data-part="trailing"
         :inert="state.disabled || undefined"
         @click.stop

@@ -126,19 +126,17 @@ const slotProps = computed(() => ({
       v-if="props.leadingIcon"
       :name="props.leadingIcon"
       :class="['m3-item-leading', 'm3-item-icon', appearance === 'expressive' && 'm3-icon-morph']"
-      data-scope="item"
       data-part="leading"
       :disabled="disabled"
     />
-    <span v-else-if="$slots.leading" class="m3-item-leading-slot" data-scope="item" data-part="leading">
+    <span v-else-if="$slots.leading" class="m3-item-leading-slot" data-part="leading">
       <slot name="leading" v-bind="slotProps" />
     </span>
 
-    <span class="m3-item-main" data-scope="item" data-part="main">
+    <span class="m3-item-main" data-part="main">
       <span
         v-if="$slots.header"
         :class="['m3-item-header', appearance === 'expressive' && 'm3-text-morph']"
-        data-scope="item"
         data-part="header"
       >
         <slot name="header" v-bind="slotProps" />
@@ -147,7 +145,6 @@ const slotProps = computed(() => ({
       <span
         v-if="props.title || $slots.default"
         :class="['m3-item-title', appearance === 'expressive' && 'm3-text-morph']"
-        data-scope="item"
         data-part="title"
       >
         <slot v-bind="slotProps">{{ props.title }}</slot>
@@ -156,7 +153,6 @@ const slotProps = computed(() => ({
       <span
         v-if="props.description || $slots.description"
         :class="['m3-item-description', appearance === 'expressive' && 'm3-text-morph']"
-        data-scope="item"
         data-part="description"
       >
         <slot name="description" v-bind="slotProps">{{ props.description }}</slot>
@@ -165,7 +161,6 @@ const slotProps = computed(() => ({
       <span
         v-if="$slots.footer"
         :class="['m3-item-footer', appearance === 'expressive' && 'm3-text-morph']"
-        data-scope="item"
         data-part="footer"
       >
         <slot name="footer" v-bind="slotProps" />
@@ -176,11 +171,10 @@ const slotProps = computed(() => ({
       v-if="props.trailingIcon"
       :name="props.trailingIcon"
       :class="['m3-item-trailing', 'm3-item-icon', appearance === 'expressive' && 'm3-icon-morph']"
-      data-scope="item"
       data-part="trailing"
       :disabled="disabled"
     />
-    <span v-else-if="$slots.trailing" class="m3-item-trailing-slot" data-scope="item" data-part="trailing">
+    <span v-else-if="$slots.trailing" class="m3-item-trailing-slot" data-part="trailing">
       <slot name="trailing" v-bind="slotProps" />
     </span>
   </component>

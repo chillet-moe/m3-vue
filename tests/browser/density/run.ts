@@ -24,7 +24,7 @@ try {
         '[data-testid="chip"]',
         '[data-testid="field"] [data-part="container"]',
         '[data-testid="item"]',
-        '[data-scope="tree-item"][data-part="row"]',
+        '[data-scope="tree-item"] [data-part="row"]',
         '[role="tab"]',
         '[data-testid="group"]',
       ];
@@ -114,7 +114,7 @@ try {
       const fields = page.locator('.field-icon-probes');
       await fields.evaluate((el, dir) => el.setAttribute('dir', dir), direction);
       const geometry = await fields.evaluate((root) =>
-        [...root.querySelectorAll('[data-part="container"][data-scope="text-field"]')].map((container) => {
+        [...root.querySelectorAll('[data-scope="text-field"] [data-part="container"]')].map((container) => {
           const rect = container.getBoundingClientRect();
           const style = getComputedStyle(container);
           const trailing = container.querySelector('[data-part="trailing"]')!;
@@ -273,7 +273,7 @@ try {
   );
   assert.equal(
     await dialog
-      .locator('[data-scope="text-field"][data-part="container"]')
+      .locator('[data-scope="text-field"] [data-part="container"]')
       .evaluate((el) => el.getBoundingClientRect().height),
     40,
   );

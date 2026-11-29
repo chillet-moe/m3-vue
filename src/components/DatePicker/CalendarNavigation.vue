@@ -30,7 +30,6 @@ const list = computed(() =>
       size="small"
       :disabled="!picker.canGoPreviousMonth.value"
       :aria-label="messages.previousMonth"
-      :data-scope="scope"
       data-part="previous-month"
       @click="picker.goToPreviousMonth"
     />
@@ -41,7 +40,6 @@ const list = computed(() =>
       size="small"
       :press-shape-morph="false"
       :trailing-icon="view === 'months' ? 'arrow_drop_up' : 'arrow_drop_down'"
-      :data-scope="scope"
       data-part="month-switch"
       :aria-expanded="view === 'months' ? 'true' : 'false'"
       @click="picker.toggleMonthView"
@@ -55,7 +53,6 @@ const list = computed(() =>
       size="small"
       :disabled="!picker.canGoNextMonth.value"
       :aria-label="messages.nextMonth"
-      :data-scope="scope"
       data-part="next-month"
       @click="picker.goToNextMonth"
     />
@@ -66,7 +63,6 @@ const list = computed(() =>
       size="small"
       :disabled="!picker.canGoPreviousYear.value"
       :aria-label="messages.previousYear"
-      :data-scope="scope"
       data-part="previous-year"
       @click="picker.goToPreviousYear"
     />
@@ -77,7 +73,6 @@ const list = computed(() =>
       size="small"
       :press-shape-morph="false"
       :trailing-icon="view === 'years' ? 'arrow_drop_up' : 'arrow_drop_down'"
-      :data-scope="scope"
       data-part="year-switch"
       :aria-expanded="view === 'years' ? 'true' : 'false'"
       @click="picker.toggleYearView"
@@ -91,7 +86,6 @@ const list = computed(() =>
       size="small"
       :disabled="!picker.canGoNextYear.value"
       :aria-label="messages.nextYear"
-      :data-scope="scope"
       data-part="next-year"
       @click="picker.goToNextYear"
     />
@@ -106,23 +100,16 @@ const list = computed(() =>
       type="button"
       v-focus-ring
       class="m3-date-picker-list-item m3-state-layer"
-      :data-scope="scope"
       :data-part="list.part"
       :data-selected="option.selected ? 'true' : undefined"
       :disabled="option.disabled"
       :aria-pressed="option.selected"
       @click="list.select(option.value)"
     >
-      <span
-        v-if="option.selected"
-        class="m3-date-picker-list-icon"
-        :data-scope="scope"
-        data-part="list-icon"
-        aria-hidden="true"
-      >
+      <span v-if="option.selected" class="m3-date-picker-list-icon" data-part="list-icon" aria-hidden="true">
         <Icon name="check" />
       </span>
-      <span class="m3-date-picker-list-label" :data-scope="scope" data-part="list-label">{{ option.label }}</span>
+      <span class="m3-date-picker-list-label" data-part="list-label">{{ option.label }}</span>
     </button>
   </div>
 </template>
