@@ -56,7 +56,7 @@ function attach(host: HTMLElement, positioned: boolean): FocusRing {
           !('source' in view.ToggleEvent.prototype) ||
           !view.CSS?.supports('top: anchor(top)') ||
           !view.CSS.supports('width: anchor-size(width)') ||
-          !view.CSS.supports('position-visibility: anchors-visible')))
+          !view.CSS.supports('(position-visibility: anchor-visible) or (position-visibility: anchors-visible)')))
     ) {
       return;
     }

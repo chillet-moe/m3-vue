@@ -3,3 +3,9 @@
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+
+@layer components {
+  .vtt-popover[data-vtt-fallback='0'] {
+    position-visibility: anchor-visible;
+  }
+}

@@ -6,8 +6,6 @@ import pkg from './package.json' with { type: 'json' };
 import { webTypesFromVueComponentMeta } from './scripts/web-types-gen/index.ts';
 import copyFiles from './scripts/copy-files/index.ts';
 import finalizeLibraryCss from './scripts/finalize-library-css/index.ts';
-import { browserslistToTargets, Features } from 'lightningcss';
-import browserslist from 'browserslist';
 
 const externalPackages = [...new Set([...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.dependencies)])];
 
@@ -96,11 +94,6 @@ export default defineConfig({
     transformer: 'postcss',
     modules: {
       localsConvention: 'camelCase',
-    },
-    lightningcss: {
-      targets: browserslistToTargets(browserslist('baseline 2025')),
-      // https://github.com/porsche-design-system/porsche-design-system/issues/4257
-      exclude: Features.LightDark,
     },
   },
 });

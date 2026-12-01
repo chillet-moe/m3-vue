@@ -53,7 +53,7 @@
 
   :where(.m3-focus-ring:popover-open:not([data-m3-focus-ring-positioned])) {
     position-anchor: auto;
-    position-visibility: anchors-visible;
+    position-visibility: anchor-visible;
     inset: anchor(top) auto auto anchor(left);
     width: anchor-size(width);
     height: anchor-size(height);

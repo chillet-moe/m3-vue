@@ -1,3 +1,4 @@
+import './vTooltip.css';
 import {
   areNormalizedTooltipOptionsEqual,
   ensureTipElement,
@@ -133,7 +134,6 @@ function bindTooltip(
     tip.style.setProperty('position', 'fixed');
     tip.style.setProperty('position-area', placementToArea(opts.placement));
     tip.style.setProperty('position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline');
-    tip.style.setProperty('position-visibility', 'anchors-visible');
     tip.style.removeProperty('left');
     tip.style.removeProperty('top');
     tip.dataset.vttFallback = '0';
@@ -144,7 +144,6 @@ function bindTooltip(
     tip.style.setProperty('position', 'fixed');
     tip.style.removeProperty('position-area');
     tip.style.removeProperty('position-try-fallbacks');
-    tip.style.removeProperty('position-visibility');
   }
 
   if (canAnchor) applyAnchorCSS();
@@ -490,7 +489,7 @@ function bindTooltip(
     tip.style.removeProperty('position-anchor');
     tip.style.removeProperty('position-area');
     tip.style.removeProperty('position-try-fallbacks');
-    tip.style.removeProperty('position-visibility');
+    delete tip.dataset.vttFallback;
     tip.style.removeProperty('left');
     tip.style.removeProperty('top');
     tip.style.removeProperty('translate');

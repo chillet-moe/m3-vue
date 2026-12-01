@@ -252,7 +252,7 @@
       flip-block,
       flip-inline,
       flip-block flip-inline;
-    position-visibility: anchors-visible;
+    position-visibility: anchor-visible;
 
     opacity: 0;
     pointer-events: none;

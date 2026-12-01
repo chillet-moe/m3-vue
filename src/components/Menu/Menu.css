@@ -488,7 +488,7 @@
       flip-block,
       flip-inline,
       flip-block flip-inline;
-    position-visibility: anchors-visible;
+    position-visibility: anchor-visible;
 
     transition:
       opacity 100ms var(--md-timing-function-emphasized-decel),

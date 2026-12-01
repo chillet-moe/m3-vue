@@ -67,6 +67,15 @@ try {
     const primary = await resolveStyle(root, 'var(--md-sys-color-primary)');
     assert.equal(primary, await resolveStyle(root, `var(--md-sys-color-primary-${scheme})`));
 
+    const localScheme = scheme === 'light' ? 'dark' : 'light';
+    await fileActions.evaluate((el, mode) => (el.style.colorScheme = mode), localScheme);
+    assert.equal(
+      await role(fileActions, 'primary'),
+      await role(root, `primary-${localScheme}`),
+      'An inherited color token follows the local color-scheme.',
+    );
+    await fileActions.evaluate((el) => el.style.removeProperty('color-scheme'));
+
     const normal = await paint(remove);
     assert.equal(normal.opacity, 0);
     assert.equal(normal.background, await role(remove, 'primary'));

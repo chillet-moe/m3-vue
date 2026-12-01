@@ -107,7 +107,7 @@
   @supports (position-anchor: --a) and (position-area: block-start) {
     .m3-tooltip[popover] {
       position: fixed;
-      /* position-anchor / position-area / position-try-fallbacks / position-visibility
+      /* position-anchor / position-area / position-try-fallbacks
          由 directive 通过 style.setProperty 写入，避免你在 CSS 里写死 anchor-name */
     }
   }

@@ -1,6 +1,7 @@
 import { defineConfig, type DefaultTheme } from 'vitepress';
 import { createScopeBoundaryVueOptions } from '@chillet/vue-scope-boundary/vite';
 import { fileURLToPath } from 'url';
+import { Features } from 'lightningcss';
 import { componentMetaPlugin } from './plugins/component-meta.ts';
 import { componentAnatomyPlugin } from './plugins/component-anatomy.ts';
 import { sourceApiMetaPlugin } from './plugins/source-api-meta.ts';
@@ -260,9 +261,10 @@ export default () =>
           tsconfigPath: 'tsconfig.docs.json',
         }),
       ],
+      build: { cssMinify: 'lightningcss' },
       css: {
-        // 复用主项目的 PostCSS 配置
-        // VitePress 会自动读取项目根目录的 postcss.config.mts
+        // Keep inherited color tokens responsive to a descendant's color-scheme.
+        lightningcss: { exclude: Features.LightDark },
       },
     },
 

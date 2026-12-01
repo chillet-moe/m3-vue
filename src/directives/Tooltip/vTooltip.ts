@@ -1,7 +1,6 @@
 import { bindElementEnvironment } from '@/internal/elementEnvironment';
 import type { State, TooltipDirective } from './types';
 import '../../components/Tooltip/Tooltip.css';
-import './vTooltip.css';
 import { setupTooltip } from './setup';
 import { normalizeBinding as normalizeTooltipBinding } from './helpers';
 import { registerSharedPlainTooltip } from '@/internal/sharedPlainTooltip';
