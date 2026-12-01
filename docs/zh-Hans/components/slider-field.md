@@ -20,6 +20,8 @@ const props = ref({ min: 0, max: 100, step: 1 });
   <SliderField v-bind="props" v-model:value="value" aria-label="数值" />
 </DemoContainer>
 
+使用 `lower-limit` 和 `upper-limit` 限制用户可选择或输入的数值。填充位置和拖动距离仍按完整的 `min` 到 `max` 范围计算。例如，`min` 为 `0`、`max` 为 `100`、限制值分别为 `23` 和 `48`，且 `step` 为 `10` 时，可选的步进值为 `23`、`33`、`43` 和 `48`。文本输入也接受这两个限制值之间的精确数值。
+
 ## 尺寸
 
 使用 `size="extra-small"`、`size="small"` 或 `size="medium"`，可与相同尺寸的单行 TextField 对齐。在 `M3VuePlugin` 中设置 `fieldSize` 作为应用默认值，或通过 `fieldContextKey` 为子树提供 `size`。字段上显式设置的 `size` 优先级最高。默认回退尺寸为 `extra-small`；compact 预设提供 `small`，并搭配紧凑排版和间距。

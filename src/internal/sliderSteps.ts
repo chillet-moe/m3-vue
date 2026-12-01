@@ -1,3 +1,9 @@
+export function getSliderLimits(min: number, max: number, lowerLimit?: number, upperLimit?: number) {
+  const minimum = Math.min(max, Math.max(min, lowerLimit ?? min));
+  const maximum = Math.max(minimum, Math.max(min, Math.min(max, upperLimit ?? max)));
+  return { minimum, maximum };
+}
+
 export function isValidStep(step: number) {
   return Number.isFinite(step) && step > 0;
 }

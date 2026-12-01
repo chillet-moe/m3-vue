@@ -15,7 +15,13 @@ import {
   useTemplateRef,
   watch,
 } from 'vue';
-import { isValidStep, moveSliderSteps, normalizeValuePrecision, snapSliderValue } from '@/internal/sliderSteps';
+import {
+  getSliderLimits,
+  isValidStep,
+  moveSliderSteps,
+  normalizeValuePrecision,
+  snapSliderValue,
+} from '@/internal/sliderSteps';
 import { sliderContextKey } from './SliderContext';
 import { useAnimatedNumberState } from '@/composables/useAnimatedNumber';
 import { Icon } from '@/components/Icon';
@@ -144,8 +150,7 @@ const insetIconPopThreshold = computed(() => (size.value === 'extra-large' ? 56 
 
 // Native range inputs derive their step grid from min and discard an off-grid max. Keep the input
 // continuous and normalize values here so effective limits and shortened final intervals stay selectable.
-const valueMinimum = computed(() => Math.min(max, Math.max(min, lowerLimit ?? min)));
-const valueMaximum = computed(() => Math.max(valueMinimum.value, Math.max(min, Math.min(max, upperLimit ?? max))));
+const limits = computed(() => getSliderLimits(min, max, lowerLimit, upperLimit));
 const hasValidStep = computed(() => isValidStep(step));
 
 const setValueFromInteraction = (nextValue: number, target: HTMLInputElement) => {
@@ -158,7 +163,7 @@ const setValueFromInteraction = (nextValue: number, target: HTMLInputElement) =>
 const onInput = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const inputValue = target.valueAsNumber;
-  const snappedValue = snapSliderValue(inputValue, valueMinimum.value, valueMaximum.value, step);
+  const snappedValue = snapSliderValue(inputValue, limits.value.minimum, limits.value.maximum, step);
 
   valueCurrent.value = snappedValue;
   if (isValueDragging.value) {
@@ -183,7 +188,7 @@ const onWheel = (event: WheelEvent) => {
   event.preventDefault();
   const dir = event.deltaY < 0 ? 1 : -1;
   const valueStep = event.altKey ? step : (wheelStep ?? step);
-  const nextValue = moveSliderSteps(valueCurrent.value, dir, valueMinimum.value, valueMaximum.value, valueStep);
+  const nextValue = moveSliderSteps(valueCurrent.value, dir, limits.value.minimum, limits.value.maximum, valueStep);
   setValueFromInteraction(nextValue, event.currentTarget as HTMLInputElement);
 };
 
@@ -538,10 +543,10 @@ const onValueIndicatorKeyDown = (event: KeyboardEvent) => {
   // Preserve native range directions across horizontal, vertical, LTR, and RTL writing modes.
   switch (event.key) {
     case 'Home':
-      nextValue = valueMinimum.value;
+      nextValue = limits.value.minimum;
       break;
     case 'End':
-      nextValue = valueMaximum.value;
+      nextValue = limits.value.maximum;
       break;
     case 'ArrowLeft':
       stepDirection = vertical ? -1 : direction === 'rtl' ? 1 : -1;
@@ -561,7 +566,7 @@ const onValueIndicatorKeyDown = (event: KeyboardEvent) => {
     if (!hasValidStep.value) {
       return;
     }
-    nextValue = moveSliderSteps(valueCurrent.value, stepDirection, valueMinimum.value, valueMaximum.value, step);
+    nextValue = moveSliderSteps(valueCurrent.value, stepDirection, limits.value.minimum, limits.value.maximum, step);
   }
 
   if (nextValue === undefined) {
@@ -739,8 +744,8 @@ onBeforeUnmount(() => {
       step="any"
       :disabled="disabled"
       :value="valueCurrent"
-      :aria-valuemin="valueMinimum"
-      :aria-valuemax="valueMaximum"
+      :aria-valuemin="limits.minimum"
+      :aria-valuemax="limits.maximum"
       :aria-valuenow="valueCurrent"
       :aria-controls="valueIndicator ? valueIndicatorId : undefined"
       :aria-expanded="valueIndicator ? (isValueIndicatorVisible ? 'true' : 'false') : undefined"

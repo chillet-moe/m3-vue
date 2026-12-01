@@ -139,6 +139,49 @@ describe('SliderField', () => {
     expect(value.value).toBe(1.25);
   });
 
+  it('uses the full drag scale and steps from the effective lower limit', async () => {
+    const { input, value, pointer, key } = mountField(33, { lowerLimit: 23, upperLimit: 48, step: 10 });
+    expect(input.getAttribute('aria-valuemin')).toBe('23');
+    expect(input.getAttribute('aria-valuemax')).toBe('48');
+
+    await pointer('pointerdown', 100);
+    await pointer('pointermove', 120);
+    expect(value.value).toBe(43);
+    await pointer('pointermove', 200);
+    expect(value.value).toBe(48);
+    await pointer('pointerup', 0);
+    expect(value.value).toBe(23);
+
+    await key('ArrowRight');
+    expect(value.value).toBe(33);
+    await key('End');
+    expect(value.value).toBe(48);
+    await key('ArrowLeft');
+    expect(value.value).toBe(43);
+    await key('Home');
+    expect(value.value).toBe(23);
+  });
+
+  it.each([false, true])('applies text entry limits with rejectOutOfRange=%s', async (rejectOutOfRange) => {
+    const { input, value, key, type } = mountField(33, { lowerLimit: 23, upperLimit: 48, step: 10, rejectOutOfRange });
+    await key('Enter');
+    await type('35.125');
+    await key('Enter');
+    expect(value.value).toBe(35.125);
+
+    for (const [entry, endpoint] of [
+      [20, 23],
+      [50, 48],
+    ]) {
+      await key('Enter');
+      await type(String(entry));
+      await key('Enter');
+      const expected = rejectOutOfRange ? 35.125 : endpoint;
+      expect(value.value).toBe(expected);
+      expect(input.value).toBe(String(expected));
+    }
+  });
+
   it('discards an active draft when disabled and blocks both ways of adjusting', async () => {
     const { input, value, disabled, pointer, key, type } = mountField(42);
     await key('Enter');

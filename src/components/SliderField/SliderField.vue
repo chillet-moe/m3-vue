@@ -3,13 +3,17 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import type { TextFieldSize } from '@/components/TextField/TextField.vue';
 import { useFieldSize } from '@/components/TextField/FieldContext';
 import { parseDecimal } from '@/internal/parseDecimal';
-import { moveSliderSteps, snapSliderValue } from '@/internal/sliderSteps';
+import { getSliderLimits, moveSliderSteps, snapSliderValue } from '@/internal/sliderSteps';
 
 export type SliderFieldProps = {
-  /** Inclusive lower bound and origin of the step grid. */
+  /** Lower end of the displayed range. */
   min?: number;
-  /** Inclusive upper bound, even when it is between steps. */
+  /** Upper end of the displayed range. */
   max?: number;
+  /** Lowest selectable value and origin of the step grid. Defaults to min. */
+  lowerLimit?: number;
+  /** Highest selectable value, even when it is between steps. Defaults to max. */
+  upperLimit?: number;
   /** Increment for dragging and arrow keys. */
   step?: number;
   /** Format the resting field. Text editing uses the full numeric value. */
@@ -21,12 +25,23 @@ export type SliderFieldProps = {
   disabled?: boolean;
 };
 
-const { min = 0, max = 100, step = 1, size, disabled, formatValue, rejectOutOfRange } = defineProps<SliderFieldProps>();
+const {
+  min = 0,
+  max = 100,
+  lowerLimit,
+  upperLimit,
+  step = 1,
+  size,
+  disabled,
+  formatValue,
+  rejectOutOfRange,
+} = defineProps<SliderFieldProps>();
 const effectiveSize = useFieldSize(() => size, 'extra-small');
 const value = defineModel<number>('value', { required: true });
 const input = useTemplateRef('input');
 const draft = ref<string>();
 const editing = computed(() => draft.value !== undefined);
+const limits = computed(() => getSliderLimits(min, max, lowerLimit, upperLimit));
 const fill = computed(() => (max > min ? Math.max(0, Math.min(1, (value.value - min) / (max - min))) : 0));
 
 const dragThreshold = 4;
@@ -57,8 +72,9 @@ function commit() {
   const number = parseDecimal(draft.value.trim());
   draft.value = undefined;
   if (disabled || number === undefined) return;
-  if (rejectOutOfRange && (number < min || number > max)) return;
-  value.value = Math.min(max, Math.max(min, number));
+  const { minimum, maximum } = limits.value;
+  if (rejectOutOfRange && (number < minimum || number > maximum)) return;
+  value.value = Math.min(maximum, Math.max(minimum, number));
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -76,23 +92,24 @@ function onKeydown(event: KeyboardEvent) {
     return;
   }
 
+  const { minimum, maximum } = limits.value;
   switch (event.key) {
     case 'Enter':
       beginEdit();
       break;
     case 'ArrowUp':
     case 'ArrowRight':
-      value.value = moveSliderSteps(value.value, 1, min, max, step);
+      value.value = moveSliderSteps(value.value, 1, minimum, maximum, step);
       break;
     case 'ArrowDown':
     case 'ArrowLeft':
-      value.value = moveSliderSteps(value.value, -1, min, max, step);
+      value.value = moveSliderSteps(value.value, -1, minimum, maximum, step);
       break;
     case 'Home':
-      value.value = min;
+      value.value = minimum;
       break;
     case 'End':
-      value.value = max;
+      value.value = maximum;
       break;
     default:
       return;
@@ -126,7 +143,7 @@ function onPointerMove(event: PointerEvent) {
   }
   if (gesture.width <= 0) return;
   const target = gesture.startValue + (deltaX / gesture.width) * (max - min);
-  if (target !== value.value) value.value = snapSliderValue(target, min, max, step);
+  if (target !== value.value) value.value = snapSliderValue(target, limits.value.minimum, limits.value.maximum, step);
 }
 
 function onPointerUp(event: PointerEvent) {
@@ -159,8 +176,8 @@ watch([value, () => disabled], () => {
     inputmode="decimal"
     :role="editing ? undefined : 'spinbutton'"
     :aria-valuenow="editing ? undefined : value"
-    :aria-valuemin="editing ? undefined : min"
-    :aria-valuemax="editing ? undefined : max"
+    :aria-valuemin="editing ? undefined : limits.minimum"
+    :aria-valuemax="editing ? undefined : limits.maximum"
     :readonly="!editing"
     :disabled="disabled"
     :value="draft ?? formatValue?.(value) ?? String(value)"

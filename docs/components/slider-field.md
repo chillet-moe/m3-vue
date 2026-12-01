@@ -20,6 +20,8 @@ Drag horizontally to adjust a number in a compact parameter panel. The fill show
   <SliderField v-bind="props" v-model:value="value" aria-label="Amount" />
 </DemoContainer>
 
+Use `lower-limit` and `upper-limit` to restrict the values users can select or enter. The fill and drag distance still use the full `min` to `max` range. For example, with `min` set to `0`, `max` to `100`, limits of `23` and `48`, and a `step` of `10`, the selectable steps are `23`, `33`, `43`, and `48`. Text entry also accepts exact values between these limits.
+
 ## Size
 
 Use `size="extra-small"`, `size="small"`, or `size="medium"` to align with a single-line TextField of the same size. Set `fieldSize` in `M3VuePlugin` for the application or provide `fieldContextKey` with a `size` for a subtree. An explicit `size` on the field takes precedence. The fallback is `extra-small`; the compact preset supplies `small` with compact typography and spacing.
