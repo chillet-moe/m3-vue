@@ -48,10 +48,6 @@
       "types": "./dist/vite.d.ts",
       "import": "./dist/vite.mjs"
     },
-    "./nuxt": {
-      "types": "./dist/nuxt.d.ts",
-      "import": "./dist/nuxt.mjs"
-    },
     "./locales/en": {
       "types": "./dist/locales/en.d.ts",
       "import": "./dist/locales/en.mjs"
@@ -113,7 +109,6 @@
     "@chillet/postcss-custom-mixins": "^0.3.0",
     "@chillet/vue-scope-boundary": "^0.2.0",
     "@emnapi/core": "^1.11.3",
-    "@nuxt/kit": "^4.6.4",
     "@tanstack/vue-virtual": "^3.13.52",
     "@types/node": "^24.19.2",
     "@vitejs/plugin-vue": "^6.0.10",
@@ -145,14 +140,8 @@
     "wrangler": "^4.160.0"
   },
   "peerDependencies": {
-    "@nuxt/kit": "^4.4.2",
     "@vueuse/core": "^15.0.0",
     "vue": "^3.5.0"
-  },
-  "peerDependenciesMeta": {
-    "@nuxt/kit": {
-      "optional": true
-    }
   },
   "web-types": "./web-types.json"
 }

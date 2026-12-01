@@ -41,7 +41,7 @@ compact 保留 Slider 和 FAB 现有的默认值，不会改变形状、颜色�
 
 compact 将可见字段标签交由父级布局负责。`label` 属性仍可作为无障碍名称的回退值；在 external 模式下，它不会显示为标签或占位符。请参阅[字段布局](./field-layout#标签行为)，了解标签置于上方、字段旁边以及无可见标签的示例。
 
-独立的 `themes/default.css` 和 `themes/compact.css` 文件仍可用于纯 CSS 主题选择，但不会设置 Vue 组件尺寸。预设入口已导入其样式表，因此不要同时再导入另一个主题。Nuxt 的 `m3Vue: { theme: 'compact' }` 会通过生成的插件安装紧凑默认值；`theme: false` 会停用此选择。设置 `directives: false` 会停用指令注册，同时保留所选预设。
+独立的 `themes/default.css` 和 `themes/compact.css` 文件仍可用于纯 CSS 主题选择，但不会设置 Vue 组件尺寸。预设入口已导入其样式表，因此不要同时再导入另一个主题。设置 `directives: false` 会停用指令注册，同时保留所选预设。
 
 ## 覆盖组件默认值
 

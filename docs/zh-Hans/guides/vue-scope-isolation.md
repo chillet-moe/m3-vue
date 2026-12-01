@@ -102,7 +102,7 @@ export default defineConfig({
 });
 ```
 
-0.2 系列面向 Vue 3.5 和 Vite 8，目前未提供 Nuxt 集成。Nuxt 使用方会收到 m3-vue 预编译的标记，但在其构建启用转换前，自身 SFC 样式仍遵循 Vue 的常规语义。
+0.2 系列面向 Vue 3.5 和 Vite 8。
 
 ## 编写规则
 

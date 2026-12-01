@@ -53,7 +53,7 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 | 入口                                                                                       | 需要维护的内容                                                                                                                                       |
 | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 组件目录的 `index.ts` 和[包入口](../src/index.ts)                                          | 导出具名组件、公开类型，以及供使用者调用的 composable、context key 或 provider。可参考 [Slider 的目录入口](../src/components/Slider/index.ts)        |
-| [自动导入解析器](../src/resolver.ts)                                                       | 在 `m3VueComponentNames` 中登记公开组件及可独立使用的子组件。Nuxt 按同一列表注册，IDE 的 `web-types.json` 在构建时从包入口生成                       |
+| [自动导入解析器](../src/resolver.ts)                                                       | 在 `m3VueComponentNames` 中登记公开组件及可独立使用的子组件。IDE 的 `web-types.json` 在构建时从包入口生成                                            |
 | `docs/components/`、`docs/zh-Hans/components/` 和 `docs/demos/`                            | 英文与简体中文页面一一对应，共用 demo SFC。小型子组件随父组件文档说明。翻译遵循仓库 AGENTS.md 的分工                                                 |
 | [侧边栏](../docs/.vitepress/config.ts)与[组件分类](../docs/guides/component-categories.md) | 独立页面按主要用途加入对应分组，同步维护两种语言的分类页。中文侧边栏从共享配置生成                                                                   |
 | [样式 token 元数据](../docs/.vitepress/components/style-token-meta.ts)                     | 暴露组件专用公开 token 时，在同目录的 `style-tokens/<Name>.ts` 定义名称、作用与 fallback，再注册到元数据表。预览定位不准确时补充公开的 scope 和 part |

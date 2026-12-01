@@ -15,7 +15,7 @@ import ShowDialogDefaultSrc from '../../demos/show-dialog/ShowDialogDefault.vue?
 
 ## 前置条件
 
-调用 `useOverlays()` 或 `createOverlayService(host)` 返回的函数前，请创建控制器并渲染 `<OverlayHost :host="overlays" />`。仅程序化浮层需要 host；声明式 `Dialog` 实例不需要。Vue 和 Nuxt 配置请参阅 [`OverlayHost`](/zh-Hans/components/overlay-host)。
+调用 `useOverlays()` 或 `createOverlayService(host)` 返回的函数前，请创建控制器并渲染 `<OverlayHost :host="overlays" />`。仅程序化浮层需要 host；声明式 `Dialog` 实例不需要。具体设置请参阅 [`OverlayHost`](/zh-Hans/components/overlay-host)。
 
 ## 基本用法
 

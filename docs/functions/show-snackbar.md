@@ -38,7 +38,7 @@ the outcome.
 
 Create a controller and render `<OverlayHost :host="overlays" />` before calling the function returned by `useOverlays()` or `createOverlayService(host)`. The host is only required for
 programmatic overlays; declarative `Snackbar` instances do not need it. See
-[`OverlayHost`](/components/overlay-host) for Vue and Nuxt setup.
+[`OverlayHost`](/components/overlay-host) for setup.
 
 ## Basic Usage
 

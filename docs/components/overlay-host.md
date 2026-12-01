@@ -23,7 +23,7 @@ const overlays = provideOverlayHost(createOverlayHost());
 </template>
 ```
 
-`provideOverlayHost()` makes the controller available to descendants through `useOverlays()` and `useSnackbar()`. The `OverlayHost` default slot also provides its controller to descendants. When placing the host beside application content, call `provideOverlayHost()` in their common ancestor, as above. For Nuxt, use the same setup in `app.vue` with `NuxtPage` as the content.
+`provideOverlayHost()` makes the controller available to descendants through `useOverlays()` and `useSnackbar()`. The `OverlayHost` default slot also provides its controller to descendants. When placing the host beside application content, call `provideOverlayHost()` in their common ancestor, as above.
 
 ```ts
 // Inside a descendant's setup:

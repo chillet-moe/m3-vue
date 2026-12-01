@@ -23,7 +23,7 @@ const overlays = provideOverlayHost(createOverlayHost());
 </template>
 ```
 
-`provideOverlayHost()` 会通过 `useOverlays()` 和 `useSnackbar()` 将控制器提供给后代。`OverlayHost` 的默认插槽也会向后代提供其控制器。若将 host 与应用内容并列放置，请像上例一样在共同祖先中调用 `provideOverlayHost()`。Nuxt 中可在 `app.vue` 使用相同设置，并以 `NuxtPage` 作为内容。
+`provideOverlayHost()` 会通过 `useOverlays()` 和 `useSnackbar()` 将控制器提供给后代。`OverlayHost` 的默认插槽也会向后代提供其控制器。若将 host 与应用内容并列放置，请像上例一样在共同祖先中调用 `provideOverlayHost()`。
 
 ```ts
 // 在后代组件的 setup 中：

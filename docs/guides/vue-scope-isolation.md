@@ -125,9 +125,7 @@ export default defineConfig({
 });
 ```
 
-The 0.2 line targets Vue 3.5 and Vite 8. Nuxt integration is not currently
-provided. A Nuxt consumer receives m3-vue's precompiled markers, but its own
-SFC styles retain normal Vue semantics until its build enables the transform.
+The 0.2 line targets Vue 3.5 and Vite 8.
 
 ## Authoring rules
 

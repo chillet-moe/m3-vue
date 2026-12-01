@@ -41,7 +41,7 @@ Compact uses small fields with body-medium typography, matching small buttons in
 
 Compact keeps Slider and FAB at their existing defaults. It does not change shape, colors or interaction behavior. Typography still governs text-associated geometry, while density adjusts spacing.
 
-The standalone `themes/default.css` and `themes/compact.css` files remain available for CSS-only theme selection; they do not set Vue component sizes. A preset entry already imports its stylesheet, so do not import a second theme alongside it. Nuxt's `m3Vue: { theme: 'compact' }` installs the compact defaults with its generated plugin; `theme: false` disables this selection. `directives: false` disables directive registration while preserving the selected preset.
+The standalone `themes/default.css` and `themes/compact.css` files remain available for CSS-only theme selection; they do not set Vue component sizes. A preset entry already imports its stylesheet, so do not import a second theme alongside it. Set `directives: false` to disable directive registration while preserving the selected preset.
 
 ## Override component defaults
 
