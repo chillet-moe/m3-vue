@@ -50,13 +50,13 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 
 ## 4. 导出并接入文档站
 
-| 入口                                                                                       | 需要维护的内容                                                                                                                                       |
-| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 组件目录的 `index.ts` 和[包入口](../src/index.ts)                                          | 导出具名组件、公开类型，以及供使用者调用的 composable、context key 或 provider。可参考 [Slider 的目录入口](../src/components/Slider/index.ts)        |
-| [自动导入解析器](../src/resolver.ts)                                                       | 在 `m3VueComponentNames` 中登记公开组件及可独立使用的子组件。IDE 的 `web-types.json` 在构建时从包入口生成                                            |
-| `docs/components/`、`docs/zh-Hans/components/` 和 `docs/demos/`                            | 英文与简体中文页面一一对应，共用 demo SFC。小型子组件随父组件文档说明。翻译遵循仓库 AGENTS.md 的分工                                                 |
-| [侧边栏](../docs/.vitepress/config.ts)与[组件分类](../docs/guides/component-categories.md) | 独立页面按主要用途加入对应分组，同步维护两种语言的分类页。中文侧边栏从共享配置生成                                                                   |
-| [样式 token 元数据](../docs/.vitepress/components/style-token-meta.ts)                     | 暴露组件专用公开 token 时，在同目录的 `style-tokens/<Name>.ts` 定义名称、作用与 fallback，再注册到元数据表。预览定位不准确时补充公开的 scope 和 part |
+| 入口                                                                   | 需要维护的内容                                                                                                                                       |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 组件目录的 `index.ts` 和[包入口](../src/index.ts)                      | 导出具名组件、公开类型，以及供使用者调用的 composable、context key 或 provider。可参考 [Slider 的目录入口](../src/components/Slider/index.ts)        |
+| [自动导入解析器](../src/resolver.ts)                                   | 在 `m3VueComponentNames` 中登记公开组件及可独立使用的子组件。IDE 的 `web-types.json` 在构建时从包入口生成                                            |
+| `docs/components/`、`docs/zh-Hans/components/` 和 `docs/demos/`        | 英文与简体中文页面一一对应，共用 demo SFC。小型子组件随父组件文档说明。翻译遵循仓库 AGENTS.md 的分工                                                 |
+| [导航清单](../docs/.vitepress/sidebar.ts)                              | 将独立组件页按公开名称的字母顺序列入 Components。中英文首页目录、侧边栏和上下页导航共用这份清单                                                      |
+| [样式 token 元数据](../docs/.vitepress/components/style-token-meta.ts) | 暴露组件专用公开 token 时，在同目录的 `style-tokens/<Name>.ts` 定义名称、作用与 fallback，再注册到元数据表。预览定位不准确时补充公开的 scope 和 part |
 
 组件页先写用途和可操作的示例，再介绍常见组合、键盘和交互约定。支持可覆盖默认值时，说明实例 prop、插件选项、子树配置和预设效果，并更新定制指南中该选项的适用范围。最后在 Reference 中放 `AnatomyTable`、`ApiTable`，以及适用的 `StyleTokenTable`。让 `ApiTable` 编辑的 props 驱动顶部示例。双向绑定的业务值由 demo 自己持有。示例可以通过 `?raw` 向 `DemoContainer` 提供源码。页面顺序和翻译要求见[文档编写规范](documentation.md)。
 

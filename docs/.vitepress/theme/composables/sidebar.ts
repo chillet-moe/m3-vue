@@ -1,7 +1,8 @@
 import { useData, useRoute } from 'vitepress';
 import { computed, ref } from 'vue';
 
-import { flattenSidebarLinks, normalizePath, resolveSidebarItems, type ThemeSidebarLink } from '../utils';
+import type { SidebarGroup } from '../../sidebar';
+import { normalizePath } from '../utils';
 
 const isOpen = ref(false);
 
@@ -21,30 +22,20 @@ export function useSidebarControl() {
 }
 
 export function useSidebar() {
-  const { theme, page } = useData();
+  const { theme } = useData<{ sidebar: SidebarGroup[] }>();
   const route = useRoute();
 
   const currentPath = computed(() => normalizePath(route.path));
 
-  const sidebarItems = computed(() => {
-    return resolveSidebarItems(theme.value.sidebar, page.value.relativePath);
-  });
-
-  const flatItems = computed(() => flattenSidebarLinks(sidebarItems.value));
+  const groups = computed(() => theme.value.sidebar);
+  const flatItems = computed(() => groups.value.flatMap((group) => group.items));
 
   const currentIndex = computed(() => {
-    return flatItems.value.findIndex((item) => normalizePath(item.link) === currentPath.value);
+    return flatItems.value.findIndex((item) => item.link === currentPath.value);
   });
 
-  const prevItem = computed<ThemeSidebarLink | null>(() => {
-    if (currentIndex.value <= 0) return null;
-    return flatItems.value[currentIndex.value - 1] ?? null;
-  });
+  const prevItem = computed(() => flatItems.value[currentIndex.value - 1]);
+  const nextItem = computed(() => (currentIndex.value < 0 ? undefined : flatItems.value[currentIndex.value + 1]));
 
-  const nextItem = computed<ThemeSidebarLink | null>(() => {
-    if (currentIndex.value < 0) return null;
-    return flatItems.value[currentIndex.value + 1] ?? null;
-  });
-
-  return { currentPath, sidebarItems, prevItem, nextItem };
+  return { currentPath, groups, prevItem, nextItem };
 }

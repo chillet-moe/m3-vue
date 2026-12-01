@@ -10,11 +10,6 @@ export type ThemeSocialLink = {
   link: string;
 };
 
-export type ThemeSidebarLink = {
-  text: string;
-  link: string;
-};
-
 export type ThemeOutlineLink = {
   title: string;
   link: string;
@@ -62,20 +57,6 @@ export function mapHeroActionVariant(actionTheme?: 'brand' | 'alt') {
   return 'text';
 }
 
-export function flattenSidebarLinks(items: DefaultTheme.SidebarItem[]): ThemeSidebarLink[] {
-  return items.flatMap((item) => {
-    if (item.items?.length) {
-      return flattenSidebarLinks(item.items);
-    }
-
-    if (item.link && item.text) {
-      return [{ text: item.text, link: item.link }];
-    }
-
-    return [];
-  });
-}
-
 export function flattenOutlineItems(
   items: Array<
     | DefaultTheme.OutlineItem
@@ -111,53 +92,5 @@ export function flattenOutlineItems(
       },
       ...flattenOutlineItems((item.children ?? []) as ThemeOutlineLink[], depth + 1),
     ];
-  });
-}
-
-export function resolveSidebarItems(
-  sidebar: DefaultTheme.Config['sidebar'],
-  relativePath: string,
-): DefaultTheme.SidebarItem[] {
-  if (Array.isArray(sidebar)) {
-    return addSidebarBase(sidebar);
-  }
-
-  if (!sidebar) {
-    return [];
-  }
-
-  const path = ensureStartingSlash(relativePath);
-  const matchedKey = Object.keys(sidebar)
-    .sort((left, right) => right.split('/').length - left.split('/').length)
-    .find((key) => path.startsWith(ensureStartingSlash(key)));
-
-  if (!matchedKey) {
-    return [];
-  }
-
-  const matchedSidebar = sidebar[matchedKey];
-  return Array.isArray(matchedSidebar)
-    ? addSidebarBase(matchedSidebar)
-    : addSidebarBase(matchedSidebar.items, matchedSidebar.base);
-}
-
-function ensureStartingSlash(path: string) {
-  return path.startsWith('/') ? path : `/${path}`;
-}
-
-function addSidebarBase(items: DefaultTheme.SidebarItem[], inheritedBase?: string): DefaultTheme.SidebarItem[] {
-  return items.map((item) => {
-    const base = item.base || inheritedBase;
-    const nextItem: DefaultTheme.SidebarItem = { ...item };
-
-    if (base && nextItem.link) {
-      nextItem.link = base + nextItem.link.replace(/^\//, base.endsWith('/') ? '' : '/');
-    }
-
-    if (nextItem.items?.length) {
-      nextItem.items = addSidebarBase(nextItem.items, base);
-    }
-
-    return nextItem;
   });
 }

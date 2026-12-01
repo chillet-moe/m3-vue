@@ -6,6 +6,7 @@ import { computed } from 'vue';
 import { Button, Card, ListItem } from '@/index';
 import SiteHeaderActions from './SiteHeaderActions.vue';
 import { useHero, useLocaleNavigation, useNav, useSiteInfo } from '../composables/nav';
+import { useSidebar } from '../composables/sidebar';
 import { mapHeroActionVariant } from '../utils';
 
 const { navItems, socialLinks } = useNav();
@@ -26,7 +27,7 @@ const guideLinks = computed(() => [
     description: isChinese.value
       ? '查看组件 API、示例和样式令牌。'
       : 'Browse component APIs, examples, and styling tokens.',
-    link: localizePath('/components/button'),
+    link: homeLink.value + '#components',
   },
   {
     icon: 'palette',
@@ -46,18 +47,8 @@ const guideLinks = computed(() => [
   },
 ]);
 
-const componentLinks = computed(() => [
-  { icon: 'smart_button', label: isChinese.value ? '操作' : 'Actions', link: localizePath('/components/button') },
-  { icon: 'edit_note', label: isChinese.value ? '输入' : 'Inputs', link: localizePath('/components/text-field') },
-  { icon: 'toggle_on', label: isChinese.value ? '选择' : 'Selection', link: localizePath('/components/switch') },
-  {
-    icon: 'view_sidebar',
-    label: isChinese.value ? '导航' : 'Navigation',
-    link: localizePath('/components/navigation-drawer'),
-  },
-  { icon: 'dialogs', label: isChinese.value ? '容器' : 'Containment', link: localizePath('/components/dialog') },
-  { icon: 'notifications', label: isChinese.value ? '反馈' : 'Feedback', link: localizePath('/components/snackbar') },
-]);
+const { groups } = useSidebar();
+const components = computed(() => groups.value.find((group) => group.id === 'components')!);
 
 function resolveLink(path: string) {
   return withBase(path);
@@ -138,7 +129,7 @@ function resolveLink(path: string) {
         </Card>
       </section>
 
-      <section class="home-section" aria-labelledby="home-docs-title">
+      <section v-if="hero" class="home-section" aria-labelledby="home-docs-title">
         <div class="home-section-heading">
           <h2 id="home-docs-title" class="m3-typo-headline-large">{{ isChinese ? '文档' : 'Documentation' }}</h2>
           <p class="m3-typo-body-medium">
@@ -163,19 +154,17 @@ function resolveLink(path: string) {
         </div>
       </section>
 
-      <section class="home-section" aria-labelledby="home-components-title">
+      <section v-if="hero" class="home-section" aria-labelledby="components">
         <div class="home-section-heading">
-          <h2 id="home-components-title" class="m3-typo-headline-large">{{ isChinese ? '组件' : 'Components' }}</h2>
-          <p class="m3-typo-body-medium">{{ isChinese ? '按组件类别浏览。' : 'Browse by component category.' }}</p>
+          <h2 id="components" class="m3-typo-headline-large">{{ components.text }}</h2>
         </div>
 
         <div class="home-component-grid">
           <ListItem
-            v-for="component in componentLinks"
-            :key="component.label"
+            v-for="component in components.items"
+            :key="component.link"
             :href="resolveLink(component.link)"
-            :title="component.label"
-            :leading-icon="component.icon"
+            :title="component.text"
           />
         </div>
       </section>

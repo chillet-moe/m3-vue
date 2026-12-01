@@ -151,6 +151,8 @@ Standard sizing tokens are `--md-slider-track-thickness`, `--md-slider-thumb-siz
 
 <DemoContainer :src="SliderPreciseValueSrc" :viewport="false"><SliderPreciseValue /></DemoContainer>
 
+In compact parameter panels, use [SliderField](./slider-field) to adjust a value by dragging or enter a precise number in the same field.
+
 ### Migrating the defaults
 
 Add `wheel` to instances that should retain mouse-wheel value changes.

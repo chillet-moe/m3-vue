@@ -10,5 +10,5 @@ hero:
       link: /zh-Hans/getting-started
     - theme: alt
       text: 浏览组件
-      link: /zh-Hans/components/button
+      link: /zh-Hans/#components
 ---

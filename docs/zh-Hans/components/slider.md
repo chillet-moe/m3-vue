@@ -150,6 +150,8 @@ Standard 尺寸 Token 为 `--md-slider-track-thickness`、`--md-slider-thumb-siz
 
 <DemoContainer :src="SliderPreciseValueSrc" :viewport="false"><SliderPreciseValue /></DemoContainer>
 
+在紧凑的参数面板中，可以用 [SliderField](./slider-field) 在同一个字段内拖动调值或输入精确数值。
+
 ### 迁移旧默认选项
 
 `sliderSize` 和 `sliderAppearance` 已移除且没有兼容别名。将它们分别迁移到 `sliderDefaults.size` 和 `sliderDefaults.appearance`。如需保留之前的外观，可在实例上设置 `appearance="expressive"`，或将应用级 `sliderDefaults.appearance` 设为 `'expressive'`。也可通过 `provideSliderDefaults()` 为子树设置默认值。外观与密度的搭配建议请参阅 [样式指南](../guides/styling#选择外观与密度)。

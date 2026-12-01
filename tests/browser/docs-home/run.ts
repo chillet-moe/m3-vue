@@ -9,19 +9,19 @@ async function assertHomeLinksLeftAligned(page: Page) {
       const style = getComputedStyle(link);
       const contentStart =
         link.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
-      const icon = link.querySelector('[data-part="leading"]')!;
+      const icon = link.querySelector('[data-part="leading"]');
       const title = link.querySelector('[data-part="title"]')!;
       const text = document.createRange();
       text.selectNodeContents(title);
       return {
         label: title.textContent,
-        iconOffset: icon.getBoundingClientRect().left - contentStart,
+        iconOffset: icon ? icon.getBoundingClientRect().left - contentStart : undefined,
         textOffset: text.getBoundingClientRect().left - title.getBoundingClientRect().left,
       };
     }),
   );
   for (const { label, iconOffset, textOffset } of positions) {
-    assert(Math.abs(iconOffset) < 1, `${label}: leading icon offset ${iconOffset}px`);
+    if (iconOffset !== undefined) assert(Math.abs(iconOffset) < 1, `${label}: leading icon offset ${iconOffset}px`);
     assert(Math.abs(textOffset) < 1, `${label}: title text offset ${textOffset}px`);
   }
 }
@@ -31,7 +31,7 @@ async function assertDocsThemeOrder(page: Page) {
     const heading = document.querySelector('.vp-doc h1')!;
     const subheading = document.querySelector('.vp-doc h2')!;
     const code = document.querySelector('.vp-doc div[class*="language-"]')!;
-    const sidebarLink = document.querySelector('.docs-sidebar-link[data-active="true"]')!;
+    const sidebarLink = document.querySelector('.docs-sidebar-link[aria-current="page"]')!;
     const headerAction = document.querySelector('.docs-topbar .site-header-actions [data-scope="icon-button"]')!;
     const readControl = (element: Element) => {
       const style = getComputedStyle(element);
@@ -101,7 +101,24 @@ try {
   assert.equal(await search.getAttribute('data-scope'), 'button');
   assert.equal(await page.locator('.home-nav a').first().getAttribute('data-size'), 'small');
   assert.equal(await page.locator('.home-guide-grid a').count(), 4);
-  assert.equal(await page.locator('.home-component-grid a').count(), 6);
+  const browse = page.getByRole('link', { name: 'Browse components', exact: true });
+  await browse.click();
+  assert.equal(new URL(page.url()).hash, '#components');
+  const directory = page.locator('.home-component-grid a');
+  const componentNames = (await directory.allTextContents()).map((name) => name.trim());
+  assert.deepEqual(
+    componentNames,
+    componentNames.toSorted((a, b) => a.localeCompare(b, 'en')),
+  );
+  await directory.getByText('SliderField', { exact: true }).click();
+  const sidebar = page.locator('.docs-sidebar-nav a[href^="/components/"]');
+  await sidebar.first().waitFor();
+  assert.deepEqual(
+    (await sidebar.allTextContents()).map((name) => name.trim()),
+    componentNames,
+  );
+  assert.equal(await page.locator('.docs-sidebar-nav [aria-current="page"]').innerText(), 'SliderField');
+  await openFixture(page, base);
   await assertHomeLinksLeftAligned(page);
   const searchInput = page.getByRole('searchbox');
   await search.click();
@@ -135,10 +152,10 @@ try {
       },
       shape === 'minimal' ? '4px' : '0px',
     );
-    assert.equal(
-      await search.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+    await page.waitForFunction(([button, radius]) => getComputedStyle(button).borderTopLeftRadius === radius, [
+      await search.elementHandle(),
       shape === 'minimal' ? '3px' : '0px',
-    );
+    ] as const);
     assert((await search.evaluate((el) => el.getBoundingClientRect().height)) < defaultHeight);
   }
   await page.setViewportSize({ width: 390, height: 844 });

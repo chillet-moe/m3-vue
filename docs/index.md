@@ -10,5 +10,5 @@ hero:
       link: /getting-started
     - theme: alt
       text: Browse components
-      link: /components/button
+      link: /#components
 ---
