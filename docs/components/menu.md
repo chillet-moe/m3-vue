@@ -17,6 +17,8 @@ import MenuDeclarative from '../demos/menu/MenuDeclarative.vue';
 import MenuDeclarativeSrc from '../demos/menu/MenuDeclarative.vue?raw';
 import MenuLinks from '../demos/menu/MenuLinks.vue';
 import MenuLinksSrc from '../demos/menu/MenuLinks.vue?raw';
+import MenuScrollable from '../demos/menu/MenuScrollable.vue';
+import MenuScrollableSrc from '../demos/menu/MenuScrollable.vue?raw';
 </script>
 
 # Menu
@@ -37,6 +39,18 @@ A `MenuItem` with `submenu` displays a trailing arrow. In the `MenuSubMenu` trig
 
 <DemoContainer :src="MenuContextSrc" :viewport="false">
   <MenuContext />
+</DemoContainer>
+
+### Scrollable menu {#scrollable-menu}
+
+Use `<MenuContainer scrollable>` for a long list. It limits the group height, clips the native scrollbar
+to the rounded border, and preserves the outer shadow. To choose a different height limit, set
+`max-block-size` on that `MenuContainer`. Leave the positioning `Menu` at its default `overflow: visible`.
+Put dividers inside the same group when the sections should scroll together. With declarative items, use
+`{ type: 'group', scrollable: true, items: rows }`.
+
+<DemoContainer :src="MenuScrollableSrc" :viewport="false">
+  <MenuScrollable />
 </DemoContainer>
 
 ## Selection

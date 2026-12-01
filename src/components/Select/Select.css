@@ -66,9 +66,6 @@
   .m3-select-menu .m3-menu-container {
     min-inline-size: 100%;
     max-inline-size: none;
-    max-block-size: min(24rem, calc(100svh - 6rem));
-    overflow: auto;
-    overscroll-behavior: contain;
   }
 
   /* The selected checkmark animation moves the label and suffix together in these tracks. */

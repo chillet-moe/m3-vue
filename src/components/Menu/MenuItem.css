@@ -315,14 +315,20 @@
     }
   }
 
-  .m3-menu-container > .m3-menu-item:first-child,
-  .m3-menu-container > .m3-menu-submenu:first-child > .m3-menu-submenu-trigger > .m3-menu-item {
+  :is(.m3-menu-container, .m3-menu-scrollport) > .m3-menu-item:first-child,
+  :is(.m3-menu-container, .m3-menu-scrollport)
+    > .m3-menu-submenu:first-child
+    > .m3-menu-submenu-trigger
+    > .m3-menu-item {
     border-start-start-radius: var(--md-menus-menu-item-shape, var(--_shape-radius, var(--_menu-item-first-radius)));
     border-start-end-radius: var(--md-menus-menu-item-shape, var(--_shape-radius, var(--_menu-item-first-radius)));
   }
 
-  .m3-menu-container > .m3-menu-item:last-child,
-  .m3-menu-container > .m3-menu-submenu:last-child > .m3-menu-submenu-trigger > .m3-menu-item {
+  :is(.m3-menu-container, .m3-menu-scrollport) > .m3-menu-item:last-child,
+  :is(.m3-menu-container, .m3-menu-scrollport)
+    > .m3-menu-submenu:last-child
+    > .m3-menu-submenu-trigger
+    > .m3-menu-item {
     border-end-start-radius: var(--md-menus-menu-item-shape, var(--_shape-radius, var(--_menu-item-last-radius)));
     border-end-end-radius: var(--md-menus-menu-item-shape, var(--_shape-radius, var(--_menu-item-last-radius)));
   }

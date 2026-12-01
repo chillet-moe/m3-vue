@@ -9,6 +9,25 @@ import ScrollableContentVisualOverflowSrc from '../demos/guides/ScrollableConten
 
 # Scrollable Content Visual Overflow
 
+## Choosing the scroll region
+
+Decide which content should move and which controls should stay visible. If the component already provides
+a scroll region, reuse it. For example, a Dialog's body scrolls between its headline and actions. A long
+[Menu](../components/menu#scrollable-menu) uses `<MenuContainer scrollable>` to keep the scrollbar inside its rounded border. In a virtualized
+[Select](../components/select), give the virtualizer the list slot's existing `scrollElement`.
+
+For a custom panel, constrain the available height and put `overflow: auto` on the region whose edge should
+carry the scrollbar. Put content padding inside that region. Keep an outer positioning wrapper clear of
+clipping when a descendant surface paints a shadow beyond it.
+
+Check both a short list and one that overflows. The short list should keep its shadow. With a long list,
+scroll to both ends and move keyboard focus to the last control. Check that it is visible, the fixed controls
+stay in place, and a scrollbar that takes up layout space fits without hiding content. On a rounded
+surface, inspect the track and thumb against the border at both ends. A matching track color can hide
+a square corner.
+
+## Visual overflow inside dialogs and sheets
+
 Dialog, BottomSheet, and SideSheet keep their headline and actions visible while public content scrolls. Their content
 scrollports include a default block-axis visual-overflow inset so ordinary descendant elevation, focus indicators,
 floating labels, outlines, and small transforms are not clipped at the first or last scroll position.

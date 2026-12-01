@@ -17,6 +17,8 @@ import MenuDeclarative from '../../demos/menu/MenuDeclarative.vue';
 import MenuDeclarativeSrc from '../../demos/menu/MenuDeclarative.vue?raw';
 import MenuLinks from '../../demos/menu/MenuLinks.vue';
 import MenuLinksSrc from '../../demos/menu/MenuLinks.vue?raw';
+import MenuScrollable from '../../demos/menu/MenuScrollable.vue';
+import MenuScrollableSrc from '../../demos/menu/MenuScrollable.vue?raw';
 </script>
 
 # Menu
@@ -37,6 +39,14 @@ Menu 支持下拉菜单、上下文菜单、子菜单和由对象驱动的菜单
 
 <DemoContainer :src="MenuContextSrc" :viewport="false">
   <MenuContext />
+</DemoContainer>
+
+### 可滚动菜单 {#scrollable-menu}
+
+长列表请使用 `<MenuContainer scrollable>`。它会限制菜单组的高度，将原生滚动条裁剪在圆角边框内，并保留外侧阴影。若要更改高度上限，请在该 `MenuContainer` 上设置 `max-block-size`。定位用的 `Menu` 保持默认的 `overflow: visible`。如果列表分区需要一起滚动，请将分隔线放在同一个组内。使用声明式条目时，设置 `{ type: 'group', scrollable: true, items: rows }`。
+
+<DemoContainer :src="MenuScrollableSrc" :viewport="false">
+  <MenuScrollable />
 </DemoContainer>
 
 ## 选择

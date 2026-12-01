@@ -247,7 +247,7 @@ const select = useSelect({
   onChange: (value) => emit('change', value),
   onClosed: () => emit('closed'),
   query,
-  scrollElement: () => containerRef.value?.$el,
+  scrollElement: () => containerRef.value?.scrollElement ?? undefined,
   id: () => menuId.value,
   filterMode: () => props.filterMode ?? 'local',
   resolveLabel: (value) => props.resolveLabel?.(value),
@@ -519,7 +519,7 @@ provideShape(() => props.shape);
       @keydown="select.handleFilterKeydown"
       @closed="select.handleMenuClosed"
     >
-      <MenuContainer ref="containerRef">
+      <MenuContainer ref="containerRef" scrollable>
         <slot name="list" v-bind="select.list.value">
           <!-- Local edits still update the transition group when the results are equivalent. -->
           <TransitionGroup

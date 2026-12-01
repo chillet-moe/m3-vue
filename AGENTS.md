@@ -9,6 +9,7 @@
 - 项目使用 pnpm 管理依赖，并分别使用 Vite、Vitest、Oxfmt、Oxlint 进行构建、测试、格式化和 lint。请参阅 [工具链文档](engineering/toolchain.md)。
 - 本仓库没有普通 Vite 应用入口。启动 VitePress 文档站使用 `pnpm run docs:dev`；browser tests 和 benchmarks 使用各自已有的运行脚本。
 - 文档站内容翻译工作使用 `gpt-6-luna` 模型的 subagent 执行；主 Agent 负责确定翻译范围、集成、审核和验证。`docs/` 英文页与 `docs/zh-Hans/` 简体中文页应保持一一对应；新增或修改任一语言的页面时，同步维护另一语言的对应页面。发现仅中文版页面时，应补齐英文版。
+- 修改圆角滚动表面时，先查[滚动布局指南](docs/zh-Hans/guides/scrollable-content-visual-overflow.md)。使用 `pnpm exec tsx tests/browser/scrollbars/run.ts` 验证原生滚动条的实际裁剪；新的圆角滚动表面沿用该用例。
 - 修改 Slider 的动画、value indicator 或性能相关逻辑时，先阅读 [Slider 性能说明](engineering/slider-performance.md)，避免重新引入每帧布局或破坏 popover 层级。
 - 通用 Token：
 

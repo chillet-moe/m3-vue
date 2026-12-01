@@ -55,6 +55,7 @@ export type MenuGapContent = MenuContentBase & {
 
 export type MenuGroupContent = MenuContentBase & {
   type: 'group';
+  scrollable?: boolean;
   items: MenuContentItem[];
 };
 

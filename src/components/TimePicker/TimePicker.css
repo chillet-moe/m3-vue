@@ -111,15 +111,12 @@
   }
 
   .m3-time-picker-surface {
-    --_scrollbar-container-color: var(--md-color-container);
-    --_scrollbar-content-color: var(--md-color-on-container);
-    @apply surface-scrollbar;
-
-    display: grid;
+    display: flex;
+    flex-direction: column;
     box-sizing: border-box;
     inline-size: 100%;
     max-block-size: calc(100dvb - 2rem);
-    overflow: auto;
+    overflow: clip;
     border-radius: var(--_time-picker-container-shape);
     background: var(--md-color-container);
     color: var(--md-color-on-container);
@@ -133,6 +130,15 @@
     transform: scale(1);
     transition-duration: 220ms;
     transition-timing-function: var(--md-timing-function-fast-spatial);
+  }
+
+  .m3-time-picker-content {
+    --_scrollbar-container-color: var(--md-color-container);
+    --_scrollbar-content-color: var(--md-color-on-container);
+    @apply surface-scrollbar;
+
+    display: grid;
+    overflow: auto;
   }
 
   .m3-time-picker-header {

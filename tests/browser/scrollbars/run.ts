@@ -40,6 +40,45 @@ try {
     await page.waitForFunction((el) => el !== null && el.scrollTop > 0, await region.elementHandle());
     await surface.screenshot({ path: `.tmp/scrollbars/${name}.png` });
   };
+  const verifyRoundedCorners = async (surface: Locator, region: Locator, name: string) => {
+    // A matching track color can hide a square corner even when the computed radius is correct.
+    const geometry = await surface.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { border: parseFloat(style.borderRightWidth), radius: parseFloat(style.borderTopRightRadius) };
+    });
+    await region.evaluate((el) => {
+      el.style.scrollbarColor = 'lime lime';
+    });
+    for (const end of ['top', 'bottom'] as const) {
+      const overflow = await region.evaluate((el, end) => {
+        el.scrollTop = end === 'top' ? 0 : el.scrollHeight;
+        return el.scrollHeight - el.clientHeight;
+      }, end);
+      assert(overflow > 0, name + ': fixture must overflow');
+      const png = await surface.screenshot({ animations: 'disabled' });
+      const pixels = await page.evaluate(
+        async ({ image, end, border, radius }) => {
+          const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + image)).blob());
+          const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+          ctx.drawImage(bitmap, 0, 0);
+          // Sample the same column inside the border box, outside and inside the rounded arc.
+          const x = bitmap.width - Math.ceil(border) - 2;
+          const trackAt = (inset: number) => {
+            const y = end === 'top' ? inset : bitmap.height - 1 - inset;
+            const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
+            return g! > 200 && r! < 60 && b! < 60;
+          };
+          return { corner: trackAt(Math.ceil(border) + 1), track: trackAt(Math.ceil(radius) + 2) };
+        },
+        { image: png.toString('base64'), end, ...geometry },
+      );
+      assert.deepEqual(pixels, { corner: false, track: true }, name + ': ' + end + ' scrollbar follows border');
+    }
+    await region.evaluate((el) => {
+      el.style.removeProperty('scrollbar-color');
+    });
+  };
+
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await openFixture(page, new URL('/tests/browser/density/', server.resolvedUrls!.local[0]).href);
@@ -47,14 +86,16 @@ try {
     for (const [kind, scope, part] of [
       ['date', 'date-picker', 'years'],
       ['range', 'date-range-picker', 'calendars'],
-      ['time', 'time-picker', 'surface'],
+      ['time', 'time-picker', 'content'],
     ]) {
       await page.getByTestId(`open-${kind}`).click();
       const root = page.locator(`[data-scope="${scope}"][data-part="root"]`).last();
       await root.waitFor({ state: 'visible' });
       if (kind === 'date') await root.locator('[data-part="year-switch"]').click();
       const region = root.locator(`[data-part="${part}"]`).first();
-      await verify(region, root.locator('[data-part="surface"]').first(), `${scheme}-${kind}`);
+      const surface = root.locator('[data-part="surface"]').first();
+      await verify(region, surface, `${scheme}-${kind}`);
+      if (kind === 'time') await verifyRoundedCorners(surface, region, 'TimePicker');
       await page.keyboard.press('Escape');
       await root.waitFor({ state: 'hidden' });
     }
@@ -70,6 +111,37 @@ try {
       await verify(root.locator('[data-part="content"]'), surface, `${scheme}-${kind}`);
     }
   }
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await openFixture(page, new URL('/tests/browser/overlay-appearance/', server.resolvedUrls!.local[0]).href);
+  for (const name of ['Workspace', 'Find workspace']) {
+    await page.getByRole('combobox', { name, exact: true }).click();
+    const popup = page.getByRole('listbox', { name, exact: true });
+    const surface = popup.locator('[data-part="container"]');
+    await verifyRoundedCorners(surface, popup.locator('[data-part="scrollport"]'), name);
+    // A clipping positioning ancestor can hide the shadow while leaving its computed style intact.
+    const bounds = await surface.boundingBox();
+    assert(bounds);
+    const clip = { x: Math.floor(bounds.x) - 2, y: Math.floor(bounds.y + bounds.height / 2), width: 1, height: 1 };
+    const shadow = await page.screenshot({ clip });
+    await surface.evaluate((el) => {
+      el.style.boxShadow = 'none';
+    });
+    assert(!shadow.equals(await page.screenshot({ clip })), name + ': shadow paints outside the surface');
+    await surface.evaluate((el) => {
+      el.style.removeProperty('box-shadow');
+    });
+    await page.keyboard.press('Escape');
+  }
+  const popover = page.locator('[data-scope="popover"][data-part="root"]');
+  await popover.evaluate((el) => el.style.setProperty('--md-popover-max-height', '4rem'));
+  await page.getByRole('button', { name: 'Popover', exact: true }).click();
+  await verifyRoundedCorners(
+    popover.locator('[data-part="surface"]'),
+    popover.locator('[data-part="content"]'),
+    'Popover',
+  );
+  await page.keyboard.press('Escape');
+
   for (const overflowProperty of ['overflow', 'overflow-x']) {
     await openFixture(page, new URL('/tests/browser/dialog-spacing/', server.resolvedUrls!.local[0]).href);
     await page.evaluate((property) => {
@@ -122,7 +194,7 @@ try {
       },
     );
   }
-  console.log('Native scrollbars: pickers, dialog and sheets match their surfaces in light and dark themes.');
+  console.log('Native scrollbar colors, scrolling and rounded surface clipping verified.');
 } finally {
   await browser.close();
   await server.close();

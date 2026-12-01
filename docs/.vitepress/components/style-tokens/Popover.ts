@@ -55,6 +55,6 @@ export const popoverStyleTokens = [
     description: 'Controls popover content padding.',
     fallback: '1rem',
     category: 'Layout',
-    targets: [{ scope: 'popover', part: 'surface' }],
+    targets: [{ scope: 'popover', part: 'content' }],
   },
 ] satisfies StyleTokenMeta[];

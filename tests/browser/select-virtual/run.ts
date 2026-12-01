@@ -28,7 +28,7 @@ try {
   const frames = await page.evaluate(async () => {
     const menu = document.querySelector<HTMLElement>('.m3-select-menu:popover-open')!;
     const surface = menu.querySelector<HTMLElement>('[data-part="surface"]')!;
-    const container = menu.querySelector<HTMLElement>('[data-part="container"]')!;
+    const container = menu.querySelector<HTMLElement>('[data-part="scrollport"]')!;
     const frames = [];
     for (let i = 0; i < 24; i++) {
       const style = getComputedStyle(surface);
@@ -197,15 +197,15 @@ try {
       const opening = await input.evaluateHandle((trigger) => {
         const menu = document.getElementById(trigger.getAttribute('aria-controls')!)!;
         async function sampleOpening() {
-          const element = menu.querySelector<HTMLElement>('[data-part="container"]')!;
-          const surface = element.parentElement!;
+          const element = menu.querySelector<HTMLElement>('[data-part="scrollport"]')!;
+          const surface = element.closest<HTMLElement>('[data-part="surface"]')!;
           const samples = [];
           for (let i = 0; i < 24; i++) {
             await new Promise(requestAnimationFrame);
             const style = getComputedStyle(element);
             samples.push({
               transform: getComputedStyle(surface).transform,
-              radius: style.borderTopRightRadius,
+
               overflowX: element.scrollWidth - element.clientWidth,
               gutter:
                 element.offsetWidth -
@@ -213,7 +213,7 @@ try {
                 parseFloat(style.borderLeftWidth) -
                 parseFloat(style.borderRightWidth),
               scrollbar: style.scrollbarColor,
-              background: style.backgroundColor,
+              background: getComputedStyle(menu.querySelector('[data-part="container"]')!).backgroundColor,
               width: style.scrollbarWidth,
             });
           }
@@ -230,7 +230,7 @@ try {
       const samples = await opening.evaluate(({ samples }) => samples);
       await opening.dispose();
       const popup = page.getByRole('listbox', { name, exact: true });
-      const scroller = popup.locator('[data-part="container"]');
+      const scroller = popup.locator('[data-part="scrollport"]');
       assert(
         samples.every((sample) => sample.gutter > 0),
         'test must exercise classic scrollbars',
@@ -240,8 +240,8 @@ try {
         'native scrollbar track matches the menu surface',
       );
       assert(
-        samples.every((sample) => sample.overflowX <= 1 && parseFloat(sample.radius) > 0),
-        'rounded scroll container without horizontal overflow throughout opening',
+        samples.every((sample) => sample.overflowX <= 1),
+        'no horizontal overflow throughout opening',
       );
       assert(
         samples.some((sample) => sample.transform !== 'matrix(1, 0, 0, 1, 0, 0)'),
@@ -261,7 +261,7 @@ try {
       await page.mouse.wheel(0, 800);
       await page.waitForFunction(
         (id) => {
-          const scroller = id ? document.getElementById(id)?.querySelector('[data-part="container"]') : null;
+          const scroller = id ? document.getElementById(id)?.querySelector('[data-part="scrollport"]') : null;
           return (scroller?.scrollTop ?? 0) > 0;
         },
         await popup.getAttribute('id'),
@@ -271,7 +271,7 @@ try {
       await popup.screenshot({ path: `${output}/${scheme}-${name.replace(' ', '-')}-end.png` });
       await input.press('Escape');
       const closing = await scroller.evaluate(async (element) => {
-        const surface = element.parentElement!;
+        const surface = element.closest<HTMLElement>('[data-part="surface"]')!;
         const samples = [];
         for (let i = 0; i < 16; i++) {
           samples.push({

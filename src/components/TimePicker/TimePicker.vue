@@ -421,185 +421,189 @@ const shape = useShape(() => props.shape);
     @toggle="popover.handlePopoverToggle"
   >
     <div ref="surfaceRef" class="m3-time-picker-surface" data-part="surface">
-      <header class="m3-time-picker-header" data-part="header">
-        <div :id="titleId" class="m3-time-picker-title" data-part="title">
-          {{ titleText }}
-        </div>
-
-        <div
-          :key="picker.inputMode.value"
-          :class="isClock ? 'm3-time-picker-display' : 'm3-time-picker-inputs'"
-          :data-part="isClock ? 'display' : 'inputs'"
-        >
-          <template v-if="isClock">
-            <button
-              v-state-layer
-              type="button"
-              v-focus-ring
-              class="m3-time-picker-display-field m3-state-layer"
-              data-part="hour-display"
-              :data-selected="picker.activeSelection.value === 'hour' ? 'true' : undefined"
-              :aria-pressed="picker.activeSelection.value === 'hour' ? 'true' : 'false'"
-              @click="picker.activeSelection.value = 'hour'"
-            >
-              {{ picker.displayHour.value }}
-            </button>
-
-            <span class="m3-time-picker-display-separator" data-part="display-separator">:</span>
-
-            <button
-              v-state-layer
-              type="button"
-              v-focus-ring
-              class="m3-time-picker-display-field m3-state-layer"
-              data-part="minute-display"
-              :data-selected="picker.activeSelection.value === 'minute' ? 'true' : undefined"
-              :aria-pressed="picker.activeSelection.value === 'minute' ? 'true' : 'false'"
-              @click="picker.activeSelection.value = 'minute'"
-            >
-              {{ picker.displayMinute.value }}
-            </button>
-          </template>
-          <template v-else>
-            <label class="m3-time-picker-input-field" data-part="hour-input-field">
-              <input
-                ref="hourInputRef"
-                class="m3-time-picker-input"
-                data-part="hour-input"
-                inputmode="numeric"
-                autocomplete="off"
-                :value="picker.inputHourText.value"
-                :aria-invalid="picker.hourInputInvalid.value ? 'true' : undefined"
-                :aria-describedby="picker.hourInputError.value ? hourErrorId : undefined"
-                @input="handleHourInput"
-                @focus="picker.activeSelection.value = 'hour'"
-                @keydown="handleHourInputKeydown"
-                @blur="
-                  picker.touchInput('hour');
-                  picker.applyInputText();
-                "
-              />
-              <span class="m3-time-picker-input-label" data-part="input-label">{{ messages.timePicker.hour }}</span>
-              <span
-                v-if="picker.hourInputError.value"
-                :id="hourErrorId"
-                class="m3-time-picker-input-error"
-                data-part="input-error"
-              >
-                {{ picker.hourInputError.value }}
-              </span>
-            </label>
-
-            <span class="m3-time-picker-input-separator" data-part="input-separator">:</span>
-
-            <label class="m3-time-picker-input-field" data-part="minute-input-field">
-              <input
-                ref="minuteInputRef"
-                class="m3-time-picker-input"
-                data-part="minute-input"
-                inputmode="numeric"
-                autocomplete="off"
-                :value="picker.inputMinuteText.value"
-                :aria-invalid="picker.minuteInputInvalid.value ? 'true' : undefined"
-                :aria-describedby="picker.minuteInputError.value ? minuteErrorId : undefined"
-                @input="picker.setInputMinuteText(($event.target as HTMLInputElement).value)"
-                @focus="picker.activeSelection.value = 'minute'"
-                @keydown="handleMinuteInputKeydown"
-                @blur="
-                  picker.touchInput('minute');
-                  picker.applyInputText();
-                "
-              />
-              <span class="m3-time-picker-input-label" data-part="input-label">{{ messages.timePicker.minute }}</span>
-              <span
-                v-if="picker.minuteInputError.value"
-                :id="minuteErrorId"
-                class="m3-time-picker-input-error"
-                data-part="input-error"
-              >
-                {{ picker.minuteInputError.value }}
-              </span>
-            </label>
-          </template>
+      <div class="m3-time-picker-content" data-part="content">
+        <header class="m3-time-picker-header" data-part="header">
+          <div :id="titleId" class="m3-time-picker-title" data-part="title">
+            {{ titleText }}
+          </div>
 
           <div
-            v-if="picker.format.value === '12h'"
-            class="m3-time-picker-period"
-            data-part="period-selector"
-            role="group"
-            :aria-label="messages.timePicker.selectPeriod"
+            :key="picker.inputMode.value"
+            :class="isClock ? 'm3-time-picker-display' : 'm3-time-picker-inputs'"
+            :data-part="isClock ? 'display' : 'inputs'"
           >
+            <template v-if="isClock">
+              <button
+                v-state-layer
+                type="button"
+                v-focus-ring
+                class="m3-time-picker-display-field m3-state-layer"
+                data-part="hour-display"
+                :data-selected="picker.activeSelection.value === 'hour' ? 'true' : undefined"
+                :aria-pressed="picker.activeSelection.value === 'hour' ? 'true' : 'false'"
+                @click="picker.activeSelection.value = 'hour'"
+              >
+                {{ picker.displayHour.value }}
+              </button>
+
+              <span class="m3-time-picker-display-separator" data-part="display-separator">:</span>
+
+              <button
+                v-state-layer
+                type="button"
+                v-focus-ring
+                class="m3-time-picker-display-field m3-state-layer"
+                data-part="minute-display"
+                :data-selected="picker.activeSelection.value === 'minute' ? 'true' : undefined"
+                :aria-pressed="picker.activeSelection.value === 'minute' ? 'true' : 'false'"
+                @click="picker.activeSelection.value = 'minute'"
+              >
+                {{ picker.displayMinute.value }}
+              </button>
+            </template>
+            <template v-else>
+              <label class="m3-time-picker-input-field" data-part="hour-input-field">
+                <input
+                  ref="hourInputRef"
+                  class="m3-time-picker-input"
+                  data-part="hour-input"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  :value="picker.inputHourText.value"
+                  :aria-invalid="picker.hourInputInvalid.value ? 'true' : undefined"
+                  :aria-describedby="picker.hourInputError.value ? hourErrorId : undefined"
+                  @input="handleHourInput"
+                  @focus="picker.activeSelection.value = 'hour'"
+                  @keydown="handleHourInputKeydown"
+                  @blur="
+                    picker.touchInput('hour');
+                    picker.applyInputText();
+                  "
+                />
+                <span class="m3-time-picker-input-label" data-part="input-label">{{ messages.timePicker.hour }}</span>
+                <span
+                  v-if="picker.hourInputError.value"
+                  :id="hourErrorId"
+                  class="m3-time-picker-input-error"
+                  data-part="input-error"
+                >
+                  {{ picker.hourInputError.value }}
+                </span>
+              </label>
+
+              <span class="m3-time-picker-input-separator" data-part="input-separator">:</span>
+
+              <label class="m3-time-picker-input-field" data-part="minute-input-field">
+                <input
+                  ref="minuteInputRef"
+                  class="m3-time-picker-input"
+                  data-part="minute-input"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  :value="picker.inputMinuteText.value"
+                  :aria-invalid="picker.minuteInputInvalid.value ? 'true' : undefined"
+                  :aria-describedby="picker.minuteInputError.value ? minuteErrorId : undefined"
+                  @input="picker.setInputMinuteText(($event.target as HTMLInputElement).value)"
+                  @focus="picker.activeSelection.value = 'minute'"
+                  @keydown="handleMinuteInputKeydown"
+                  @blur="
+                    picker.touchInput('minute');
+                    picker.applyInputText();
+                  "
+                />
+                <span class="m3-time-picker-input-label" data-part="input-label">{{ messages.timePicker.minute }}</span>
+                <span
+                  v-if="picker.minuteInputError.value"
+                  :id="minuteErrorId"
+                  class="m3-time-picker-input-error"
+                  data-part="input-error"
+                >
+                  {{ picker.minuteInputError.value }}
+                </span>
+              </label>
+            </template>
+
+            <div
+              v-if="picker.format.value === '12h'"
+              class="m3-time-picker-period"
+              data-part="period-selector"
+              role="group"
+              :aria-label="messages.timePicker.selectPeriod"
+            >
+              <button
+                v-state-layer
+                v-for="period in periods"
+                :key="period"
+                type="button"
+                v-focus-ring
+                class="m3-time-picker-period-button m3-state-layer"
+                data-part="period-option"
+                :data-selected="picker.period.value === period ? 'true' : undefined"
+                :aria-pressed="picker.period.value === period"
+                @click="picker.setPeriod(period)"
+              >
+                {{ period === 'AM' ? picker.amLabel.value : picker.pmLabel.value }}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div v-if="isClock" class="m3-time-picker-clock" data-part="clock">
+          <div
+            class="m3-time-picker-clock-face"
+            data-part="clock-face"
+            :aria-label="
+              picker.activeSelection.value === 'hour'
+                ? messages.timePicker.selectHour
+                : messages.timePicker.selectMinute
+            "
+            @pointerdown="handleClockPointerDown"
+            @pointermove="handleClockPointerMove"
+            @pointerup="handleClockPointerUp"
+            @pointercancel="handleClockPointerCancel"
+            @keydown="handleClockKeydown"
+          >
+            <div class="m3-time-picker-clock-hand" data-part="clock-hand" aria-hidden="true" :style="clockHandStyle" />
+
             <button
               v-state-layer
-              v-for="period in periods"
-              :key="period"
+              v-for="(option, index) in picker.clockOptions.value"
+              :key="`${picker.activeSelection.value}-${option.value}`"
               type="button"
               v-focus-ring
-              class="m3-time-picker-period-button m3-state-layer"
-              data-part="period-option"
-              :data-selected="picker.period.value === period ? 'true' : undefined"
-              :aria-pressed="picker.period.value === period"
-              @click="picker.setPeriod(period)"
+              class="m3-time-picker-clock-option m3-state-layer"
+              data-part="clock-option"
+              :data-selected="option.selected ? 'true' : undefined"
+              :data-ring="option.ring"
+              :style="clockOptionStyles[index]"
+              :aria-pressed="option.selected ? 'true' : 'false'"
+              @click.stop="handleClockOptionClick($event, option)"
+              @keydown="handleClockKeydown"
             >
-              {{ period === 'AM' ? picker.amLabel.value : picker.pmLabel.value }}
+              {{ option.label }}
             </button>
           </div>
         </div>
-      </header>
 
-      <div v-if="isClock" class="m3-time-picker-clock" data-part="clock">
-        <div
-          class="m3-time-picker-clock-face"
-          data-part="clock-face"
-          :aria-label="
-            picker.activeSelection.value === 'hour' ? messages.timePicker.selectHour : messages.timePicker.selectMinute
-          "
-          @pointerdown="handleClockPointerDown"
-          @pointermove="handleClockPointerMove"
-          @pointerup="handleClockPointerUp"
-          @pointercancel="handleClockPointerCancel"
-          @keydown="handleClockKeydown"
-        >
-          <div class="m3-time-picker-clock-hand" data-part="clock-hand" aria-hidden="true" :style="clockHandStyle" />
-
-          <button
-            v-state-layer
-            v-for="(option, index) in picker.clockOptions.value"
-            :key="`${picker.activeSelection.value}-${option.value}`"
-            type="button"
-            v-focus-ring
-            class="m3-time-picker-clock-option m3-state-layer"
-            data-part="clock-option"
-            :data-selected="option.selected ? 'true' : undefined"
-            :data-ring="option.ring"
-            :style="clockOptionStyles[index]"
-            :aria-pressed="option.selected ? 'true' : 'false'"
-            @click.stop="handleClockOptionClick($event, option)"
-            @keydown="handleClockKeydown"
+        <div class="m3-time-picker-actions" data-part="actions">
+          <IconButton
+            class="m3-time-picker-action"
+            :icon="isClock ? 'keyboard' : 'schedule'"
+            variant="standard"
+            size="small"
+            :aria-label="isClock ? messages.timePicker.switchToTextInput : messages.timePicker.switchToClockInput"
+            data-part="mode-toggle"
+            @click="toggleInputMode"
+          />
+          <Button class="m3-time-picker-action" variant="text" @click="handleCancel">{{ cancelText }}</Button>
+          <Button
+            class="m3-time-picker-action"
+            variant="text"
+            :disabled="picker.inputInvalid.value"
+            @click="handleConfirm"
+            >{{ confirmText }}</Button
           >
-            {{ option.label }}
-          </button>
         </div>
-      </div>
-
-      <div class="m3-time-picker-actions" data-part="actions">
-        <IconButton
-          class="m3-time-picker-action"
-          :icon="isClock ? 'keyboard' : 'schedule'"
-          variant="standard"
-          size="small"
-          :aria-label="isClock ? messages.timePicker.switchToTextInput : messages.timePicker.switchToClockInput"
-          data-part="mode-toggle"
-          @click="toggleInputMode"
-        />
-        <Button class="m3-time-picker-action" variant="text" @click="handleCancel">{{ cancelText }}</Button>
-        <Button
-          class="m3-time-picker-action"
-          variant="text"
-          :disabled="picker.inputInvalid.value"
-          @click="handleConfirm"
-          >{{ confirmText }}</Button
-        >
       </div>
     </div>
   </div>

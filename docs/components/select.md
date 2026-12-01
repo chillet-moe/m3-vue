@@ -87,7 +87,7 @@ endpoint shapes. Its `default`, `leading`, and `trailing` slots receive `{ optio
 The slot provides:
 
 - `entries`: the complete filtered collection of `{ option, index }`; each entry's `index` refers to the original options.
-- `scrollElement`: the existing MenuContainer scroll element; use it as the virtualizer's scroll element.
+- `scrollElement`: the scroll element inside the menu surface; use it as the virtualizer's scroll element.
 - `open`: whether the popup is open; disable measurement while closed.
 - `activeIndex`: the active index in the filtered collection, independent of selection.
 - `setScrollToIndex(callback)`: register a virtualizer scroll callback and unregister with `undefined` on unmount.

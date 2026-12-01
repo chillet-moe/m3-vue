@@ -73,7 +73,7 @@ Select 提供锚定菜单以供选择一个或多个选项，并支持可选图�
 插槽提供：
 
 - `entries`：完整的筛选结果集合，每项为 `{ option, index }`；每项的 `index` 指向原始 options。
-- `scrollElement`：现有的 MenuContainer 滚动元素；将其用作虚拟列表的滚动元素。
+- `scrollElement`：菜单表面内的滚动元素；将其用作虚拟列表的滚动元素。
 - `open`：弹出菜单是否打开；关闭时应禁用测量。
 - `activeIndex`：筛选结果集合中的活动索引，独立于选中状态。
 - `setScrollToIndex(callback)`：注册虚拟器滚动回调；卸载时传入 `undefined` 注销。

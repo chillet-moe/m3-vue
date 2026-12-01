@@ -131,21 +131,16 @@
   }
 
   .m3-popover-surface {
-    --_scrollbar-container-color: var(--md-color-container);
-    --_scrollbar-content-color: var(--md-color-on-container);
-    @apply surface-scrollbar;
-
     @apply body-medium;
 
-    display: block;
+    display: flex;
+    flex-direction: column;
     box-sizing: border-box;
     inline-size: 100%;
     max-block-size: inherit;
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow: clip;
     border: var(--md-overlay-border-width) solid var(--_popover-container-border-color);
     border-radius: var(--_popover-container-shape);
-    padding: var(--_popover-padding);
     background: var(--md-color-container);
     background-clip: padding-box;
     color: var(--md-color-on-container);
@@ -154,6 +149,16 @@
     transform-origin: inherit;
     will-change: transform;
     transition: transform 120ms var(--md-timing-function-emphasized-accel);
+  }
+
+  .m3-popover-content {
+    --_scrollbar-container-color: var(--md-color-container);
+    --_scrollbar-content-color: var(--md-color-on-container);
+    @apply surface-scrollbar;
+
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--_popover-padding);
   }
 
   .m3-popover:popover-open .m3-popover-surface {

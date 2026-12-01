@@ -531,10 +531,6 @@
   }
 
   .m3-menu-container {
-    --_scrollbar-container-color: var(--_menu-container-color);
-    --_scrollbar-content-color: var(--_menu-item-label-color);
-    @apply surface-scrollbar;
-
     --_menu-item-first-radius: var(--_menus-inactive-container-shape);
     --_menu-item-last-radius: var(--_menus-inactive-container-shape);
 
@@ -550,6 +546,22 @@
     background: var(--_menu-container-color);
     background-clip: padding-box;
     box-shadow: var(--_menu-container-elevation);
+  }
+
+  .m3-menu-container-scrollable {
+    max-block-size: min(24rem, calc(100svh - 6rem));
+    padding: 0;
+    overflow: clip;
+  }
+
+  .m3-menu-scrollport {
+    --_scrollbar-container-color: var(--_menu-container-color);
+    --_scrollbar-content-color: var(--_menu-item-label-color);
+    @apply surface-scrollbar;
+
+    padding: var(--_menus-group-padding);
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 
   .m3-menu-container:first-of-type {

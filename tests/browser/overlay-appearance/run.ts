@@ -73,7 +73,7 @@ try {
           '.m3-select-menu:popover-open [data-part="container"]',
         );
         const scroll = await page
-          .locator('.m3-select-menu:popover-open [data-part="container"]')
+          .locator('.m3-select-menu:popover-open [data-part="scrollport"]')
           .evaluate((element) => {
             element.scrollTop = element.scrollHeight;
             return { scrollTop: element.scrollTop, overflow: element.scrollHeight > element.clientHeight };
@@ -94,7 +94,7 @@ try {
       await page.getByRole('combobox', { name: 'Active workspace', exact: true }).click();
       await capture('dialog-select', '.m3-select-menu:popover-open [data-part="container"]');
       await page.keyboard.press('Escape');
-      await page.locator('[data-scope="dialog"] [data-part="content"]').evaluate((element) => {
+      await page.locator('.m3-dialog-content').evaluate((element) => {
         element.scrollTop = element.scrollHeight;
       });
       await page.getByRole('button', { name: 'Save', exact: true }).focus();

@@ -147,7 +147,9 @@ const shape = useShape(() => props.shape);
     @toggle="popover.handlePopoverToggle"
   >
     <div ref="surfaceRef" class="m3-popover-surface" data-part="surface">
-      <slot :open="open" :show="popover.show" :hide="popover.hide" :toggle="popover.toggle" />
+      <div class="m3-popover-content" data-part="content">
+        <slot :open="open" :show="popover.show" :hide="popover.hide" :toggle="popover.toggle" />
+      </div>
     </div>
   </div>
 </template>

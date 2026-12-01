@@ -6,9 +6,16 @@ import MenuGap from './MenuGap.vue';
 import MenuItem from './MenuItem.vue';
 import MenuLabel from './MenuLabel.vue';
 import MenuSubMenu from './MenuSubMenu.vue';
-import type { MenuActionContent, MenuContentItem, MenuContentKey, MenuSubmenuContent } from './MenuTypes';
+import type {
+  MenuActionContent,
+  MenuContentItem,
+  MenuContentKey,
+  MenuGapContent,
+  MenuGroupContent,
+  MenuSubmenuContent,
+} from './MenuTypes';
 
-type Segment = { type: 'gap'; key: MenuContentKey } | { type: 'group'; key: MenuContentKey; items: MenuContentItem[] };
+type Segment = (MenuGroupContent | MenuGapContent) & { key: MenuContentKey };
 
 function itemSlots(item: MenuActionContent | MenuSubmenuContent) {
   const slots: Record<string, () => VNodeChild> = {};
@@ -85,7 +92,7 @@ const MenuContentRenderer = defineComponent({
       props.items.forEach((item, index) => {
         if (item.type === 'group') {
           flushGroup(index);
-          result.push({ type: 'group', key: item.key ?? `group-${index}`, items: item.items });
+          result.push({ ...item, key: item.key ?? `group-${index}` });
         } else if (item.type === 'gap') {
           flushGroup(index);
           result.push({ type: 'gap', key: item.key ?? `gap-${index}` });
@@ -102,7 +109,7 @@ const MenuContentRenderer = defineComponent({
       segments.value.map((segment) =>
         segment.type === 'gap'
           ? h(MenuGap, { key: segment.key })
-          : h(MenuContainer, { key: segment.key }, () => segment.items.map(renderItem)),
+          : h(MenuContainer, { key: segment.key, scrollable: segment.scrollable }, () => segment.items.map(renderItem)),
       );
   },
 });

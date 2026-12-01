@@ -36,7 +36,7 @@ describe('scrollable public content visual overflow', () => {
   it('keeps Popover authored content inside its padded scrollport', () => {
     expect(popoverStyles).toContain('--_popover-padding: var(--md-popover-padding, 1rem)');
     expect(popoverStyles).toMatch(
-      /\.m3-popover-surface\s*\{[^}]*overflow: auto;[^}]*padding: var\(--_popover-padding\)/s,
+      /\.m3-popover-content\s*\{[^}]*overflow: auto;[^}]*padding: var\(--_popover-padding\)/s,
     );
   });
 });
