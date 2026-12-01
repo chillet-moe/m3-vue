@@ -169,7 +169,7 @@
     min-block-size: var(--_navigation-rail-item-current-height);
     padding-block: var(--_navigation-rail-item-current-padding-block);
     row-gap: var(--_navigation-rail-item-current-icon-label-space);
-    border-radius: var(--_navigation-rail-item-indicator-shape);
+    border-radius: var(--_shape-radius, var(--md-sys-shape-corner-medium));
     color: var(--_navigation-rail-item-current-label-color);
     cursor: var(--md-cursor-action);
     transition:
