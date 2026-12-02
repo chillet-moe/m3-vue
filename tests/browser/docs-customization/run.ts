@@ -81,6 +81,16 @@ try {
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--md-density') === '-2');
   assert(await panel.getByRole('radio', { name: 'Compact', exact: true }).isChecked());
   const density = panel.getByRole('spinbutton', { name: 'Density', exact: true });
+  const stepButtonsFit = await density.evaluate((input) => {
+    const container = input.closest('[data-part="container"]')!;
+    const bounds = container.getBoundingClientRect();
+    const inputEnd = input.getBoundingClientRect().right;
+    return ['increment', 'decrement'].every((part) => {
+      const button = container.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect();
+      return button.width > 0 && inputEnd <= button.left && button.right < bounds.right;
+    });
+  });
+  assert(stepButtonsFit, 'Both step buttons fit between the input and its outline');
   const tableCellPadding = () =>
     page
       .locator('.api-table tbody td')

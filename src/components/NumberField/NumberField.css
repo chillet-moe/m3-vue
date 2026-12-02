@@ -1,9 +1,9 @@
 @layer components {
-  .m3-number-field [data-scope='text-field'][data-part='container'] {
+  .m3-number-field > [data-part='container'] {
     padding-inline-end: --density-space(8, 4, 2);
   }
 
-  .m3-number-field [data-scope='text-field'][data-part='trailing'] {
+  .m3-number-field > [data-part='container'] > [data-part='trailing'] {
     /* Reserve inline space while the field's text and padding determine its height. */
     inline-size: max(1.5rem, 1.25em);
     flex-shrink: 0;
