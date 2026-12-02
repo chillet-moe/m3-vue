@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useData } from 'vitepress';
+import { VPIcon } from 'vitepress/theme';
 import { computed, onMounted, ref } from 'vue';
-import { Button, IconButton } from '@/index';
+import { Icon, IconButton } from '@/index';
 import DocsCustomizeButton from '../../components/DocsCustomizeButton.vue';
 import LanguageMenu from './LanguageMenu.vue';
 import { useLocaleNavigation, useNav } from '../composables/nav';
@@ -47,17 +48,20 @@ function toggleAppearance() {
 
     <LanguageMenu />
 
-    <Button
+    <IconButton
       v-for="link in socialLinks"
       :key="link.link"
       class="site-social-link"
-      variant="text"
+      variant="standard"
       size="small"
       :href="link.link"
-      trailing-icon="open_in_new"
+      :aria-label="resolveSocialLabel(link.link)"
+      :icon="link.icon ? undefined : 'open_in_new'"
     >
-      {{ resolveSocialLabel(link.link) }}
-    </Button>
+      <Icon v-if="link.icon" aria-hidden="true">
+        <VPIcon :icon="link.icon.includes(':') ? link.icon : `simple-icons:${link.icon}`" />
+      </Icon>
+    </IconButton>
   </div>
 </template>
 
