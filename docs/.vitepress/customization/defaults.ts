@@ -1,6 +1,6 @@
 import type { M3VuePluginOptions } from '@/plugin';
 import { themePresets, type Preset } from '@/theme/presets';
-import type { defaultSettings } from './catalog';
+import { defaultDocsStyle, type defaultSettings } from './catalog';
 
 // The panel's flat controls map to the public plugin options here.
 export const optionPaths = {
@@ -33,4 +33,11 @@ export function presetDefaultValues(preset: Preset): Record<string, string> {
     if (value !== undefined) result[key] = String(value);
   }
   return result;
+}
+
+export function docsDefaultValues(
+  presetDefaults: Record<string, string>,
+  overrides: Record<string, string> = {},
+): Record<string, string> {
+  return { ...defaultDocsStyle, ...presetDefaults, ...overrides };
 }

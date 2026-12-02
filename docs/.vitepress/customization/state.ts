@@ -18,10 +18,11 @@ import {
 import { defaultSettings, tokenNames } from './catalog';
 import { themePresets, typographyPresets, type Preset } from '@/theme/presets';
 
-import { presetDefaultValues } from './defaults';
+import { docsDefaultValues, presetDefaultValues } from './defaults';
 import { createColorTheme } from '@chillet/m3-vue/theme';
 import { isSourceColor } from './colors';
 
+export const customizationPanelId = 'docs-customization';
 const storageKey = 'm3-vue-docs-theme';
 const key: InjectionKey<ReturnType<typeof provideDocsCustomization>> = Symbol('DocsCustomization');
 
@@ -44,10 +45,12 @@ export function provideDocsCustomization() {
       ...state.tokens,
     };
   });
+  const inheritedDefaults = computed(() => docsDefaultValues(presetDefaultValues(state.theme.preset)));
+  const resolvedDefaults = computed(() => ({ ...inheritedDefaults.value, ...state.defaults }));
   const appliedTokens = computed<Record<string, string>>(() => {
     // Markdown and VitePress search are not Vue library components. Keep their shape adapter here.
-    const minimal = state.defaults.shape === 'minimal';
-    const sharp = state.defaults.shape === 'sharp';
+    const minimal = resolvedDefaults.value.shape === 'minimal';
+    const sharp = resolvedDefaults.value.shape === 'sharp';
     return {
       ...resolvedTokens.value,
       '--docs-shape-surface': sharp ? '0px' : minimal ? '0.25rem' : 'var(--md-shape-card)',
@@ -56,7 +59,7 @@ export function provideDocsCustomization() {
         ? '0px'
         : minimal
           ? '0.1875rem'
-          : state.defaults.shape === 'square'
+          : resolvedDefaults.value.shape === 'square'
             ? 'var(--md-shape-field-square)'
             : 'var(--md-shape-field)',
       '--docs-shape-compact': sharp ? '0px' : minimal ? '0.125rem' : 'var(--md-shape-compact)',
@@ -75,8 +78,6 @@ export function provideDocsCustomization() {
   };
   const baseline = ref<Record<string, string>>({});
   const storageError = ref(false);
-  const inheritedDefaults = computed(() => presetDefaultValues(state.theme.preset));
-  const resolvedDefaults = computed(() => ({ ...inheritedDefaults.value, ...state.defaults }));
   const choice = <T>(name: string) => computed(() => resolvedDefaults.value[name] as T | undefined);
   const boolean = (name: string) =>
     computed(() => (resolvedDefaults.value[name] === undefined ? undefined : resolvedDefaults.value[name] === 'true'));
@@ -210,6 +211,7 @@ export function provideDocsCustomization() {
     state,
     baseline,
     inheritedDefaults,
+    resolvedDefaults,
     storageError,
     setToken,
     setSourceColor,

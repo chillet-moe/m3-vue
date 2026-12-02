@@ -1,7 +1,7 @@
 import { themePresets, typographyPresets } from '@/theme/presets';
 import type { useDocsCustomization } from './state';
 import { fieldGapSettings } from './catalog';
-import { optionPaths, presetDefaultValues } from './defaults';
+import { docsDefaultValues, optionPaths, presetDefaultValues } from './defaults';
 
 export function customizationCode(
   state: ReturnType<typeof useDocsCustomization>['state'],
@@ -12,9 +12,10 @@ export function customizationCode(
   const preset = state.theme.preset;
   const presetName = preset === 'compact' ? 'compact' : 'defaultPreset';
   const inherited = presetDefaultValues(preset);
+  const resolvedDefaults = docsDefaultValues(inherited, state.defaults);
   const defaults: Record<string, unknown> = {};
   for (const [key, path] of Object.entries(optionPaths)) {
-    const raw = state.defaults[key];
+    const raw = resolvedDefaults[key];
     if (raw === undefined || raw === inherited[key]) continue;
     const value = raw === 'true' ? true : raw === 'false' ? false : key === 'firstDayOfWeek' ? Number(raw) : raw;
     const [group, property] = path;

@@ -2,7 +2,7 @@
 import { useData } from 'vitepress';
 import { computed, onMounted, ref } from 'vue';
 import { Button, IconButton } from '@/index';
-import CustomizationControls from '../../components/CustomizationControls.vue';
+import DocsCustomizeButton from '../../components/DocsCustomizeButton.vue';
 import LanguageMenu from './LanguageMenu.vue';
 import { useLocaleNavigation, useNav } from '../composables/nav';
 import { resolveSocialLabel } from '../utils';
@@ -43,7 +43,7 @@ function toggleAppearance() {
       @click="toggleAppearance"
     />
 
-    <CustomizationControls />
+    <DocsCustomizeButton icon="tune" />
 
     <LanguageMenu />
 

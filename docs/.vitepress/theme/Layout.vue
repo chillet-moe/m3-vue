@@ -1,27 +1,28 @@
 <script setup lang="ts">
-import { createOverlayHost, provideOverlayHost } from '@/internal/overlayHost/overlayHost';
+import { useMediaQuery } from '@vueuse/core';
 import { Content, useData, useRoute } from 'vitepress';
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { OverlayHost, SideSheet } from '@/index';
+import { createOverlayHost, provideOverlayHost } from '@/internal/overlayHost/overlayHost';
 import { provideDocsCustomization } from '../customization/state';
-import { OverlayHost } from '@/components/OverlayHost';
-
+import CustomizationControls from '../components/CustomizationControls.vue';
 import DocsContent from './components/DocsContent.vue';
 import DocsSidebar from './components/DocsSidebar.vue';
 import DocsTopBar from './components/DocsTopBar.vue';
 import HomeLayout from './components/HomeLayout.vue';
 import NotFoundView from './components/NotFoundView.vue';
-import { useSidebarControl } from './composables/sidebar';
 
 const overlayHost = provideOverlayHost(createOverlayHost());
 provideDocsCustomization();
 
-const { frontmatter, page } = useData();
+const { frontmatter, page, lang } = useData();
 const route = useRoute();
-const { isOpen: isSidebarOpen, close: closeSidebar } = useSidebarControl();
-
-watch(() => route.path, closeSidebar);
-
-const isHome = computed(() => frontmatter.value.layout === 'home');
+const isHome = computed(() => frontmatter.value.layout === 'home' || page.value.isNotFound);
+const narrow = useMediaQuery('(max-width: 64rem)', { ssrWidth: 1280 });
+const sidebarOpen = ref(false);
+watch([() => route.path, narrow], () => {
+  sidebarOpen.value = false;
+});
 </script>
 
 <template>
@@ -31,33 +32,26 @@ const isHome = computed(() => frontmatter.value.layout === 'home');
     :class="[frontmatter.pageClass, { 'docs-layout-home': isHome }]"
   >
     <OverlayHost :host="overlayHost" />
-
-    <template v-if="page.isNotFound">
-      <HomeLayout>
-        <NotFoundView />
-      </HomeLayout>
-    </template>
-
-    <template v-else-if="isHome">
-      <HomeLayout>
-        <Content />
-      </HomeLayout>
-    </template>
-
-    <template v-else>
-      <div class="docs-backdrop" :data-open="isSidebarOpen ? 'true' : 'false'" @click="closeSidebar" />
-
-      <div class="docs-layout">
-        <DocsSidebar />
-
-        <div class="docs-main-shell">
-          <DocsTopBar />
-          <DocsContent />
-        </div>
-      </div>
-    </template>
+    <CustomizationControls />
+    <DocsTopBar :document-page="!isHome" @open-sidebar="sidebarOpen = true" />
+    <HomeLayout v-if="isHome">
+      <NotFoundView v-if="page.isNotFound" />
+      <Content v-else />
+    </HomeLayout>
+    <div v-else class="docs-layout">
+      <SideSheet
+        v-if="narrow"
+        v-model:open="sidebarOpen"
+        side="start"
+        width="min(88vw, 20rem)"
+        :aria-label="lang === 'zh-Hans' ? '侧边栏' : 'Sidebar'"
+      >
+        <DocsSidebar @navigate="sidebarOpen = false" />
+      </SideSheet>
+      <aside v-else class="docs-sidebar"><DocsSidebar /></aside>
+      <DocsContent />
+    </div>
   </div>
-
   <template v-else>
     <OverlayHost :host="overlayHost" />
     <Content />
@@ -66,42 +60,31 @@ const isHome = computed(() => frontmatter.value.layout === 'home');
 
 <style scoped>
 .docs-app {
-  min-block-size: 100vh;
+  --docs-gutter: clamp(1rem, 3vw, 2.5rem);
+  --docs-header-height: 4rem;
+  min-block-size: 100dvb;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
 }
-
-.docs-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: --translucent(var(--md-sys-color-scrim), 0.28);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease;
-}
-
-.docs-backdrop[data-open='true'] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 .docs-layout {
   display: grid;
-  grid-template-columns: 18rem minmax(0, 1fr);
-  min-block-size: 100vh;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block-start: 1rem;
 }
-
-.docs-main-shell {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-inline-size: 0;
-  background:
-    radial-gradient(circle at top, --translucent(var(--md-sys-color-primary), 0.12), transparent 28rem),
-    linear-gradient(180deg, var(--vp-c-bg-alt) 0%, var(--vp-c-bg) 18rem);
+.docs-sidebar {
+  position: sticky;
+  inset-block-start: var(--docs-header-height);
+  align-self: start;
+  max-block-size: calc(100dvb - var(--docs-header-height));
+  overflow: auto;
 }
-
 @media (max-width: 64rem) {
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .docs-sidebar {
+    display: none;
   }
 }
 </style>

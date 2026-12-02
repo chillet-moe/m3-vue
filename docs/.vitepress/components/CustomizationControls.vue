@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, provide, ref, unref, useId, useTemplateRef, watch } from 'vue';
+import { computed, inject, provide, ref, unref, useTemplateRef, watch } from 'vue';
 import { useData } from 'vitepress';
 import {
   Button,
@@ -23,11 +23,12 @@ import {
   provideSliderDefaults,
   rowSizeContextKey,
 } from '@/index';
-import { useDocsCustomization } from '../customization/state';
+import { customizationPanelId as panelId, useDocsCustomization } from '../customization/state';
 import { defaultSettings, fieldGapSettings, iconSettings, typeProperties, typeRoles } from '../customization/catalog';
 import { typographyPresets } from '@/theme/presets';
 import { customizationCode } from '../customization/code';
-import { defaultSourceColor } from '../customization/colors';
+import DocsThemeColor from './DocsThemeColor.vue';
+import DocsStyleChoices from './DocsStyleChoices.vue';
 import { shapeRoles } from '../customization/shapes';
 import { en, type CopyKey } from '../customization/en';
 import { zh } from '../customization/zh';
@@ -35,8 +36,18 @@ import { zh } from '../customization/zh';
 const { lang } = useData();
 const t = (key: CopyKey) => (lang.value === 'zh-Hans' ? zh : en)[key];
 const customization = useDocsCustomization();
-const { state, inheritedDefaults, baseline, resolvedTokens, setToken, setDefault, setPreset, reset, storageError } =
-  customization;
+const {
+  state,
+  inheritedDefaults,
+  resolvedDefaults,
+  baseline,
+  resolvedTokens,
+  setToken,
+  setDefault,
+  setPreset,
+  reset,
+  storageError,
+} = customization;
 // Keep editor dimensions and slider interaction stable; inherit the remaining theme preferences.
 provide(rowSizeContextKey, 'small');
 const fieldDefaults = inject(fieldContextKey, undefined);
@@ -48,9 +59,7 @@ provideSliderDefaults({ size: 'small', wheel: false, valueIndicator: false });
 
 const open = ref(false);
 const section = ref('theme');
-const anchor = useTemplateRef<HTMLElement>('anchor');
 const scroll = useTemplateRef<HTMLElement>('scroll');
-const panelId = `customization-${useId()}`;
 const sections: CopyKey[] = ['theme', 'typography', 'shapes', 'components', 'code'];
 const code = computed(() => customizationCode(state, resolvedTokens.value, baseline.value));
 const copyStatus = ref<CopyKey>();
@@ -114,10 +123,6 @@ const previewStyle = computed(() => {
     fontFamily: resolve(typeToken('font')),
   };
 });
-function updateSourceColor(event: Event) {
-  const input = event.target;
-  if (input instanceof HTMLInputElement) customization.setSourceColor(input.value);
-}
 function previewShape(token: string, event: Event) {
   const input = event.target;
   if (!(input instanceof HTMLInputElement) || !Number.isFinite(input.valueAsNumber)) return;
@@ -133,22 +138,9 @@ watch(section, () => {
 </script>
 
 <template>
-  <span ref="anchor" class="customization-trigger vp-raw">
-    <IconButton
-      icon="tune"
-      variant="standard"
-      size="small"
-      :aria-label="t('customize')"
-      aria-haspopup="dialog"
-      :aria-controls="panelId"
-      :aria-expanded="open"
-      @click="open = !open"
-    />
-  </span>
   <Popover
     :id="panelId"
     v-model:open="open"
-    :anchor-element="anchor ?? undefined"
     placement="bottom-end"
     role="dialog"
     :aria-label="t('customize')"
@@ -174,18 +166,11 @@ watch(section, () => {
               :model-value="selectedTheme"
               @update:model-value="selectTheme"
             >
-              <ButtonGroupItem value="default">{{ t('standard') }}</ButtonGroupItem>
+              <ButtonGroupItem value="default">{{ t('default') }}</ButtonGroupItem>
               <ButtonGroupItem value="compact">{{ t('compact') }}</ButtonGroupItem>
             </ButtonGroup>
             <div class="customization-row">
-              <label class="customization-color">
-                <span>{{ t('themeColor') }}</span>
-                <input
-                  type="color"
-                  :value="state.theme.sourceColor ?? defaultSourceColor"
-                  @change="updateSourceColor"
-                />
-              </label>
+              <DocsThemeColor />
               <IconButton
                 icon="restart_alt"
                 :aria-label="t('resetThemeColor')"
@@ -230,21 +215,7 @@ watch(section, () => {
                 />
               </div>
             </div>
-            <div v-for="name in ['appearance']" :key="name" class="customization-labeled-field">
-              <label v-if="externalLabels" :for="`${panelId}-field-4-${name}`">{{ t(name as CopyKey) }}</label>
-              <Select
-                :id="`${panelId}-field-4-${name}`"
-                :label="t(name as CopyKey)"
-                :model-value="state.defaults[name] ?? ''"
-                :options="[
-                  { value: '', label: t('inherited') },
-                  ...defaultSettings
-                    .find((setting) => setting.key === name)!
-                    .options.map((value) => ({ value, label: value })),
-                ]"
-                @update:model-value="setDefault(name, String($event ?? ''))"
-              />
-            </div>
+            <DocsStyleChoices setting="appearance" />
           </TabPanel>
           <TabPanel value="typography" class="customization-section customization-form">
             <ButtonGroup
@@ -255,7 +226,7 @@ watch(section, () => {
               :model-value="selectedTypography"
               @update:model-value="selectTypography"
             >
-              <ButtonGroupItem value="default">{{ t('standard') }}</ButtonGroupItem>
+              <ButtonGroupItem value="default">{{ t('default') }}</ButtonGroupItem>
               <ButtonGroupItem value="compact">{{ t('compact') }}</ButtonGroupItem>
             </ButtonGroup>
             <div class="customization-labeled-field">
@@ -277,22 +248,8 @@ watch(section, () => {
             </div>
           </TabPanel>
           <TabPanel value="shapes" class="customization-section">
-            <div class="customization-labeled-field">
-              <label v-if="externalLabels" :for="`${panelId}-field-7`">{{ t('shape') }}</label>
-              <Select
-                :id="`${panelId}-field-7`"
-                :label="t('shape')"
-                :model-value="state.defaults.shape ?? ''"
-                :options="[
-                  { value: '', label: t('inherited') },
-                  ...defaultSettings
-                    .find((setting) => setting.key === 'shape')!
-                    .options.map((value) => ({ value, label: value })),
-                ]"
-                @update:model-value="setDefault('shape', String($event ?? ''))"
-              />
-            </div>
-            <template v-if="state.defaults.shape !== 'minimal' && state.defaults.shape !== 'sharp'">
+            <DocsStyleChoices setting="shape" />
+            <template v-if="resolvedDefaults.shape !== 'minimal' && resolvedDefaults.shape !== 'sharp'">
               <div v-for="role in shapeRoles" :key="role.key" class="customization-shape">
                 <div class="customization-row">
                   <span>{{ t(role.key) }}</span
@@ -394,15 +351,23 @@ watch(section, () => {
   font: var(--md-sys-typescale-body-small);
 }
 
-.customization-trigger {
-  display: inline-flex;
-}
 .customization-panel {
   --md-density: 0;
   --md-popover-padding: 0;
   --md-popover-max-width: 38rem;
   --md-popover-max-height: calc(100dvb - 2rem);
   inline-size: min(38rem, calc(100vw - 2rem));
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline,
+    --docs-customization-in-viewport;
+}
+@position-try --docs-customization-in-viewport {
+  position-area: none;
+  inset: 0;
+  margin: auto;
+  block-size: max-content;
 }
 .customization-shell {
   display: flex;
@@ -454,20 +419,6 @@ watch(section, () => {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-}
-.customization-color {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.customization-color input {
-  inline-size: 3rem;
-  block-size: 2.5rem;
-  padding: 0.125rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: 0.25rem;
-  background: var(--md-sys-color-surface);
-  cursor: pointer;
 }
 .customization-fields {
   display: grid;

@@ -1,25 +1,8 @@
 import { useData, useRoute } from 'vitepress';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import type { SidebarGroup } from '../../sidebar';
 import { normalizePath } from '../utils';
-
-const isOpen = ref(false);
-
-export function useSidebarControl() {
-  return {
-    isOpen,
-    open() {
-      isOpen.value = true;
-    },
-    close() {
-      isOpen.value = false;
-    },
-    toggle() {
-      isOpen.value = !isOpen.value;
-    },
-  };
-}
 
 export function useSidebar() {
   const { theme } = useData<{ sidebar: SidebarGroup[] }>();

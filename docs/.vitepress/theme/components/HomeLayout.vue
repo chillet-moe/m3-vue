@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress';
-import { VPNavBarSearch } from 'vitepress/theme';
 import { computed } from 'vue';
 
-import { Button, Card, ListItem } from '@/index';
-import SiteHeaderActions from './SiteHeaderActions.vue';
+import { Button, ListItem } from '@/index';
+import HomePreview from './HomePreview.vue';
 import { useHero, useLocaleNavigation, useNav, useSiteInfo } from '../composables/nav';
 import { useSidebar } from '../composables/sidebar';
 import { mapHeroActionVariant } from '../utils';
 
-const { navItems, socialLinks } = useNav();
-const { siteLogo, siteTitle } = useSiteInfo();
+const { socialLinks } = useNav();
+const { siteTitle } = useSiteInfo();
 const { hero } = useHero();
 const { isChinese, homeLink, localizePath } = useLocaleNavigation();
 
@@ -56,217 +55,94 @@ function resolveLink(path: string) {
 </script>
 
 <template>
-  <div class="home-layout vp-raw">
-    <header class="home-header">
-      <div class="home-header-inner">
-        <div class="home-header-leading">
-          <Button class="home-brand" variant="text" size="small" :href="resolveLink(homeLink)">
-            <span class="home-brand-content">
-              <span
-                v-if="siteLogo"
-                class="home-brand-logo"
-                :style="{ maskImage: `url(${siteLogo})`, WebkitMaskImage: `url(${siteLogo})` }"
-                aria-hidden="true"
-              />
-              <span class="m3-typo-title-medium">{{ siteTitle }}</span>
-            </span>
-          </Button>
-          <VPNavBarSearch class="home-search" />
-        </div>
+  <main class="home-main vp-raw">
+    <section v-if="hero" class="home-hero" aria-labelledby="home-hero-title">
+      <div class="home-hero-copy">
+        <h1 id="home-hero-title" class="m3-typo-display-large">{{ hero.text }}</h1>
+        <p class="home-hero-tagline m3-typo-body-large">{{ hero.tagline }}</p>
 
-        <nav v-if="navItems.length" class="home-nav" :aria-label="isChinese ? '主导航' : 'Primary'">
+        <div class="home-hero-actions">
           <Button
-            v-for="item in navItems"
-            :key="item.link"
-            variant="text"
-            size="small"
-            :press-shape-morph="false"
-            :href="resolveLink(item.link)"
+            v-for="action in hero.actions ?? []"
+            :key="action.link"
+            :variant="mapHeroActionVariant(action.theme)"
+            size="medium"
+            :href="resolveLink(action.link)"
           >
-            {{ item.text }}
+            {{ action.text }}
           </Button>
-        </nav>
-
-        <SiteHeaderActions />
+        </div>
+        <code class="home-install-command">pnpm add @chillet/m3-vue</code>
       </div>
-    </header>
+      <HomePreview />
+    </section>
 
-    <main class="home-main">
-      <section v-if="hero" class="home-hero" aria-labelledby="home-hero-title">
-        <div class="home-hero-copy">
-          <p class="home-kicker m3-typo-label-medium">{{ isChinese ? '文档' : 'Documentation' }}</p>
-          <h1 id="home-hero-title" class="m3-typo-display-large">{{ hero.text }}</h1>
-          <p class="home-hero-tagline m3-typo-body-large">{{ hero.tagline }}</p>
-
-          <div class="home-hero-actions">
-            <Button
-              v-for="action in hero.actions ?? []"
-              :key="action.link"
-              :variant="mapHeroActionVariant(action.theme)"
-              size="medium"
-              :href="resolveLink(action.link)"
-            >
-              {{ action.text }}
-            </Button>
-          </div>
-        </div>
-
-        <Card color="outlined" class="home-install" :aria-label="isChinese ? '安装组件库' : 'Package installation'">
-          <div class="home-install-header">
-            <span class="m3-typo-label-medium">{{ isChinese ? '安装' : 'Install' }}</span>
-            <span class="m3-typo-body-small">pnpm</span>
-          </div>
-          <pre><code>pnpm add @chillet/m3-vue</code></pre>
-          <Button
-            variant="text"
-            size="small"
-            trailing-icon="arrow_forward"
-            class="home-install-link"
-            :href="resolveLink(localizePath('/getting-started'))"
-          >
-            {{ isChinese ? '安装说明' : 'Setup instructions' }}
-          </Button>
-        </Card>
-      </section>
-
-      <section v-if="hero" class="home-section" aria-labelledby="home-docs-title">
-        <div class="home-section-heading">
-          <h2 id="home-docs-title" class="m3-typo-headline-large">{{ isChinese ? '文档' : 'Documentation' }}</h2>
-          <p class="m3-typo-body-medium">
-            {{
-              isChinese
-                ? '从安装开始，或直接查阅所需内容。'
-                : 'Start with installation, or go directly to the reference you need.'
-            }}
-          </p>
-        </div>
-
-        <div class="home-guide-grid">
-          <ListItem
-            v-for="guide in guideLinks"
-            :key="guide.title"
-            :href="resolveLink(guide.link)"
-            :title="guide.title"
-            :description="guide.description"
-            :leading-icon="guide.icon"
-            trailing-icon="arrow_forward"
-          />
-        </div>
-      </section>
-
-      <section v-if="hero" class="home-section" aria-labelledby="components">
-        <div class="home-section-heading">
-          <h2 id="components" class="m3-typo-headline-large">{{ components.text }}</h2>
-        </div>
-
-        <div class="home-component-grid">
-          <ListItem
-            v-for="component in components.items"
-            :key="component.link"
-            :href="resolveLink(component.link)"
-            :title="component.text"
-          />
-        </div>
-      </section>
-
-      <div class="home-content">
-        <slot />
+    <section v-if="hero" class="home-section" aria-labelledby="home-docs-title">
+      <div class="home-section-heading">
+        <h2 id="home-docs-title" class="m3-typo-headline-large">{{ isChinese ? '文档' : 'Documentation' }}</h2>
       </div>
 
-      <footer class="home-footer">
-        <span class="m3-typo-body-small">{{ siteTitle }} {{ isChinese ? '文档' : 'documentation' }}</span>
-        <Button
-          v-if="socialLinks[0]"
-          variant="text"
-          size="small"
-          :href="socialLinks[0].link"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub
-        </Button>
-      </footer>
-    </main>
-  </div>
+      <div class="home-guide-grid">
+        <ListItem
+          v-for="guide in guideLinks"
+          :key="guide.title"
+          :href="resolveLink(guide.link)"
+          :title="guide.title"
+          :description="guide.description"
+          :leading-icon="guide.icon"
+          trailing-icon="arrow_forward"
+        />
+      </div>
+    </section>
+
+    <section v-if="hero" class="home-section" aria-labelledby="components">
+      <div class="home-section-heading">
+        <h2 id="components" class="m3-typo-headline-large">{{ components.text }}</h2>
+      </div>
+
+      <div class="home-component-grid">
+        <ListItem
+          v-for="component in components.items"
+          :key="component.link"
+          :href="resolveLink(component.link)"
+          :title="component.text"
+        />
+      </div>
+    </section>
+
+    <div class="home-content">
+      <slot />
+    </div>
+
+    <footer class="home-footer">
+      <span class="m3-typo-body-small">{{ siteTitle }} {{ isChinese ? '文档' : 'documentation' }}</span>
+      <Button
+        v-if="socialLinks[0]"
+        variant="text"
+        size="small"
+        :href="socialLinks[0].link"
+        target="_blank"
+        rel="noreferrer"
+      >
+        GitHub
+      </Button>
+    </footer>
+  </main>
 </template>
 
 <style scoped>
-.home-layout {
-  min-block-size: 100vh;
-  color: var(--md-sys-color-on-background);
-  background: var(--md-sys-color-background);
-}
-
-.home-header {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 20;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
-  background: --translucent(var(--md-sys-color-background), 0.9);
-  backdrop-filter: blur(16px);
-}
-
-.home-header-inner,
 .home-main {
+  display: grid;
   max-inline-size: 76rem;
   margin-inline: auto;
-}
-
-.home-header-inner {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.75rem;
-  min-block-size: 4rem;
-  padding-inline: 1.5rem;
-}
-
-.home-brand {
-  flex-shrink: 0;
-}
-
-.home-brand-content {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  white-space: nowrap;
-}
-
-.home-brand-logo {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  background: currentColor;
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-}
-
-.home-nav,
-.home-header-leading {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.home-nav {
-  justify-content: end;
-}
-
-.home-search {
-  padding: 0;
-  flex-grow: 0;
-}
-
-.home-main {
-  display: grid;
-  gap: 4.5rem;
-  padding: 5.5rem 1.5rem 2rem;
+  gap: 3.5rem;
+  padding: 3rem var(--docs-gutter) 2rem;
 }
 
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) min(57%, 40.5rem);
+  align-items: start;
   gap: clamp(3rem, 8vw, 8rem);
   padding-block: 2rem;
 }
@@ -277,17 +153,10 @@ function resolveLink(path: string) {
   gap: 1.25rem;
 }
 
-.home-kicker,
 .home-hero-copy h1,
 .home-hero-tagline,
-.home-section-heading h2,
-.home-section-heading p {
+.home-section-heading h2 {
   margin: 0;
-}
-
-.home-kicker {
-  color: var(--md-sys-color-primary);
-  text-transform: uppercase;
 }
 
 .home-hero-copy h1 {
@@ -305,55 +174,14 @@ function resolveLink(path: string) {
   gap: 0.625rem;
 }
 
-.home-install {
-  flex-direction: column;
-  align-items: stretch;
-  overflow: hidden;
-  min-inline-size: 0;
-}
-
-.home-install-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.25rem;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+.home-install-command {
+  font: 0.875rem/1.5 var(--vp-font-family-mono);
   color: var(--md-sys-color-on-surface-variant);
-}
-
-.home-install pre {
-  margin: 0;
-  padding: 1.5rem 1.25rem;
-  overflow: auto;
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.home-install-link {
-  margin: 0.75rem;
-  align-self: start;
 }
 
 .home-section {
   display: grid;
   gap: 1.5rem;
-}
-
-.home-section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 1.5rem;
-  padding-block-end: 1rem;
-  border-block-end: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.home-section-heading p {
-  max-inline-size: 32rem;
-  color: var(--md-sys-color-on-surface-variant);
-  text-align: end;
 }
 
 .home-guide-grid {
@@ -382,16 +210,6 @@ function resolveLink(path: string) {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-@media (max-width: 64rem) {
-  .home-header-inner {
-    grid-template-columns: 1fr auto;
-  }
-
-  .home-nav {
-    display: none;
-  }
-}
-
 @media (max-width: 48rem) {
   .home-main {
     gap: 3.5rem;
@@ -404,20 +222,6 @@ function resolveLink(path: string) {
     padding-block: 1rem;
   }
 
-  .home-install {
-    max-inline-size: 30rem;
-  }
-
-  .home-section-heading {
-    align-items: start;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .home-section-heading p {
-    text-align: start;
-  }
-
   .home-guide-grid {
     grid-template-columns: 1fr;
   }
@@ -428,15 +232,6 @@ function resolveLink(path: string) {
 }
 
 @media (max-width: 32rem) {
-  .home-header-inner,
-  .home-main {
-    padding-inline: 1rem;
-  }
-
-  .home-header-leading {
-    gap: 0.125rem;
-  }
-
   .home-component-grid {
     grid-template-columns: 1fr;
   }

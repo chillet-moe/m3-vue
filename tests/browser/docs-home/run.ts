@@ -32,7 +32,7 @@ async function assertDocsThemeOrder(page: Page) {
     const heading = document.querySelector('.vp-doc h1')!;
     const subheading = document.querySelector('.vp-doc h2')!;
     const code = document.querySelector('.vp-doc div[class*="language-"]')!;
-    const sidebarLink = document.querySelector('.docs-sidebar-link[aria-current="page"]')!;
+    const sidebarLink = document.querySelector('.docs-sidebar-nav [aria-current="page"]')!;
     const headerAction = document.querySelector('.docs-topbar .site-header-actions [data-scope="icon-button"]')!;
     const readControl = (element: Element) => {
       const style = getComputedStyle(element);
@@ -84,7 +84,7 @@ async function assertDocsThemeOrder(page: Page) {
     headingSize: '36px',
     subheadingPadding: '18px',
     codeMargin: '20px',
-    sidebarLink: { paddingStart: '16px', paddingEnd: '16px', radius: '3px' },
+    sidebarLink: { paddingStart: '16px', paddingEnd: '16px', radius: '2px' },
     headerAction: { paddingStart: '8px', paddingEnd: '8px', radius: '3px' },
   });
 }
@@ -135,8 +135,56 @@ try {
   await openFixture(page, base);
   const search = page.getByRole('button', { name: 'Search', exact: true }).filter({ visible: true });
   assert.equal(await search.getAttribute('data-scope'), 'button');
-  assert.equal(await page.locator('.home-nav a').first().getAttribute('data-size'), 'small');
+  assert.equal(await page.locator('.docs-nav a').first().getAttribute('data-size'), 'small');
   assert.equal(await page.locator('.home-guide-grid a').count(), 4);
+  const preview = page.locator('.home-preview');
+  const slider = preview.getByRole('slider', { name: 'Slider' });
+  await slider.press('End');
+  assert.equal(await preview.locator('.sample-value').innerText(), '100');
+  const panel = page.getByRole('dialog', { name: 'Customize', exact: true });
+  const appearance = panel.getByRole('group', { name: 'Shared appearance' });
+  const handle = preview.locator('[data-scope="slider"] [data-part="handle"]');
+  const handleWidth = () => handle.evaluate((element) => getComputedStyle(element).width);
+  const standardWidth = await handleWidth();
+  const styles = preview.getByRole('group', { name: 'Component style', exact: true });
+  const square = styles.getByRole('radio', { name: 'Square · Standard' });
+  const rounded = styles.getByRole('radio', { name: 'Rounded · Expressive' });
+  const minimal = styles.getByRole('radio', { name: 'Minimal · Standard' });
+  assert(await square.isChecked());
+  assert.equal(await preview.getAttribute('data-shape'), 'square');
+  assert.equal(await appearance.isVisible(), false);
+  await rounded.press('Space');
+  assert.equal(await preview.getAttribute('data-shape'), 'rounded');
+  assert.notEqual(await handleWidth(), standardWidth);
+  await minimal.press('Space');
+  assert.equal(await preview.getAttribute('data-shape'), 'minimal');
+  assert.equal(await handleWidth(), standardWidth);
+  const adjust = preview.getByRole('button', { name: 'Customize', exact: true });
+  const heading = page.getByRole('heading', { level: 1 });
+  const titleTop = () => heading.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const collapsedTop = await titleTop();
+  await adjust.press('Enter');
+  assert(await appearance.isVisible());
+  assert.equal(await titleTop(), collapsedTop);
+  await appearance.getByRole('radio', { name: 'Expressive' }).press('Space');
+  assert.notEqual(await handleWidth(), standardWidth);
+  assert.equal(await styles.locator('input:checked').count(), 0);
+  await appearance.getByRole('radio', { name: 'Standard' }).press('Space');
+  assert.equal(await handleWidth(), standardWidth);
+  await panel.getByRole('tab', { name: 'Shapes', exact: true }).click();
+  await panel.getByRole('radio', { name: 'Square', exact: true }).press('Space');
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+  assert(await adjust.evaluate((el) => el === document.activeElement));
+  assert.equal(await preview.getAttribute('data-shape'), 'square');
+  assert(await square.isChecked());
+  assert.equal(await preview.getByRole('progressbar').getAttribute('aria-valuenow'), '100');
+  await preview.getByRole('button', { name: 'Theme color', exact: true }).click();
+  const colorDialog = page.getByRole('dialog', { name: 'Theme color', exact: true });
+  const hexField = colorDialog.getByRole('textbox', { name: 'Hex', exact: true });
+  await hexField.fill('#42765a');
+  await heading.click();
+  await colorDialog.waitFor({ state: 'hidden' });
   const browse = page.getByRole('link', { name: 'Browse components', exact: true });
   await browse.click();
   assert.equal(new URL(page.url()).hash, '#components');
@@ -154,6 +202,15 @@ try {
     componentNames,
   );
   assert.equal(await page.locator('.docs-sidebar-nav [aria-current="page"]').innerText(), 'SliderField');
+  const header = page.getByRole('banner');
+  assert.equal(await header.getByRole('button', { name: 'Customize' }).getAttribute('data-shape'), 'square');
+  await header.getByRole('button', { name: 'Customize' }).click();
+  await panel.getByRole('tab', { name: 'Theme', exact: true }).click();
+  await panel.getByRole('button', { name: 'Theme color', exact: true }).click();
+  assert.equal((await hexField.inputValue()).toLowerCase(), '#42765a');
+  await page.keyboard.press('Escape');
+  await colorDialog.waitFor({ state: 'hidden' });
+  await panel.getByRole('button', { name: 'Close customization' }).click();
   await openFixture(page, base);
   await assertHomeLinksLeftAligned(page);
   const searchInput = page.getByRole('searchbox');
@@ -180,10 +237,10 @@ try {
       shape,
     );
     await page.reload();
-    await page.locator(`.home-install[data-shape="${shape}"]`).waitFor();
+    await page.locator(`.home-preview[data-shape="${shape}"]`).waitFor();
     await page.waitForFunction(
       (radius) => {
-        const card = document.querySelector('.home-install');
+        const card = document.querySelector('.home-preview');
         return card && getComputedStyle(card).borderTopLeftRadius === radius;
       },
       shape === 'minimal' ? '4px' : '0px',
@@ -196,12 +253,26 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await assertHomeLinksLeftAligned(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await preview.getByRole('button', { name: 'Theme color', exact: true }).click();
+  await hexField.waitFor();
+  const colorBounds = await colorDialog.boundingBox();
+  assert(colorBounds && colorBounds.x >= 0 && colorBounds.x + colorBounds.width <= 320);
+  assert(colorBounds.y >= 0 && colorBounds.y + colorBounds.height <= 640);
+  await page.keyboard.press('Escape');
+  await colorDialog.waitFor({ state: 'hidden' });
+  await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(await search.getAttribute('data-scope'), 'icon-button');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await search.click();
   await searchInput.waitFor();
   await page.keyboard.press('Escape');
   await openFixture(page, `${base}/getting-started`);
+  await page.getByRole('button', { name: 'Toggle sidebar' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Sidebar' });
+  await drawer.getByRole('link', { name: 'Button', exact: true }).click();
+  await drawer.waitFor({ state: 'hidden' });
+  await page.waitForURL(/\/components\/button(?:\.html)?$/);
   await search.click();
   await searchInput.waitFor();
   await page.keyboard.press('Escape');

@@ -43,20 +43,23 @@ try {
   await panel.waitFor();
   assert.equal(await panel.getAttribute('data-scope'), 'popover');
   assert(await panel.getByRole('radio', { name: 'Default', exact: true }).isChecked());
-  const themeColor = panel.getByLabel('Theme color', { exact: true });
-  await themeColor.evaluate((input: HTMLInputElement) => {
-    input.value = '#84ceb7';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  const themeColor = panel.getByRole('button', { name: 'Theme color', exact: true });
+  const colorDialog = page.getByRole('dialog', { name: 'Theme color', exact: true });
+  const hexField = colorDialog.getByRole('textbox', { name: 'Hex', exact: true });
+  await themeColor.click();
+  assert(await colorDialog.evaluate((el) => el.matches(':popover-open')));
+  await colorDialog.locator('[data-part="plane"]').click({ position: { x: 30, y: 20 } });
+  const picked = (await hexField.inputValue()).toLowerCase();
   assert.equal(
-    await page.evaluate(() => document.documentElement.style.getPropertyValue('--md-ref-palette-primary40')),
-    '',
-    'Dragging the native color picker should not apply the theme before committing',
+    await page.evaluate(() => JSON.parse(localStorage.getItem('m3-vue-docs-theme')!).theme.sourceColor),
+    picked,
   );
-  await themeColor.dispatchEvent('change');
+  await hexField.fill('#84ceb7');
+  await hexField.press('Enter');
   await page.waitForFunction(
     () => document.documentElement.style.getPropertyValue('--md-ref-palette-primary40') !== '',
   );
+  assert(await colorDialog.isVisible());
   const palette = await page.evaluate(() =>
     document.documentElement.style.getPropertyValue('--md-ref-palette-primary40'),
   );
@@ -77,7 +80,15 @@ try {
   await page.getByRole('button', { name: 'Customize', exact: true }).click();
   await panel.waitFor();
   await choosePreset(panel, 'Compact');
-  assert.equal(await themeColor.inputValue(), '#84ceb7');
+  await themeColor.click();
+  assert.equal((await hexField.inputValue()).toLowerCase(), '#84ceb7');
+  await page.keyboard.press('Escape');
+  await colorDialog.waitFor({ state: 'hidden' });
+  assert(await panel.isVisible());
+  assert.equal(
+    await page.evaluate(() => document.documentElement.style.getPropertyValue('--md-ref-palette-primary40')),
+    palette,
+  );
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--md-density') === '-2');
   assert(await panel.getByRole('radio', { name: 'Compact', exact: true }).isChecked());
   const density = panel.getByRole('spinbutton', { name: 'Density', exact: true });
@@ -124,7 +135,9 @@ try {
   await panel.getByRole('textbox', { name: 'Size', exact: true }).fill('13px');
   assert.equal(await panel.getByRole('radio', { checked: true }).count(), 0);
   await panel.getByRole('tab', { name: 'Shapes', exact: true }).click();
-  assert.equal(await panel.getByRole('radio').count(), 0);
+  const shapeChoices = panel.getByRole('group', { name: 'Component shape', exact: true });
+  const inheritedShape = shapeChoices.getByRole('radio', { name: 'Inherited', exact: true });
+  assert(await inheritedShape.isChecked());
   const originalRadius = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--md-shape-action'),
   );
@@ -139,7 +152,7 @@ try {
     originalRadius,
   );
   await page.mouse.up();
-  assert.equal(await panel.getByRole('radio', { checked: true }).count(), 0);
+  assert(await inheritedShape.isChecked());
   const fullSwitch = panel
     .locator('[data-scope="switch"][data-part="root"]')
     .filter({ has: page.getByRole('checkbox', { name: 'Full', exact: true }) });
@@ -150,21 +163,15 @@ try {
   await page.waitForFunction(
     () => document.documentElement.style.getPropertyValue('--md-shape-indicator') === '9999px',
   );
-  await panel.getByRole('combobox', { name: 'Component shape', exact: true }).click();
-  await page.getByRole('option', { name: 'minimal', exact: true }).click();
-  await page.getByRole('option', { name: 'minimal', exact: true }).waitFor({ state: 'hidden' });
+  const minimal = shapeChoices.getByRole('radio', { name: 'Minimal', exact: true });
+  await minimal.press('Space');
   assert.equal(await panel.getByRole('slider').count(), 0);
   assert.equal(await panel.getAttribute('data-shape'), 'minimal');
   assert.equal(
     await page.getByRole('button', { name: 'Customize', exact: true }).getAttribute('data-shape'),
     'minimal',
   );
-  assert.equal(
-    await panel
-      .getByRole('combobox', { name: 'Component shape', exact: true })
-      .evaluate((el) => el.closest('[data-m3-shape]')?.getAttribute('data-shape')),
-    'minimal',
-  );
+  assert(await minimal.isChecked());
   assert.equal(await panel.evaluate((el) => getComputedStyle(el).getPropertyValue('--md-density').trim()), '0');
   await panel.getByRole('tab', { name: 'Components', exact: true }).click();
   const fieldLabels = panel.getByRole('combobox', { name: 'Field labels', exact: true });
@@ -290,6 +297,7 @@ try {
     '',
   );
   assert.equal(await panel.locator('.customization-code').count(), 1);
+  assert((await panel.locator('.customization-code').innerText()).includes('"shape": "square"'));
   assert((await panel.locator('.customization-code').textContent())?.includes('presets/default'));
   assert(await page.locator('html').evaluate((el) => el.classList.contains('dark')));
   assert.equal(await page.evaluate(() => localStorage.getItem('m3-vue-docs:sticky-preview-enabled')), 'false');

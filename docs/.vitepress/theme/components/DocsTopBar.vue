@@ -4,24 +4,23 @@ import { VPNavBarSearch } from 'vitepress/theme';
 
 import { Button, IconButton } from '@/index';
 import SiteHeaderActions from './SiteHeaderActions.vue';
-import { useLocaleNavigation, useNav } from '../composables/nav';
+import { useLocaleNavigation, useNav, useSiteInfo } from '../composables/nav';
 import { useStickyPreviewPreference } from '../composables/preferences';
-import { useSidebar, useSidebarControl } from '../composables/sidebar';
+import { useSidebar } from '../composables/sidebar';
 import { normalizePath } from '../utils';
 
+defineProps<{ documentPage: boolean }>();
+const emit = defineEmits<{ openSidebar: [] }>();
+const { siteTitle, siteLogo } = useSiteInfo();
 const { navItems } = useNav();
-const { isChinese } = useLocaleNavigation();
+const { isChinese, homeLink } = useLocaleNavigation();
 const { currentPath } = useSidebar();
-const { toggle: toggleSidebar } = useSidebarControl();
 const stickyPreviewEnabled = useStickyPreviewPreference();
 
 function isActiveLink(path: string) {
   return normalizePath(path) === currentPath.value;
 }
 
-function resolveLink(path: string) {
-  return withBase(path);
-}
 function toggleStickyPreview() {
   stickyPreviewEnabled.value = !stickyPreviewEnabled.value;
 }
@@ -32,14 +31,22 @@ function toggleStickyPreview() {
     <div class="docs-topbar-inner">
       <div class="docs-topbar-leading">
         <IconButton
+          v-if="documentPage"
           class="docs-menu-toggle"
           variant="standard"
           size="small"
           width="default"
           icon="menu"
           :aria-label="isChinese ? '切换侧边栏' : 'Toggle sidebar'"
-          @click="toggleSidebar()"
+          aria-haspopup="dialog"
+          @click="emit('openSidebar')"
         />
+        <Button class="site-brand" size="small" :href="withBase(homeLink)" :aria-label="siteTitle">
+          <template v-if="siteLogo" #leading>
+            <span class="site-logo" :style="{ maskImage: `url(${siteLogo})` }" aria-hidden="true" />
+          </template>
+          <span class="site-title m3-typo-title-medium">{{ siteTitle }}</span>
+        </Button>
         <VPNavBarSearch class="docs-search" />
       </div>
 
@@ -51,7 +58,7 @@ function toggleStickyPreview() {
           :variant="isActiveLink(item.link) ? 'tonal' : 'text'"
           size="small"
           :press-shape-morph="false"
-          :href="resolveLink(item.link)"
+          :href="withBase(item.link)"
           :aria-current="isActiveLink(item.link) ? 'page' : undefined"
         >
           {{ item.text }}
@@ -60,6 +67,7 @@ function toggleStickyPreview() {
 
       <SiteHeaderActions>
         <IconButton
+          v-if="documentPage"
           variant="standard"
           size="small"
           width="default"
@@ -87,7 +95,8 @@ function toggleStickyPreview() {
   position: sticky;
   inset-block-start: 0;
   z-index: 20;
-  backdrop-filter: blur(20px);
+  background: var(--md-sys-color-surface);
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .docs-topbar-inner {
@@ -95,8 +104,8 @@ function toggleStickyPreview() {
   grid-template-columns: auto 1fr auto;
   gap: 0.75rem;
   align-items: center;
-  padding-block: 0.625rem;
-  padding-inline: 0.75rem;
+  min-block-size: calc(var(--docs-header-height) - 1px);
+  padding-inline: var(--docs-gutter);
 }
 
 .docs-topbar-leading {
@@ -104,6 +113,17 @@ function toggleStickyPreview() {
   align-items: center;
   gap: 0.625rem;
   min-inline-size: 0;
+}
+
+.site-brand {
+  white-space: nowrap;
+}
+
+.site-logo {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: currentColor;
+  mask: center / contain no-repeat;
 }
 
 .docs-menu-toggle {
@@ -127,15 +147,9 @@ function toggleStickyPreview() {
   flex-grow: 0;
 }
 
-@media (max-width: 80rem) {
+@media (max-width: 64rem) {
   .docs-nav {
     display: none;
-  }
-}
-
-@media (max-width: 64rem) {
-  .docs-topbar {
-    padding-inline: 1rem;
   }
 
   .docs-topbar-inner {
@@ -144,6 +158,20 @@ function toggleStickyPreview() {
 
   .docs-menu-toggle {
     display: inline-flex;
+  }
+}
+@media (max-width: 36rem) {
+  .docs-topbar-inner,
+  .docs-topbar-leading {
+    gap: 0.125rem;
+  }
+  .docs-topbar-inner {
+    padding-inline: 0.375rem;
+  }
+}
+@media (max-width: 23rem) {
+  .docs-menu-toggle ~ .site-brand .site-title {
+    display: none;
   }
 }
 </style>

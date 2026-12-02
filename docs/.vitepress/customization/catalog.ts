@@ -21,19 +21,29 @@ export const typeRoles = ['display', 'headline', 'title', 'body', 'label'].flatM
 export const typeProperties = ['size', 'line-height', 'weight', 'tracking', 'font'] as const;
 export const sizes = ['extra-small', 'small', 'medium', 'large', 'extra-large'];
 const choices = (...values: string[]) => values;
+export const styleOptions = {
+  shape: ['rounded', 'square', 'minimal', 'sharp'],
+  appearance: ['standard', 'expressive'],
+} as const;
+export const defaultDocsStyle = { shape: 'square', appearance: 'standard' } as const;
+export const docsStyles = [
+  defaultDocsStyle,
+  { shape: 'rounded', appearance: 'expressive' },
+  { shape: 'minimal', appearance: 'standard' },
+] as const;
 export const defaultSettings = [
   { key: 'rowSize', options: sizes },
-  { key: 'appearance', options: choices('standard', 'expressive') },
-  { key: 'shape', options: choices('rounded', 'square', 'minimal', 'sharp') },
+  { key: 'appearance', options: choices(...styleOptions.appearance) },
+  { key: 'shape', options: choices(...styleOptions.shape) },
   { key: 'fieldLabelBehavior', options: choices('floating', 'external') },
   { key: 'fieldSize', options: choices('extra-small', 'small', 'medium') },
   { key: 'buttonSize', options: sizes },
   { key: 'iconButtonSize', options: sizes },
   { key: 'switchSize', options: choices('small', 'medium') },
   { key: 'listSize', options: sizes },
-  { key: 'listAppearance', options: choices('standard', 'expressive') },
+  { key: 'listAppearance', options: choices(...styleOptions.appearance) },
   { key: 'sliderSize', options: sizes },
-  { key: 'sliderAppearance', options: choices('standard', 'expressive') },
+  { key: 'sliderAppearance', options: choices(...styleOptions.appearance) },
   { key: 'menuColor', options: choices('standard', 'vibrant') },
   { key: 'firstDayOfWeek', options: choices('0', '1', '2', '3', '4', '5', '6') },
   { key: 'timeFormat', options: choices('12h', '24h') },
