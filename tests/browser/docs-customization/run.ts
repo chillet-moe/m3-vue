@@ -10,6 +10,7 @@ const browser = await chromium.launch({ ...(existsSync(chrome) ? { executablePat
 try {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
+    reducedMotion: 'no-preference',
   });
   const page = await context.newPage();
   await page.addInitScript('window.__name = (fn) => fn');
@@ -18,7 +19,21 @@ try {
   await openFixture(page, `${base}/components/button`);
   await page.getByRole('button', { name: 'Switch to dark mode', exact: true }).click();
   await page.getByRole('button', { name: 'Disable sticky preview', exact: true }).click();
-  await page.getByRole('button', { name: 'Customize', exact: true }).click();
+  const entry = await page
+    .getByRole('button', { name: 'Customize', exact: true })
+    .evaluate(async (trigger: HTMLButtonElement) => {
+      const popover = document.getElementById(trigger.getAttribute('aria-controls')!)!;
+      const surface = popover.querySelector('[data-part="surface"]')!;
+      const opening = new Promise<void>((resolve) =>
+        popover.addEventListener('beforetoggle', () => resolve(), { once: true }),
+      );
+      trigger.click();
+      await opening;
+      const startHeight = surface.getBoundingClientRect().height;
+      await Promise.allSettled(popover.getAnimations({ subtree: true }).map((animation) => animation.finished));
+      return { startHeight, endHeight: surface.getBoundingClientRect().height };
+    });
+  assert(entry.startHeight > 0 && entry.startHeight < entry.endHeight, 'The customization surface scales into view');
   const panel = page.getByRole('dialog', { name: 'Customize', exact: true });
   const choosePreset = (container: Locator, name: string) =>
     container

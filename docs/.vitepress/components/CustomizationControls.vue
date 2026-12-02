@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, provide, ref, unref, useId, useTemplateRef, watch } from 'vue';
+import { computed, inject, provide, ref, unref, useId, useTemplateRef, watch } from 'vue';
 import { useData } from 'vitepress';
 import {
   Button,
@@ -49,7 +49,6 @@ provideSliderDefaults({ size: 'small', wheel: false, valueIndicator: false });
 const open = ref(false);
 const section = ref('theme');
 const anchor = useTemplateRef<HTMLElement>('anchor');
-const panel = useTemplateRef<InstanceType<typeof Popover>>('panel');
 const scroll = useTemplateRef<HTMLElement>('scroll');
 const panelId = `customization-${useId()}`;
 const sections: CopyKey[] = ['theme', 'typography', 'shapes', 'components', 'code'];
@@ -131,11 +130,6 @@ function shapeNumber(token: string) {
 watch(section, () => {
   if (scroll.value) scroll.value.scrollTop = 0;
 });
-watch(open, async (value) => {
-  if (!value) return;
-  await nextTick();
-  panel.value?.popoverEl?.querySelector<HTMLButtonElement>('button[autofocus]')?.focus({ preventScroll: true });
-});
 </script>
 
 <template>
@@ -152,7 +146,6 @@ watch(open, async (value) => {
     />
   </span>
   <Popover
-    ref="panel"
     :id="panelId"
     v-model:open="open"
     :anchor-element="anchor ?? undefined"
