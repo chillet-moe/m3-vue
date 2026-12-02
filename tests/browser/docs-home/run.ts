@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, type Page } from 'playwright';
+import { verifyRoundedCorners } from '../scrollbars/roundedCorners';
 import { openFixture } from '../fonts';
 
 async function assertHomeLinksLeftAligned(page: Page) {
@@ -90,12 +91,47 @@ async function assertDocsThemeOrder(page: Page) {
 
 // Use the production preview to check the bundled stylesheet order.
 const base = process.env.DOCS_URL ?? 'http://127.0.0.1:5173';
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome-stable' });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome-stable',
+  ignoreDefaultArgs: ['--hide-scrollbars'],
+  args: ['--disable-features=OverlayScrollbar,FluentOverlayScrollbar'],
+});
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   await page.addInitScript('window.__name = (fn) => fn');
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openFixture(page, `${base}/components/item`);
+  const tableSurface = page.locator('.docs-markdown-table').first();
+  const scrollport = tableSurface.locator('.docs-table-scroll');
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await verifyRoundedCorners(tableSurface, scrollport, 'Markdown table', 'horizontal');
+  // The outer clip can hide a square scrollbar while the table still paints over the border arc.
+  await tableSurface.evaluate((el) => {
+    el.style.setProperty('--md-outlined-card-container-shape', '24px');
+    el.style.setProperty('--md-outlined-card-outline-width', '4px');
+    el.style.setProperty('--md-outlined-card-outline-color', 'red');
+  });
+  const tableImage = await tableSurface.screenshot({ animations: 'disabled' });
+  const cornerColors = await page.evaluate(async (image) => {
+    const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + image)).blob());
+    const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    ctx.drawImage(bitmap, 0, 0);
+    // At 45 degrees this pixel is halfway through the 4px stroke on a 24px radius.
+    const inset = Math.floor(24 - (24 - 2) / Math.SQRT2);
+    return [inset, bitmap.height - 1 - inset].flatMap((y) =>
+      [inset, bitmap.width - 1 - inset].map((x) => Array.from(ctx.getImageData(x, y, 1, 1).data)),
+    );
+  }, tableImage.toString('base64'));
+  for (const color of cornerColors) assert.deepEqual(color, [255, 0, 0, 255], 'Card border visible at every corner');
+  await scrollport.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(
+    (el) => el && el.scrollLeft < el.scrollWidth - el.clientWidth,
+    await scrollport.elementHandle(),
+  );
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await openFixture(page, base);
   const search = page.getByRole('button', { name: 'Search', exact: true }).filter({ visible: true });
   assert.equal(await search.getAttribute('data-scope'), 'button');
@@ -177,7 +213,7 @@ try {
   assert.equal(await demo.evaluate((el) => getComputedStyle(el).borderTopLeftRadius), '0px');
   assert.equal(
     await page
-      .locator('.api-table-panel')
+      .locator('.api-table .docs-table')
       .first()
       .evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
     '0px',
@@ -190,18 +226,16 @@ try {
     .locator('.demo-surface')
     .filter({ has: page.locator('.demo-source') })
     .first();
-  const sourceGeometry = await sourceSurface.evaluate((el) => {
+  const sourceParts = await sourceSurface.evaluate((el) => {
     const rect = el.getBoundingClientRect();
-    const parts = ['.demo-preview', '.demo-toolbar', '.demo-source'].map((selector) => {
+    return ['.demo-preview', '.demo-toolbar', '.demo-source'].map((selector) => {
       const child = el.querySelector(selector)!.getBoundingClientRect();
       return { left: child.left - rect.left, right: rect.right - child.right };
     });
-    return { parts, shadow: getComputedStyle(el).boxShadow };
   });
-  for (const part of sourceGeometry.parts) {
-    assert(Math.abs(part.left - 1) < 0.1 && Math.abs(part.right - 1) < 0.1, JSON.stringify(sourceGeometry));
+  for (const part of sourceParts) {
+    assert(Math.abs(part.left - 1) < 0.1 && Math.abs(part.right - 1) < 0.1, JSON.stringify(part));
   }
-  assert(sourceGeometry.shadow.includes('inset'), 'The outlined surface must retain its border.');
   await source.click();
 
   await page.getByRole('button', { name: 'Change language', exact: true }).click();

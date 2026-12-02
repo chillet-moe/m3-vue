@@ -366,6 +366,16 @@
     @apply prose-table;
   }
 
+  /* Tables opting into row sizing share the geometry of other density-aware rows. */
+  .m3-table.m3-row-size > table > :is(thead, tbody, tfoot) > tr {
+    /* Native table rows treat a specified height as a minimum. */
+    block-size: var(--_row-height);
+
+    > :is(th, td) {
+      padding-block: var(--_row-padding);
+    }
+  }
+
   .m3-table {
     width: 100%;
     overflow-x: auto;

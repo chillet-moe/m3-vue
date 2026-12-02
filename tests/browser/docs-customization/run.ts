@@ -66,8 +66,15 @@ try {
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--md-density') === '-2');
   assert(await panel.getByRole('radio', { name: 'Compact', exact: true }).isChecked());
   const density = panel.getByRole('spinbutton', { name: 'Density', exact: true });
+  const tableCellPadding = () =>
+    page
+      .locator('.api-table tbody td')
+      .first()
+      .evaluate((cell) => parseFloat(getComputedStyle(cell).paddingBlockStart));
+  const compactPadding = await tableCellPadding();
   await density.press('ArrowUp');
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--md-density') === '-1');
+  assert((await tableCellPadding()) > compactPadding, 'Table cells respond to density changes');
   await density.fill('');
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--md-density') === '-2');
   await density.fill('3');
@@ -141,9 +148,11 @@ try {
   await page.getByRole('option', { name: 'floating', exact: true }).click();
   await page.getByRole('option', { name: 'floating', exact: true }).waitFor({ state: 'hidden' });
   assert.equal(await panel.locator('.customization-labeled-field > label').count(), 0);
+  const smallRowPadding = await tableCellPadding();
   await panel.getByRole('combobox', { name: 'Row size', exact: true }).click();
   await page.getByRole('option', { name: 'extra-small', exact: true }).click();
   await page.getByRole('option', { name: 'extra-small', exact: true }).waitFor({ state: 'hidden' });
+  assert((await tableCellPadding()) < smallRowPadding, 'Table cells inherit the selected row size');
   await panel.getByRole('combobox', { name: 'Button size', exact: true }).click();
   await page.getByRole('option', { name: 'extra-small', exact: true }).click();
   assert(await panel.isVisible(), 'Nested option popover should keep the customization open');

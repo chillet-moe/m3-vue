@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DocsTable from './DocsTable.vue';
 import { Button } from '@/index';
 import { computed, useId } from 'vue';
 import allMeta from 'virtual:source-api-meta';
@@ -102,7 +103,7 @@ function getSectionContentId(name: string) {
             <span class="source-api-count">{{ section.fields.length }}</span>
           </Button>
 
-          <div v-show="!collapsed" :id="getSectionContentId(section.name)" class="source-api-scroll">
+          <DocsTable v-show="!collapsed" :id="getSectionContentId(section.name)">
             <table class="source-api-grid">
               <thead>
                 <tr>
@@ -130,7 +131,7 @@ function getSectionContentId(name: string) {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </DocsTable>
         </section>
       </template>
 
@@ -202,42 +203,6 @@ function getSectionContentId(name: string) {
   font-size: 0.6875rem;
   font-weight: 500;
   background: var(--vp-c-bg-alt);
-}
-
-.source-api-scroll {
-  overflow: auto;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: var(--docs-shape-surface);
-  background: var(--vp-c-bg-soft);
-}
-
-.source-api-grid {
-  inline-size: 100%;
-  border-collapse: collapse;
-}
-
-.source-api-grid th,
-.source-api-grid td {
-  padding-block: 0.75rem;
-  padding-inline: 0.875rem;
-  border-block-end: 1px solid var(--vp-c-divider);
-  text-align: start;
-  vertical-align: top;
-}
-
-.source-api-grid tbody tr:last-child td {
-  border-block-end: none;
-}
-
-.source-api-grid th {
-  color: var(--vp-c-text-2);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.source-api-grid td {
-  color: var(--vp-c-text-1);
-  font-size: 0.875rem;
 }
 
 .source-api-grid code {

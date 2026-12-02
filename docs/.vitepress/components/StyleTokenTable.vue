@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DocsTable from './DocsTable.vue';
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import allAnatomy from 'virtual:component-anatomy';
 import { useLocalStorage } from '@vueuse/core';
@@ -324,66 +325,65 @@ onMounted(() => {
 <template>
   <Teleport to="#docs-api-appendix" defer :disabled="!appendToEnd">
     <section ref="tableRoot" class="vp-raw style-token-table">
-      <div class="style-token-table-panel">
-        <div class="style-token-table-header">
-          <h2 :id="headingId" class="style-token-table-heading">
-            <span class="style-token-table-title">{{ isZhHans ? '样式' : 'Styling' }}</span>
-            <span class="style-token-table-count ignore-header">{{ tokens.length }}</span>
-          </h2>
+      <DocsTable>
+        <template #header>
+          <div class="style-token-table-header">
+            <h2 :id="headingId" class="style-token-table-heading">
+              <span class="style-token-table-title">{{ isZhHans ? '样式' : 'Styling' }}</span>
+              <span class="style-token-table-count ignore-header">{{ tokens.length }}</span>
+            </h2>
 
-          <CheckBox
-            v-model:checked="previewEnabled"
-            :label="isZhHans ? '预览' : 'Preview'"
-            class="style-token-table-preview-checkbox"
-          >
-            <span class="style-token-table-preview-label">{{ isZhHans ? '预览' : 'Preview' }}</span>
-          </CheckBox>
-        </div>
-
+            <CheckBox
+              v-model:checked="previewEnabled"
+              :label="isZhHans ? '预览' : 'Preview'"
+              class="style-token-table-preview-checkbox"
+            >
+              <span class="style-token-table-preview-label">{{ isZhHans ? '预览' : 'Preview' }}</span>
+            </CheckBox>
+          </div>
+        </template>
         <p v-if="tokens.length === 0" class="style-token-table-empty">
           {{ isZhHans ? `暂无 ${component} 的样式 token 文档。` : `No styling tokens documented for ${component}.` }}
         </p>
 
-        <div v-else class="style-token-table-scroll">
-          <table class="style-token-table-grid">
-            <colgroup>
-              <col class="style-token-table-token-column" />
-              <col />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Token</th>
-                <th>{{ isZhHans ? '说明' : 'Description' }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="token in tokens"
-                :key="token.name"
-                :data-active="previewedToken === token.name ? 'true' : 'false'"
-                @pointerenter="onRowEnter(token)"
-                @pointerleave="onRowLeave()"
-              >
-                <td>
-                  <div class="style-token-table-token-cell">
-                    <div class="style-token-table-token-row">
-                      <code>{{ token.name }}</code>
-                      <span v-if="token.category" class="style-token-table-badge">{{ token.category }}</span>
-                    </div>
-                    <div class="style-token-table-token-row">
-                      <span class="style-token-table-label">{{ isZhHans ? '回退值' : 'Fallback' }}</span>
-                      <code>{{ token.fallback }}</code>
-                    </div>
+        <table v-else class="style-token-table-grid">
+          <colgroup>
+            <col class="style-token-table-token-column" />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>{{ isZhHans ? '说明' : 'Description' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="token in tokens"
+              :key="token.name"
+              :data-active="previewedToken === token.name ? 'true' : 'false'"
+              @pointerenter="onRowEnter(token)"
+              @pointerleave="onRowLeave()"
+            >
+              <td>
+                <div class="style-token-table-token-cell">
+                  <div class="style-token-table-token-row">
+                    <code>{{ token.name }}</code>
+                    <span v-if="token.category" class="style-token-table-badge">{{ token.category }}</span>
                   </div>
-                </td>
-                <td>
-                  <p class="style-token-table-description">{{ token.description }}</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  <div class="style-token-table-token-row">
+                    <span class="style-token-table-label">{{ isZhHans ? '回退值' : 'Fallback' }}</span>
+                    <code>{{ token.fallback }}</code>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="style-token-table-description">{{ token.description }}</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </DocsTable>
     </section>
   </Teleport>
 </template>
@@ -391,13 +391,6 @@ onMounted(() => {
 <style scoped>
 .style-token-table {
   margin-block: 0.5rem;
-}
-
-.style-token-table-panel {
-  overflow: clip;
-  border: 1px solid var(--docs-table-divider);
-  border-radius: var(--docs-shape-surface);
-  background: var(--vp-c-bg-soft);
 }
 
 .style-token-table-header {
@@ -458,45 +451,12 @@ onMounted(() => {
   color: var(--vp-c-text-2);
 }
 
-.style-token-table-scroll {
-  inline-size: 100%;
-  max-inline-size: 100%;
-  overflow: auto;
-}
-
 .style-token-table-grid {
-  display: table;
-  inline-size: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
 }
 
 .style-token-table-token-column {
   width: min(46%, 24rem);
-}
-
-.style-token-table-grid th,
-.style-token-table-grid td {
-  padding-block: 0.875rem;
-  padding-inline: 1rem;
-  border-block-end: 1px solid var(--docs-table-divider);
-  text-align: start;
-  vertical-align: top;
-}
-
-.style-token-table-grid tbody tr:last-child td {
-  border-block-end: none;
-}
-
-.style-token-table-grid th {
-  color: var(--vp-c-text-2);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  background: var(--docs-table-header-bg);
-}
-
-.style-token-table-grid td {
-  color: var(--vp-c-text-1);
 }
 
 .style-token-table-grid tbody tr {

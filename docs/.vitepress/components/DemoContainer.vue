@@ -160,8 +160,6 @@ watch(stickyEnabled, async () => {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  /* Card draws its outline inside the surface; keep opaque source content inside that line. */
-  padding: var(--md-outlined-card-outline-width, 1px);
   overflow: clip;
 }
 

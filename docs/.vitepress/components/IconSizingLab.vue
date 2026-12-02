@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DocsTable from './DocsTable.vue';
 import { computed, ref } from 'vue';
 import { useData } from 'vitepress';
 import { vDropdown } from '@/directives/Menu';
@@ -70,7 +71,7 @@ const options = ['settings', 'search', 'add', 'favorite', 'arrow_forward'].map((
     <NavigationDrawer><NavigationDrawerItem value="icons" :icon="icon" label="NavigationDrawer" /></NavigationDrawer>
     <NavigationRail><NavigationRailItem value="icons" :icon="icon" label="Rail" /></NavigationRail>
     <h2>{{ zh ? '尺寸与密度' : 'Size and density' }}</h2>
-    <div class="icon-lab-scroll">
+    <DocsTable>
       <table class="icon-lab-table">
         <thead>
           <tr>
@@ -88,7 +89,7 @@ const options = ['settings', 'search', 'add', 'favorite', 'arrow_forward'].map((
           </tr>
         </tbody>
       </table>
-    </div>
+    </DocsTable>
     <h2>{{ zh ? '图标来源与显式尺寸' : 'Icon sources and explicit sizes' }}</h2>
     <div class="icon-lab-current">
       <Button leading-icon="add" variant="outlined">Material Symbols</Button>
@@ -136,18 +137,8 @@ const options = ['settings', 'search', 'add', 'favorite', 'arrow_forward'].map((
   flex-wrap: wrap;
   gap: var(--md-field-row-gap) var(--md-field-column-gap);
 }
-.icon-lab-scroll {
-  overflow: auto;
-}
-.icon-lab-table {
-  display: table;
-  margin: 0;
-  border-collapse: collapse;
-}
 .icon-lab-table th,
 .icon-lab-table td {
-  padding: 12px;
-  border: 1px solid var(--md-sys-color-outline-variant);
   white-space: nowrap;
 }
 .icon-lab-table td > * + * {

@@ -35,6 +35,15 @@ export default () =>
       },
     },
     appearance: true,
+    markdown: {
+      // Keyboard scrolling belongs to the DocsTable scrollport.
+      tableTabIndex: false,
+      config(md) {
+        md.renderer.rules.table_open = (tokens, index, options, _env, renderer) =>
+          '<DocsTable class="docs-markdown-table">' + renderer.renderToken(tokens, index, options);
+        md.renderer.rules.table_close = () => '</table></DocsTable>\n';
+      },
+    },
     vue: createScopeBoundaryVueOptions(),
 
     // 构建输出目录（默认就是 .vitepress/dist）

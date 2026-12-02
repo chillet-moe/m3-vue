@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { chromium, type Locator } from 'playwright';
 import { createServer } from 'vite';
+import { verifyRoundedCorners } from './roundedCorners';
 import { openFixture } from '../fonts';
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
@@ -40,45 +41,6 @@ try {
     await page.waitForFunction((el) => el !== null && el.scrollTop > 0, await region.elementHandle());
     await surface.screenshot({ path: `.tmp/scrollbars/${name}.png` });
   };
-  const verifyRoundedCorners = async (surface: Locator, region: Locator, name: string) => {
-    // A matching track color can hide a square corner even when the computed radius is correct.
-    const geometry = await surface.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return { border: parseFloat(style.borderRightWidth), radius: parseFloat(style.borderTopRightRadius) };
-    });
-    await region.evaluate((el) => {
-      el.style.scrollbarColor = 'lime lime';
-    });
-    for (const end of ['top', 'bottom'] as const) {
-      const overflow = await region.evaluate((el, end) => {
-        el.scrollTop = end === 'top' ? 0 : el.scrollHeight;
-        return el.scrollHeight - el.clientHeight;
-      }, end);
-      assert(overflow > 0, name + ': fixture must overflow');
-      const png = await surface.screenshot({ animations: 'disabled' });
-      const pixels = await page.evaluate(
-        async ({ image, end, border, radius }) => {
-          const bitmap = await createImageBitmap(await (await fetch('data:image/png;base64,' + image)).blob());
-          const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
-          ctx.drawImage(bitmap, 0, 0);
-          // Sample the same column inside the border box, outside and inside the rounded arc.
-          const x = bitmap.width - Math.ceil(border) - 2;
-          const trackAt = (inset: number) => {
-            const y = end === 'top' ? inset : bitmap.height - 1 - inset;
-            const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
-            return g! > 200 && r! < 60 && b! < 60;
-          };
-          return { corner: trackAt(Math.ceil(border) + 1), track: trackAt(Math.ceil(radius) + 2) };
-        },
-        { image: png.toString('base64'), end, ...geometry },
-      );
-      assert.deepEqual(pixels, { corner: false, track: true }, name + ': ' + end + ' scrollbar follows border');
-    }
-    await region.evaluate((el) => {
-      el.style.removeProperty('scrollbar-color');
-    });
-  };
-
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await openFixture(page, new URL('/tests/browser/density/', server.resolvedUrls!.local[0]).href);

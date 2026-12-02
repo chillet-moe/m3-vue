@@ -153,15 +153,17 @@ body {
   opacity: 1;
 }
 
-.vp-doc table:not(:where(.vp-raw, .vp-raw *)) {
-  display: block;
-  inline-size: 100%;
-  overflow: auto;
+.docs-markdown-table {
+  margin-block: 1.25rem;
 }
 
-.vp-doc th:not(:where(.vp-raw, .vp-raw *)),
-.vp-doc td:not(:where(.vp-raw, .vp-raw *)) {
-  border-color: var(--vp-c-divider);
+.docs-markdown-table tr {
+  border: 0;
+  background: transparent;
+}
+
+.docs-markdown-table td {
+  font-size: inherit;
 }
 
 .vp-doc blockquote:not(:where(.vp-raw, .vp-raw *)) {

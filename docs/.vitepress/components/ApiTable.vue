@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DocsTable from './DocsTable.vue';
 import { Button } from '@/index';
 import { computed, onMounted, ref, useId } from 'vue';
 import allMeta from 'virtual:component-meta';
@@ -130,141 +131,138 @@ function getSectionContentId(key: string) {
     <template v-else>
       <template v-for="section in inlineSections" :key="section.key">
         <section class="api-table-section">
-          <div class="api-table-panel">
-            <div class="api-table-heading">
-              <h2 :id="getSectionHeadingId(section.key)" class="api-table-title">
-                {{ section.title }}
-              </h2>
-              <Button
-                class="api-table-toggle"
-                variant="text"
-                size="small"
-                :leading-icon="isSectionCollapsed(section.key) ? 'expand_more' : 'expand_less'"
-                :aria-expanded="!isSectionCollapsed(section.key)"
-                :aria-controls="getSectionContentId(section.key)"
-                :aria-label="
-                  isZhHans
-                    ? isSectionCollapsed(section.key)
-                      ? `展开${section.title}表格`
-                      : `收起${section.title}表格`
-                    : isSectionCollapsed(section.key)
-                      ? `Expand ${section.title} table`
-                      : `Collapse ${section.title} table`
-                "
-                @click="toggleSection(section.key)"
-              >
-                <span class="api-table-count ignore-header">{{ section.rows.length }}</span>
-              </Button>
-            </div>
-
-            <div v-show="!isSectionCollapsed(section.key)" :id="getSectionContentId(section.key)">
-              <div class="api-table-scroll">
-                <table class="api-table-grid">
-                  <thead>
-                    <tr>
-                      <th>{{ isZhHans ? '名称' : 'Name' }}</th>
-                      <th>{{ isZhHans ? '说明' : 'Description' }}</th>
-                      <th>{{ isZhHans ? '默认值' : 'Default' }}</th>
-                      <th v-if="controlsEnabled">{{ isZhHans ? '控件' : 'Control' }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="prop in meta.props" :key="prop.name">
-                      <td>
-                        <div class="api-table-name-cell">
-                          <code>{{ prop.name }}</code>
-                          <span class="api-table-badge" :data-required="prop.required ? 'true' : 'false'">
-                            {{ prop.required ? (isZhHans ? '必填' : 'Required') : isZhHans ? '可选' : 'Optional' }}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <div class="api-table-description">
-                          <p v-if="prop.description" class="api-table-copy">{{ prop.description }}</p>
-                          <p v-else class="api-table-copy api-table-muted">-</p>
-                          <div class="api-table-type">
-                            <template v-if="prop.options?.length">
-                              <code v-for="option in prop.options" :key="option">{{ option }}</code>
-                            </template>
-                            <code v-else>{{ prop.type }}</code>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <code v-if="prop.default">{{ prop.default }}</code>
-                        <span v-else class="api-table-muted">-</span>
-                      </td>
-                      <td v-if="controlsEnabled">
-                        <div class="api-table-control">
-                          <ControlItem
-                            v-if="isControlVisible(prop)"
-                            :prop="prop"
-                            :model-value="modelValue?.[prop.name]"
-                            @update:model-value="updatePropValue(prop.name, $event)"
-                          />
-                          <span v-else class="api-table-muted">-</span>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+          <DocsTable :collapsed="isSectionCollapsed(section.key)" :content-id="getSectionContentId(section.key)">
+            <template #header>
+              <div class="api-table-heading">
+                <h2 :id="getSectionHeadingId(section.key)" class="api-table-title">
+                  {{ section.title }}
+                </h2>
+                <Button
+                  class="api-table-toggle"
+                  variant="text"
+                  size="small"
+                  :leading-icon="isSectionCollapsed(section.key) ? 'expand_more' : 'expand_less'"
+                  :aria-expanded="!isSectionCollapsed(section.key)"
+                  :aria-controls="getSectionContentId(section.key)"
+                  :aria-label="
+                    isZhHans
+                      ? isSectionCollapsed(section.key)
+                        ? `展开${section.title}表格`
+                        : `收起${section.title}表格`
+                      : isSectionCollapsed(section.key)
+                        ? `Expand ${section.title} table`
+                        : `Collapse ${section.title} table`
+                  "
+                  @click="toggleSection(section.key)"
+                >
+                  <span class="api-table-count ignore-header">{{ section.rows.length }}</span>
+                </Button>
               </div>
-            </div>
-          </div>
+            </template>
+            <table class="api-table-grid">
+              <thead>
+                <tr>
+                  <th>{{ isZhHans ? '名称' : 'Name' }}</th>
+                  <th>{{ isZhHans ? '说明' : 'Description' }}</th>
+                  <th>{{ isZhHans ? '默认值' : 'Default' }}</th>
+                  <th v-if="controlsEnabled">{{ isZhHans ? '控件' : 'Control' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="prop in meta.props" :key="prop.name">
+                  <td>
+                    <div class="api-table-name-cell">
+                      <code>{{ prop.name }}</code>
+                      <span class="api-table-badge" :data-required="prop.required ? 'true' : 'false'">
+                        {{ prop.required ? (isZhHans ? '必填' : 'Required') : isZhHans ? '可选' : 'Optional' }}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="api-table-description">
+                      <p v-if="prop.description" class="api-table-copy">{{ prop.description }}</p>
+                      <p v-else class="api-table-copy api-table-muted">-</p>
+                      <div class="api-table-type">
+                        <template v-if="prop.options?.length">
+                          <code v-for="option in prop.options" :key="option">{{ option }}</code>
+                        </template>
+                        <code v-else>{{ prop.type }}</code>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <code v-if="prop.default">{{ prop.default }}</code>
+                    <span v-else class="api-table-muted">-</span>
+                  </td>
+                  <td v-if="controlsEnabled">
+                    <div class="api-table-control">
+                      <ControlItem
+                        v-if="isControlVisible(prop)"
+                        :prop="prop"
+                        :model-value="modelValue?.[prop.name]"
+                        @update:model-value="updatePropValue(prop.name, $event)"
+                      />
+                      <span v-else class="api-table-muted">-</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </DocsTable>
         </section>
       </template>
 
       <Teleport to="#docs-api-appendix" defer :disabled="!appendToEnd">
         <section v-for="section in appendixSections" :key="section.key" class="vp-raw api-table api-table-section">
-          <div class="api-table-panel">
-            <h2 :id="getSectionHeadingId(section.key)" class="api-table-heading">
-              <span class="api-table-static-title">{{ section.title }}</span>
-              <span class="api-table-count ignore-header">{{ section.rows.length }}</span>
-            </h2>
-            <div class="api-table-scroll">
-              <table class="api-table-grid">
-                <thead>
-                  <tr v-if="section.key === 'events'">
-                    <th>{{ isZhHans ? '名称' : 'Name' }}</th>
-                    <th>{{ isZhHans ? '类型' : 'Type' }}</th>
-                    <th>{{ isZhHans ? '说明' : 'Description' }}</th>
+          <DocsTable>
+            <template #header>
+              <h2 :id="getSectionHeadingId(section.key)" class="api-table-heading">
+                <span class="api-table-static-title">{{ section.title }}</span>
+                <span class="api-table-count ignore-header">{{ section.rows.length }}</span>
+              </h2>
+            </template>
+            <table class="api-table-grid">
+              <thead>
+                <tr v-if="section.key === 'events'">
+                  <th>{{ isZhHans ? '名称' : 'Name' }}</th>
+                  <th>{{ isZhHans ? '类型' : 'Type' }}</th>
+                  <th>{{ isZhHans ? '说明' : 'Description' }}</th>
+                </tr>
+                <tr v-else>
+                  <th>{{ isZhHans ? '名称' : 'Name' }}</th>
+                  <th>{{ isZhHans ? '参数' : 'Parameters' }}</th>
+                  <th>{{ isZhHans ? '说明' : 'Description' }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template v-if="section.key === 'events'">
+                  <tr v-for="event in meta.events" :key="event.name">
+                    <td>
+                      <code>{{ event.name }}</code>
+                    </td>
+                    <td>
+                      <code v-if="event.type">{{ event.type }}</code>
+                      <span v-else class="api-table-muted">-</span>
+                    </td>
+                    <td>{{ event.description || '-' }}</td>
                   </tr>
-                  <tr v-else>
-                    <th>{{ isZhHans ? '名称' : 'Name' }}</th>
-                    <th>{{ isZhHans ? '参数' : 'Parameters' }}</th>
-                    <th>{{ isZhHans ? '说明' : 'Description' }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template v-if="section.key === 'events'">
-                    <tr v-for="event in meta.events" :key="event.name">
-                      <td>
-                        <code>{{ event.name }}</code>
-                      </td>
-                      <td>
-                        <code v-if="event.type">{{ event.type }}</code>
-                        <span v-else class="api-table-muted">-</span>
-                      </td>
-                      <td>{{ event.description || '-' }}</td>
-                    </tr>
-                  </template>
+                </template>
 
-                  <template v-else>
-                    <tr v-for="slot in meta.slots" :key="slot.name">
-                      <td>
-                        <code>{{ slot.name }}</code>
-                      </td>
-                      <td>
-                        <code v-if="slot.params">{{ slot.params }}</code>
-                        <span v-else class="api-table-muted">-</span>
-                      </td>
-                      <td>{{ slot.description || '-' }}</td>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
-            </div>
-          </div>
+                <template v-else>
+                  <tr v-for="slot in meta.slots" :key="slot.name">
+                    <td>
+                      <code>{{ slot.name }}</code>
+                    </td>
+                    <td>
+                      <code v-if="slot.params">{{ slot.params }}</code>
+                      <span v-else class="api-table-muted">-</span>
+                    </td>
+                    <td>{{ slot.description || '-' }}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </DocsTable>
         </section>
       </Teleport>
     </template>
@@ -279,13 +277,6 @@ function getSectionContentId(key: string) {
 
 .api-table-section {
   margin-block: 0.5rem;
-}
-
-.api-table-panel {
-  overflow: clip;
-  border: 1px solid var(--docs-table-divider);
-  border-radius: var(--docs-shape-surface);
-  background: var(--vp-c-bg-soft);
 }
 
 .api-table-heading {
@@ -348,42 +339,6 @@ function getSectionContentId(key: string) {
   padding-block: 1rem;
   padding-inline: 1.125rem;
   color: var(--vp-c-text-2);
-}
-
-.api-table-scroll {
-  inline-size: 100%;
-  max-inline-size: 100%;
-  overflow: auto;
-}
-
-.api-table-grid {
-  display: table;
-  inline-size: 100%;
-  border-collapse: collapse;
-}
-
-.api-table-grid th,
-.api-table-grid td {
-  padding-block: 0.875rem;
-  padding-inline: 1rem;
-  border-block-end: 1px solid var(--docs-table-divider);
-  text-align: start;
-  vertical-align: start;
-}
-
-.api-table-grid tbody tr:last-child td {
-  border-block-end: none;
-}
-
-.api-table-grid th {
-  color: var(--vp-c-text-2);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  background: var(--docs-table-header-bg);
-}
-
-.api-table-grid td {
-  color: var(--vp-c-text-1);
 }
 
 .api-table-grid code {
