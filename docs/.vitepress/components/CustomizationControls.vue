@@ -164,7 +164,7 @@ watch(open, async (value) => {
   >
     <div class="customization-shell">
       <header class="customization-header">
-        <h2>{{ t('customize') }}</h2>
+        <h2 class="m3-typo-title-medium">{{ t('customize') }}</h2>
         <IconButton icon="close" variant="standard" :aria-label="t('close')" autofocus @click="open = false" />
       </header>
       <Tabs v-model="section" variant="line" size="extra-small" class="customization-tabs">
@@ -427,7 +427,6 @@ watch(open, async (value) => {
   gap: 0.5rem;
 }
 .customization-header h2 {
-  font: 500 1.125rem/1.5 sans-serif;
   margin: 0;
 }
 .customization-footer {
