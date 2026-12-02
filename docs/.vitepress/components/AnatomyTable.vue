@@ -24,7 +24,7 @@ const isZhHans = computed(() => lang.value === 'zh-Hans');
 
 const highlightEnabled = useLocalStorage('anatomy-highlight-enabled', false);
 const highlightedPart = ref<string | null>(null);
-const collapsed = useLocalStorage('m3-vue-docs:table-collapsed:anatomy', false);
+const collapsed = useLocalStorage('m3-vue-docs:table-collapsed:anatomy', false, { initOnMounted: true });
 
 function belongsToScope(el: HTMLElement, scope: string): boolean {
   const ownScope = el.getAttribute('data-scope');

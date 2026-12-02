@@ -93,6 +93,37 @@ than using the shared simple-title runtime.
 
 See [v-tooltip](/directives/tooltip) for the full directive API.
 
+## Tooltips for large lists {#delegated-tooltips}
+
+Use `useDelegatedTooltip` for many triggers with non-interactive content. Pass the container, an ID prefix unique within its document, a function that returns the content (or `null`), and a function that finds the trigger. Render one Tooltip per returned slot.
+
+```vue
+<script setup lang="ts">
+import { ref, useId } from 'vue';
+import { Tooltip, useDelegatedTooltip } from '@chillet/m3-vue';
+
+const container = ref<HTMLElement>();
+const { tooltipSlots } = useDelegatedTooltip(
+  container,
+  useId(),
+  (anchor) => anchor.dataset.tooltip ?? null,
+  (target) => (target instanceof Element ? target.closest<HTMLElement>('[data-tooltip]') : null),
+);
+</script>
+
+<template>
+  <div ref="container">
+    <button type="button" data-tooltip="Save the document">Save</button>
+    <button type="button" data-tooltip="Open a document">Open</button>
+    <Tooltip v-for="slot in tooltipSlots" :id="slot.id" :key="slot.id" popover="hint">
+      {{ slot.tooltip }}
+    </Tooltip>
+  </div>
+</template>
+```
+
+Each slot's `tooltip` has the type returned by your content function, so you can also render structured data. If list updates change the content for an active trigger, call the returned `refreshTooltip()` after the DOM update. For interactive content use [v-tooltip](../directives/tooltip) on each trigger.
+
 ## Floating surface
 
 See [floating surface tokens](../utilities/elevation.md#floating-surfaces) for shared theme colors, borders, shadows, and an interactive example with nested menus and dialogs.

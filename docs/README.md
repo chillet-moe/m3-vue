@@ -8,7 +8,9 @@ This package publishes a curated subset of the `docs/` directory for local inspe
 - `docs/components/*.md` documents components.
 - `docs/directives/*.md` documents directives.
 - `docs/functions/*.md` documents programmatic APIs.
-- `docs/guides/*.md` and `docs/utilities/*.md` cover customization and shared primitives.
+- Start with [Customization](./guides/styling.md) for presets, CSS tokens and cursor policy. [Field layout](./guides/field-layout.md) covers labels and spacing across inputs.
+- The [composables index](./guides/composables.md) links custom interaction tasks to their component examples and API references.
+- `docs/utilities/*.md` covers elevation, list grouping, SVG shape paths and state layers.
 - `docs/zh-Hans/` contains Simplified Chinese counterparts to the English pages.
 - `docs/demos/**/*.vue` contains the example source used by many component pages.
 

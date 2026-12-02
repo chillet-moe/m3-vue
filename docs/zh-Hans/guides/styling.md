@@ -5,6 +5,8 @@ import CardControlColors from '../../demos/guides/CardControlColors.vue';
 import CardControlColorsSrc from '../../demos/guides/CardControlColors.vue?raw';
 import NestedColorScopes from '../../demos/guides/NestedColorScopes.vue';
 import NestedColorScopesSrc from '../../demos/guides/NestedColorScopes.vue?raw';
+import InteractionCursors from '../../demos/guides/InteractionCursors.vue';
+import InteractionCursorsSrc from '../../demos/guides/InteractionCursors.vue?raw';
 </script>
 
 # 定制
@@ -141,7 +143,7 @@ provideRowSize('extra-small');
 
 排版、组件尺寸和密度可独立于预设进行覆盖。与文本关联的图标以及复选框、单选按钮和开关的几何尺寸会根据其排版角色确定默认比例，因此自定义字号无需针对预设编写 CSS 覆盖。密度随后调整几何尺寸和留白。独立 IconButton 和 FAB 的尺寸仍由尺寸选项决定；显式组件尺寸会覆盖自动计算值。
 
-密度适用于 Button、ButtonGroup、IconButton、Chip、复选框、单选按钮和开关、字段、InputOtp、ListItem、TreeView、Tabs、菜单行（包括 Select/Combobox 菜单）、Breadcrumb、Pagination，以及 NavigationDrawer/NavigationRail 条目。密度主要调整垂直留白。TextField、Select 和 Combobox 也会按每级调整 2px 水平内边距，最低为 4px，使字段图标与周围留白协调。显式设置的内边距 token 优先。OTP 单元格宽度、导航宽度和字体保持不变。默认操作图标和行图标会随每级密度调整 1px，并限制在一定尺寸范围内。折叠状态的 NavigationRail 条目会保留图标交互目标和堆叠标签所需的空间，因此会更早达到密度下限。多行内容可能增高。Dialog 和 Snackbar 会将继承的密度重置为 0。日期和时间选择器会继承密度：日历单元格和列表、时间输入及操作会随密度调整，而时间选择器钟面的几何尺寸保持不变。密度不会调整页面间距，也不会随断点自动变化。为触屏选择紧凑布局时，请保留足够大的交互目标。
+密度适用于 Button、ButtonGroup、IconButton、Chip、复选框、单选按钮和开关、字段、InputOtp、ListItem、TreeView、Tabs、菜单行（包括 Select/Combobox 菜单）、Breadcrumb、Pagination，以及 NavigationDrawer/NavigationRail 条目。密度主要调整垂直留白。TextField、Select 和 Combobox 也会按每级调整 2px 水平内边距，最低为 4px，使字段图标与周围留白协调。显式设置的内边距 token 优先。OTP 单元格宽度、导航宽度和字体保持不变。默认操作图标和行图标会随每级密度调整 1px，并限制在一定尺寸范围内。折叠状态的 NavigationRail 条目会保留图标交互目标和堆叠标签所需的空间，因此会更早达到密度下限。多行内容可能增高。对话框和面板会继承密度。Snackbar 会将密度重置为 0。日期和时间选择器会继承密度：日历单元格和列表、时间输入及操作会随密度调整，而时间选择器钟面的几何尺寸保持不变。密度不会调整页面间距，也不会随断点自动变化。为触屏选择紧凑布局时，请保留足够大的交互目标。
 
 ## 排版
 
@@ -323,9 +325,9 @@ provideShape('sharp');
 </style>
 ```
 
-可使用 `--md-control-outline-width-*` 统一不同尺寸下 Button 和字段静止边框的宽度。TextField、Select 和 Combobox 可用 `--md-control-outline-color` 调整静止描边色调；它也可为字段和描边 Button 设置统一的确切颜色，单个 TextField 可用 `--md-outlined-text-field-outline-color` 覆盖。[交互光标 token](./interaction-cursors) 可统一光标，[浮动表面 token](../utilities/elevation#floating-surfaces) 可协调浮层。以 `--_` 开头的变量属于内部实现细节。
+可使用 `--md-control-outline-width-*` 统一不同尺寸下 Button 和字段静止边框的宽度。`--md-control-outline-color` 可为字段和描边 Button 设置统一的确切颜色，单个 TextField 可用 `--md-outlined-text-field-outline-color` 覆盖。阴影和浮层共用 token 见[海拔与浮动表面](../utilities/elevation)。以 `--_` 开头的变量属于内部实现细节。
 
-### data-scope 与 data-part
+### 作用域样式与组件部件 {#scoped-styles}
 
 当属性和 token 不够用时，使用组件文档中的 **Anatomy**。`data-scope` 标识组件根边界，`data-part` 标识稳定部件。在 scoped CSS 中，深层选择器应以自己的 class 为锚点：
 
@@ -335,7 +337,22 @@ provideShape('sharp');
 }
 ```
 
-根布局使用普通 class。避免依赖私有 `.m3-*` class 或组件根 HTML 标签。选择器行为详见 [Vue Scope Boundaries](./vue-scope-isolation)。
+根布局使用普通 class。避免依赖私有 `.m3-*` class 或组件根 HTML 标签。Vue 的 scoped `button` 选择器可以匹配子组件根节点上的 button。若要让这类类型选择器仅匹配当前 SFC 编写的元素，可在应用构建中启用可选的编译器插件。class 和属性选择器仍遵循 Vue 的常规行为。请参阅 [vue-scope-boundary 的设置和选择器规则](https://github.com/chillet-moe/vue-scope-boundary)。
+
+### 交互光标 {#interaction-cursors}
+
+普通操作使用 `--md-cursor-action`；包含活动链接的组件使用 `--md-cursor-link`。两者默认均为 `pointer`。如需链接保留手形光标、操作使用箭头光标：
+
+```css
+:root {
+  --md-cursor-action: default;
+  --md-cursor-link: pointer;
+}
+```
+
+这些 token 遵循 DOM 继承。可在容器上设置局部策略；若传送的浮层需要应用该策略，则在文档根节点或目标 host 上设置。禁用状态以及文本、调整大小、抓取等专用光标行为保持不变。
+
+<DemoContainer :src="InteractionCursorsSrc" :viewport="false"><InteractionCursors /></DemoContainer>
 
 ## 正文排版
 
@@ -343,20 +360,10 @@ provideShape('sharp');
 
 ## 字段间距
 
-字段之间的间距由父级布局负责。可在该布局中使用共享间距 token：
-
-```css
-.form-fields {
-  display: grid;
-  row-gap: var(--md-field-row-gap);
-  column-gap: var(--md-field-column-gap);
-}
-```
-
-这两个 token 的默认值均为 `1rem`，可在全局或单个区域覆盖。密度不会改变它们。自定义面板的 **Theme** 页签可调整这些 token；**Code** 页签会提供 `.form-fields` 示例。将该 class 用于父级布局，并根据表单内容选择列数。`labelClearance` 会在浮动标签上方增加空间，并叠加在父级间距之上。响应式网格示例和交互式间距预览见[字段布局](./field-layout)。
+字段之间的间距由父级布局通过 grid 或 flex gap 负责。共享间距 token、外部标签和浮动标签留白请参阅[字段布局](./field-layout)。
 
 ## 在文档中试用设置
 
 点击工具栏中的 **Customize**，试用主题、排版、形状和组件设置。所选预设会反映当前值；自定义修改后，某个分组可能不再选中任何预设。更改仅保存在当前浏览器中，并作用于文档站点。**Code** 页签会显示在应用中应用当前设置所需的主题导入、插件选项和 CSS。可分别复制各文件；CSS 仅包含对已导入主题的覆盖。**Reset all** 会重置面板设置；深色模式和固定预览仍是独立的工具栏偏好。
 
-有关图标缩放和来源校准，请参阅[图标尺寸](./icon-sizing)。
+有关图标缩放和来源校准，请参阅[图标尺寸与自定义来源](../components/icon#icon-sizing)。

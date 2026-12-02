@@ -1,5 +1,5 @@
 ---
-title: Scrollable Content Visual Overflow
+title: Scrollable content
 ---
 
 <script setup lang="ts">
@@ -7,7 +7,7 @@ import ScrollableContentVisualOverflow from '../demos/guides/ScrollableContentVi
 import ScrollableContentVisualOverflowSrc from '../demos/guides/ScrollableContentVisualOverflow.vue?raw';
 </script>
 
-# Scrollable Content Visual Overflow
+# Scrollable content
 
 ## Choosing the scroll region
 
@@ -20,12 +20,6 @@ For a custom panel, constrain the available height and put `overflow: auto` on t
 carry the scrollbar. Put content padding inside that region. Keep an outer positioning wrapper clear of
 clipping when a descendant surface paints a shadow beyond it.
 
-Check both a short list and one that overflows. The short list should keep its shadow. With a long list,
-scroll to both ends and move keyboard focus to the last control. Check that it is visible, the fixed controls
-stay in place, and a scrollbar that takes up layout space fits without hiding content. On a rounded
-surface, inspect the track and thumb against the border at both ends. A matching track color can hide
-a square corner.
-
 ## Visual overflow inside dialogs and sheets
 
 Dialog, BottomSheet, and SideSheet keep their headline and actions visible while public content scrolls. Their content
@@ -36,9 +30,7 @@ The inset expands the scrollport's effective painting area without changing slot
 or the visual spacing between the headline, content, and actions. Inline content padding already provides equivalent
 space at the start and end edges.
 
-Popover follows the same default-support principle through its existing all-axis `--md-popover-padding`. Tabs,
-Select, and DatePicker also contain scrollports, but those scrollports own controlled component internals rather than
-arbitrary public content.
+For content in a Popover, adjust `--md-popover-padding` to reserve space on all four sides.
 
 <DemoContainer :src="ScrollableContentVisualOverflowSrc" :viewport="false">
   <ScrollableContentVisualOverflow />

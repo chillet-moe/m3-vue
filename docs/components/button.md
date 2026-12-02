@@ -133,6 +133,24 @@ Use `RouterLink custom` and pass its `href` and `navigate` values into `Button`.
   <ButtonRouterLink />
 </DemoContainer>
 
+## Press feedback on custom controls {#custom-press}
+
+Bind `usePressShapeMorph().pressShapeMorphAttrs` to a custom control and style its `data-pressed="true"` state in your CSS.
+
+```vue
+<script setup lang="ts">
+import { usePressShapeMorph } from '@chillet/m3-vue';
+
+const { pressShapeMorphAttrs } = usePressShapeMorph();
+</script>
+
+<template>
+  <button type="button" v-bind="pressShapeMorphAttrs">Save</button>
+</template>
+```
+
+For pointer feedback alone, `usePressedState()` returns a `pressed` ref and `onPointerDown`, `onPointerUp`, and `onPointerCancel` handlers to bind to the control.
+
 ## Reference
 
 <AnatomyTable scope="button" />

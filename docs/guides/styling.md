@@ -5,6 +5,8 @@ import CardControlColors from '../demos/guides/CardControlColors.vue';
 import CardControlColorsSrc from '../demos/guides/CardControlColors.vue?raw';
 import NestedColorScopes from '../demos/guides/NestedColorScopes.vue';
 import NestedColorScopesSrc from '../demos/guides/NestedColorScopes.vue?raw';
+import InteractionCursors from '../demos/guides/InteractionCursors.vue';
+import InteractionCursorsSrc from '../demos/guides/InteractionCursors.vue?raw';
 </script>
 
 # Customization
@@ -144,8 +146,7 @@ Set density on the application or a particular region:
 }
 ```
 
-Each negative step removes up to 4dp of vertical whitespace; positive steps add whitespace. Text and icons retain
-their sizes. Components stop shrinking when their content and minimum padding need the remaining space, so there
+Each negative step removes up to 4dp of vertical whitespace; positive steps add whitespace. Text retains its size. Components stop shrinking when their content and minimum padding need the remaining space, so there
 is no universal minimum height or numeric clamp. Explicit dimension tokens take precedence.
 
 Density adjusts each component's chosen size; it is not a shared target height. Choose sizes first: a menu row
@@ -157,7 +158,7 @@ Density applies to Button, ButtonGroup, IconButton, Chip, Checkbox, Radio, Switc
 menu rows (including Select/Combobox menus), Breadcrumb, Pagination and navigation drawer/rail items.
 Density primarily adjusts vertical whitespace. TextField, Select and Combobox also adjust horizontal padding by 2px per step, down to 4px, so field icons follow the surrounding whitespace. Explicit padding tokens override this rule. OTP cell widths, navigation widths, fonts stay unchanged. Default action and row icons adjust by 1px per density step within bounded sizes.
 Collapsed rail items retain room for the icon target and stacked label, so they reach their density floor sooner.
-Multiline content can grow taller. Dialog and Snackbar reset inherited density to zero. Date and time pickers inherit density: calendar cells and lists, time inputs and actions adapt, while the time-picker clock keeps its geometry.
+Multiline content can grow taller. Dialogs and sheets inherit density. Snackbar resets it to zero. Date and time pickers inherit density: calendar cells and lists, time inputs and actions adapt, while the time-picker clock keeps its geometry.
 Density does not adjust page gaps or automatically change at breakpoints. Preserve adequate interaction targets
 when choosing a dense layout for touch input.
 
@@ -360,12 +361,11 @@ Each component page lists its public tokens under **Styling**. Use them for loca
 ```
 
 Use `--md-control-outline-width-*` to coordinate resting Button and field border widths across sizes.
-For TextField, Select and Combobox, `--md-control-outline-color` tints the resting outline. `--md-control-outline-color` also sets an exact shared color for fields and outlined Buttons; `--md-outlined-text-field-outline-color` overrides it for one TextField.
-The [interaction cursor tokens](./interaction-cursors) coordinate cursors, and
-[floating surface tokens](../utilities/elevation#floating-surfaces) coordinate overlays.
+`--md-control-outline-color` also sets an exact shared color for fields and outlined Buttons; `--md-outlined-text-field-outline-color` overrides it for one TextField.
+See [Elevation and floating surfaces](../utilities/elevation) for shared shadow and overlay tokens.
 Variables starting with `--_` are private implementation details.
 
-### data-scope and data-part
+### Scoped styles and component parts {#scoped-styles}
 
 When props and tokens are insufficient, use the component's documented **Anatomy**. `data-scope` marks the
 component root boundary and `data-part` identifies a stable part. In scoped CSS, anchor deep selectors to your own class:
@@ -377,7 +377,22 @@ component root boundary and `data-part` identifies a stable part. In scoped CSS,
 ```
 
 Use a plain class for root layout. Avoid private `.m3-*` classes or assumptions about a component's root HTML tag.
-See [Vue Scope Boundaries](./vue-scope-isolation) for selector behavior.
+Vue can match a parent's scoped `button` selector against a child component's root button. To restrict such type selectors to elements authored in your own SFCs, enable the optional compiler plugin in your application's build. Class and attribute selectors retain ordinary Vue behavior. See the [vue-scope-boundary setup and selector rules](https://github.com/chillet-moe/vue-scope-boundary).
+
+### Interaction cursors {#interaction-cursors}
+
+Ordinary actions use `--md-cursor-action`; components with an active link use `--md-cursor-link`. Both default to `pointer`. To keep the hand for links and use an arrow for actions:
+
+```css
+:root {
+  --md-cursor-action: default;
+  --md-cursor-link: pointer;
+}
+```
+
+The tokens follow DOM inheritance. Apply an override to a container for a local policy, or to the document root or destination host when a teleported surface needs it. Disabled states and specialized cursors such as text, resize and grab keep their own behavior.
+
+<DemoContainer :src="InteractionCursorsSrc" :viewport="false"><InteractionCursors /></DemoContainer>
 
 ## Prose
 
@@ -388,21 +403,7 @@ container can opt an article inside a widget back into prose styling.
 
 ## Field spacing
 
-The parent layout owns spacing between fields. Opt in to the shared gap tokens on that layout:
-
-```css
-.form-fields {
-  display: grid;
-  row-gap: var(--md-field-row-gap);
-  column-gap: var(--md-field-column-gap);
-}
-```
-
-Both default to `1rem` and can be overridden globally or per region. Density does not change them.
-The customization panel’s **Theme** tab adjusts these tokens. Its **Code** tab includes a `.form-fields` example;
-apply that class to your parent layout and choose its columns for your form.
-`labelClearance` adds space above a floating label in addition to the parent gap.
-See [Field Layout](./field-layout) for a responsive grid example and interactive spacing preview.
+Use the parent grid or flex gap for spacing between controls. See [Field layout](./field-layout) for shared gap tokens, external labels and floating-label clearance.
 
 ## Try settings in the documentation
 
@@ -412,4 +413,4 @@ browser and affect the documentation site. The **Code** tab shows the theme impo
 to apply the current settings in your app. Copy each file; the CSS contains only overrides of the imported theme.
 **Reset all** resets the panel's settings; dark mode and sticky previews remain separate toolbar preferences.
 
-For icon scaling and source calibration, see [Icon sizing](./icon-sizing).
+For icon scaling and source calibration, see [Icon sizing and custom sources](../components/icon#icon-sizing).

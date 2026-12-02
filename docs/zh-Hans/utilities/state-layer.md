@@ -17,13 +17,12 @@ State layer 工具为此组件库中的 Material 3 交互表面提供统一的�
 
 ## 基本用法
 
-在交互元素上应用 `state-layer` 类，并设置易读的前景色。默认情况下，叠加层使用 `currentColor`。
+在交互元素上应用 `m3-state-layer` 类，并设置易读的前景色。默认情况下，叠加层使用 `currentColor`。
 
 ```vue
-<div
+<button
+  type="button"
   class="m3-state-layer"
-  tabindex="0"
-  role="button"
   style="
     border-radius: 9999px;
     background: var(--md-sys-color-primary-container);
@@ -31,7 +30,7 @@ State layer 工具为此组件库中的 Material 3 交互表面提供统一的�
   "
 >
   点击我
-</div>
+</button>
 ```
 
 ## 初始化
@@ -46,7 +45,7 @@ const release = initStateLayer(element.ownerDocument);
 release();
 ```
 
-同一 Document 内的注册会共享监听器。每次调用都会返回一个幂等的释放函数；所有者处置时应释放其创建的每项注册。省略参数时会使用当前 Document。
+同一 Document 内的注册会共享监听器。每次调用都会返回一个幂等的释放函数；所有者处置时应释放其创建的每项注册。省略参数时会使用当前全局 document。如果将自定义标记移至另一个窗口，请释放旧注册，并为目标 Document 注册。
 
 ## 样式钩子
 
@@ -56,14 +55,12 @@ release();
 | `--md-sys-state-hover-state-layer-opacity`   | `0.08`         | 悬停透明度 token     |
 | `--md-sys-state-focus-state-layer-opacity`   | `0.1`          | 聚焦透明度 token     |
 | `--md-sys-state-pressed-state-layer-opacity` | `0.1`          | 按下透明度 token     |
-| `--md-sys-state-dragged-state-layer-opacity` | `0.16`         | 拖动透明度 token     |
 
 ## 行为说明
 
 - 指针按下时，会在交互位置创建波纹。
 - 使用 `Enter` 或按钮的 `Space` 键盘激活时，会创建居中波纹。
 - 禁用控件以及带有 `aria-disabled="true"` 的元素不会显示叠加层和波纹。
-- 波纹扩展使用 CSS `@property` 规则；没有 JavaScript 动画回退方案。
 - `prefers-reduced-motion: reduce` 会禁用波纹动画。
 
 ## 嵌套 State Layer

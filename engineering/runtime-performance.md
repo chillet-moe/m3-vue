@@ -48,7 +48,10 @@ first registration, multiple consumers, active/inactive transitions, last cleanu
 bindings under removed nodes and checks registered roots directly when a removal contains more elements than the index.
 Bindings in shadow or detached trees stay eligible for a refresh because their roots are outside the document tree.
 Rebinding and page teardown preserve registration order. A temporary custom element detects later adoption of detached
-elements after the original mutation record has been delivered.
+elements after the original mutation record has been delivered. This allows a panel to move across tasks without polling
+or keeping one mutation observer per component. The [multi-window browser fixture](../tests/browser/multi-window/run.ts)
+covers adoption, window closure and independent applications. Run it with `pnpm exec tsx tests/browser/multi-window/run.ts`
+when changing document ownership.
 
 ## Action Title Tooltip Baseline
 

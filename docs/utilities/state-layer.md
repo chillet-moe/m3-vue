@@ -17,13 +17,12 @@ The state layer utility provides the shared hover, focus, and ripple treatment u
 
 ## Basic Usage
 
-Apply the `state-layer` class to an interactive element and set a readable foreground color. The overlay uses `currentColor` by default.
+Apply the `m3-state-layer` class to an interactive element and set a readable foreground color. The overlay uses `currentColor` by default.
 
 ```vue
-<div
+<button
+  type="button"
   class="m3-state-layer"
-  tabindex="0"
-  role="button"
   style="
     border-radius: 9999px;
     background: var(--md-sys-color-primary-container);
@@ -31,7 +30,7 @@ Apply the `state-layer` class to an interactive element and set a readable foreg
   "
 >
   Click me
-</div>
+</button>
 ```
 
 ## Initialization
@@ -46,7 +45,7 @@ const release = initStateLayer(element.ownerDocument);
 release();
 ```
 
-Registrations share listeners within each Document. Each call returns an idempotent release function; release every registration when its owner is disposed. Omitting the argument selects the current Document.
+Registrations share listeners within each Document. Each call returns an idempotent release function; release every registration when its owner is disposed. Omitting the argument selects the current global document. If you move custom markup to another window, release the old registration and register the destination document.
 
 ## Styling Hooks
 
@@ -56,14 +55,12 @@ Registrations share listeners within each Document. Each call returns an idempot
 | `--md-sys-state-hover-state-layer-opacity`   | `0.08`         | Hover opacity token           |
 | `--md-sys-state-focus-state-layer-opacity`   | `0.1`          | Focus opacity token           |
 | `--md-sys-state-pressed-state-layer-opacity` | `0.1`          | Pressed opacity token         |
-| `--md-sys-state-dragged-state-layer-opacity` | `0.16`         | Dragged opacity token         |
 
 ## Behavior Notes
 
 - Pointer presses create a ripple centered on the interaction point.
 - Keyboard activation with `Enter` and button `Space` creates a centered ripple.
 - Disabled controls and elements with `aria-disabled="true"` suppress the overlay and ripple.
-- Ripple expansion uses the CSS `@property` at-rule; there is no JavaScript animation fallback.
 - `prefers-reduced-motion: reduce` disables the ripple animation.
 
 ## Nested State Layers

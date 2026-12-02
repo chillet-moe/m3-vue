@@ -1,9 +1,22 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
+import { initStateLayer } from '@chillet/m3-vue';
+
+const surface = useTemplateRef<HTMLElement>('surface');
+let release: (() => void) | undefined;
+onMounted(() => {
+  if (surface.value) release = initStateLayer(surface.value.ownerDocument);
+});
+onBeforeUnmount(() => release?.());
+</script>
+
 <template>
   <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap">
     <div
       class="m3-state-layer"
-      tabindex="0"
-      role="button"
+      ref="surface"
+      role="group"
+      aria-label="嵌套状态层"
       style="
         width: 220px;
         height: 120px;
@@ -20,10 +33,9 @@
       "
     >
       <span>外层</span>
-      <div
+      <button
         class="m3-state-layer"
-        tabindex="0"
-        role="button"
+        type="button"
         style="
           width: 72px;
           height: 40px;
@@ -38,10 +50,9 @@
           user-select: none;
           font-size: 0.85em;
         "
-        @click.stop
       >
         内层
-      </div>
+      </button>
     </div>
   </div>
 </template>

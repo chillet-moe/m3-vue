@@ -50,6 +50,26 @@ Popover 是可选组件。需要具有简单开关行为、轻触关闭和基础
 
 Popover 已打开时调用 `Popover.show({ source })` 会更新 source，不会关闭并重新打开 Popover，也不会触发开关生命周期。传入相同的 `source` 或省略 `source` 会保留当前 source。CSS 定位优先使用 `anchorName` 和 `anchorElement`；Popover 打开期间 `anchorElement` 变化也可更新位置。
 
+## 自定义原生 Popover {#native-popover}
+
+对带有原生 `popover` 属性的元素使用 `usePopover`，并将其 `toggle` 事件绑定到处理函数，使浏览器关闭弹出层时 Vue 状态也能同步更新。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { usePopover } from '@chillet/m3-vue';
+
+const open = ref(false);
+const popoverRef = ref<HTMLElement>();
+const { show, handlePopoverToggle } = usePopover({ open, popoverRef });
+</script>
+
+<template>
+  <button type="button" @click="show()">显示详情</button>
+  <div ref="popoverRef" popover="auto" @toggle="handlePopoverToggle">详情</div>
+</template>
+```
+
 ## 示例
 
 ### 默认

@@ -38,7 +38,7 @@ The default `navigation` variant is a desktop-oriented navigation treatment with
 
 Tabs use content width by default. Use `mode="fixed"` only when tabs should divide and fill the available width, or `mode="scrollable"` when each tab should keep a minimum touch target and overflow horizontally.
 
-Tabs is built on the `useTabs` composable — the interaction logic (keyboard navigation, ARIA attributes, value management) lives in the composable, while the component adds MD3 styling. See [Composables](/guides/composables) for details.
+For custom markup, use the [headless tab bindings](#headless-tabs).
 
 <DemoContainer>
   <Tabs v-model="value" v-bind="props">
@@ -91,9 +91,19 @@ Use the same `RouterLink custom` pattern as `Button` and `ListItem`, then pass t
   <TabsLinks />
 </DemoContainer>
 
-### Headless (useTabs only)
+### Headless tabs {#headless-tabs}
 
-Use the `useTabs` composable directly to build custom tab UIs without any predefined styling.
+Bind `triggerListAttrs.value` to the list, `getTriggerAttrs(id)` to each trigger, and `getPanelAttrs(id)` to its panel. These bindings supply ARIA relationships, focus handling and panel visibility.
+
+A plain `value` initializes the selection. To control selection, supply a ref or getter and update it in `onValueChange`:
+
+```ts
+import { ref } from 'vue';
+import { useTabs } from '@chillet/m3-vue';
+
+const active = ref('first');
+const tabs = useTabs({ value: active, onValueChange: (id) => (active.value = id) });
+```
 
 <DemoContainer :src="TabsHeadlessSrc">
   <TabsHeadless />

@@ -88,6 +88,37 @@ Tooltip 提供通用的工具提示界面，支持纯文本和丰富内容样式
 
 完整指令 API 请参阅 [v-tooltip](/zh-Hans/directives/tooltip)。
 
+## 大型列表的 Tooltip {#delegated-tooltips}
+
+对于包含许多触发器且内容不可交互的场景，可使用 `useDelegatedTooltip`。传入容器、在所属 document 内唯一的 ID 前缀、返回提示内容（或 `null`）的函数，以及查找触发器的函数。然后为返回的每个 slot 渲染一个 Tooltip。
+
+```vue
+<script setup lang="ts">
+import { ref, useId } from 'vue';
+import { Tooltip, useDelegatedTooltip } from '@chillet/m3-vue';
+
+const container = ref<HTMLElement>();
+const { tooltipSlots } = useDelegatedTooltip(
+  container,
+  useId(),
+  (anchor) => anchor.dataset.tooltip ?? null,
+  (target) => (target instanceof Element ? target.closest<HTMLElement>('[data-tooltip]') : null),
+);
+</script>
+
+<template>
+  <div ref="container">
+    <button type="button" data-tooltip="保存文档">保存</button>
+    <button type="button" data-tooltip="打开文档">打开</button>
+    <Tooltip v-for="slot in tooltipSlots" :id="slot.id" :key="slot.id" popover="hint">
+      {{ slot.tooltip }}
+    </Tooltip>
+  </div>
+</template>
+```
+
+每个 slot 的 `tooltip` 类型与内容函数的返回类型一致，因此也可以渲染结构化数据。如果列表更新改变了当前触发器的内容，请在 DOM 更新后调用返回的 `refreshTooltip()`。对于交互式内容，请在每个触发器上使用 [v-tooltip](../directives/tooltip)。
+
 ## 浮动表面
 
 共享主题颜色、边框、阴影，以及包含嵌套菜单和对话框的交互式示例，请参阅[浮动表面 token](../utilities/elevation.md#floating-surfaces)。

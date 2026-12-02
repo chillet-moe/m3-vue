@@ -129,6 +129,24 @@ const props = ref({
   <ButtonRouterLink />
 </DemoContainer>
 
+## 自定义控件的按压反馈 {#custom-press}
+
+将 `usePressShapeMorph().pressShapeMorphAttrs` 绑定到自定义控件，并在 CSS 中设置其 `data-pressed="true"` 状态样式。
+
+```vue
+<script setup lang="ts">
+import { usePressShapeMorph } from '@chillet/m3-vue';
+
+const { pressShapeMorphAttrs } = usePressShapeMorph();
+</script>
+
+<template>
+  <button type="button" v-bind="pressShapeMorphAttrs">保存</button>
+</template>
+```
+
+如果只需要指针按压反馈，`usePressedState()` 会返回 `pressed` ref，以及可绑定到控件上的 `onPointerDown`、`onPointerUp` 和 `onPointerCancel` 处理函数。
+
 ## 参考
 
 <AnatomyTable scope="button" />

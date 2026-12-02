@@ -6,7 +6,8 @@ The public site documents how to use the library. Keep build internals, metadata
 
 - Component pages own basic use, examples, interaction and accessibility contracts, composition patterns, and component-specific migration notes. Document small subcomponents with their parent component.
 - Guides own cross-component decisions: appearance and density, field layout, scrolling, and integration with multiple documents or localization. Prefer a section on an existing page over a new guide for a single pattern.
-- Utilities, directives, and functions retain their own API reference pages.
+- Link preview tools from the guide or component that explains their settings. List shared primitives in the sidebar where consumers look for them (for example, elevation with appearance). Keep one reference for each utility, directive or function.
+- The composables index links tasks to their usage and API on the relevant component page. Include essential bindings and ownership rules in the Markdown so readers of the bundled package can use them without rendering the site.
 
 ## Component page order
 

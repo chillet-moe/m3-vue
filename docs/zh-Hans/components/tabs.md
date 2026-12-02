@@ -38,7 +38,7 @@ Tabs 将内容组织为多个独立视图，同一时间只显示一个视图。
 
 Tabs 默认根据内容确定宽度。仅当标签页需要平分并填满可用宽度时使用 `mode="fixed"`；如果每个标签页需要保留最小触控区域并允许水平溢出，则使用 `mode="scrollable"`。
 
-Tabs 基于 `useTabs` composable 构建：键盘导航、ARIA 属性和值管理等交互逻辑由该 composable 负责，组件则提供 MD3 样式。详情请参阅 [Composables](/zh-Hans/guides/composables)。
+需要自定义标记时，请使用[无头标签页绑定](#headless-tabs)。
 
 <DemoContainer>
   <Tabs v-model="value" v-bind="props">
@@ -91,9 +91,19 @@ Tabs 基于 `useTabs` composable 构建：键盘导航、ARIA 属性和值管理
   <TabsLinks />
 </DemoContainer>
 
-### 无头模式（仅 useTabs）
+### 无头标签页 {#headless-tabs}
 
-直接使用 `useTabs` composable 构建自定义标签页界面，不受预设样式限制。
+将 `triggerListAttrs.value` 绑定到列表，将 `getTriggerAttrs(id)` 绑定到每个触发器，并将 `getPanelAttrs(id)` 绑定到对应面板。这些绑定会提供 ARIA 关联、焦点处理和面板可见性。
+
+普通 `value` 用于初始化选中项。若要受控选择，请传入 ref 或 getter，并在 `onValueChange` 中更新它：
+
+```ts
+import { ref } from 'vue';
+import { useTabs } from '@chillet/m3-vue';
+
+const active = ref('first');
+const tabs = useTabs({ value: active, onValueChange: (id) => (active.value = id) });
+```
 
 <DemoContainer :src="TabsHeadlessSrc">
   <TabsHeadless />

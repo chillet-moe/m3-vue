@@ -38,10 +38,8 @@ const guideLinks = computed(() => [
   },
   {
     icon: 'menu_book',
-    title: isChinese.value ? '指南' : 'Guides',
-    description: isChinese.value
-      ? '了解组合式函数、使用模式和集成方式。'
-      : 'Read about composables, patterns, and integration details.',
+    title: isChinese.value ? '组合式函数' : 'Composables',
+    description: isChinese.value ? '为自定义界面查找交互绑定。' : 'Find interaction bindings for custom controls.',
     link: localizePath('/guides/composables'),
   },
 ]);

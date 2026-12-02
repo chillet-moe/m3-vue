@@ -1,8 +1,20 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
+import { initStateLayer } from '@chillet/m3-vue';
+
+const surface = useTemplateRef<HTMLElement>('surface');
+let release: (() => void) | undefined;
+onMounted(() => {
+  if (surface.value) release = initStateLayer(surface.value.ownerDocument);
+});
+onBeforeUnmount(() => release?.());
+</script>
+
 <template>
-  <div
+  <button
     class="m3-state-layer"
-    tabindex="0"
-    role="button"
+    ref="surface"
+    type="button"
     style="
       width: 200px;
       height: 100px;
@@ -18,5 +30,5 @@
     "
   >
     Click Me
-  </div>
+  </button>
 </template>

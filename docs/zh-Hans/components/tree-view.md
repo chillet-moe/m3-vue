@@ -105,7 +105,7 @@ const props = ref({});
 
 在 RTL 中，Left 和 Right 的方向会镜像。可传入 `dir` 或继承文档方向。输入内容会在 500 毫秒后开始新的前缀搜索。可编辑控件和嵌套操作触发的按键事件不会被当作树形导航处理。
 
-## 无头用法
+## 无头用法 {#headless-tree}
 
 <SourceApiTable api="useTree" />
 

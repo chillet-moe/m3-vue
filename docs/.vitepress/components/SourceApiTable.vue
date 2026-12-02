@@ -44,7 +44,7 @@ const meta = computed<SourceApiMeta | null>(() => {
   return (allMeta as Record<string, SourceApiMeta | undefined>)[props.api] ?? null;
 });
 
-const collapsed = useLocalStorage('m3-vue-docs:table-collapsed:source-api', false);
+const collapsed = useLocalStorage('m3-vue-docs:table-collapsed:source-api', false, { initOnMounted: true });
 const tableId = useId();
 
 const sections = computed(() => {

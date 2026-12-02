@@ -107,7 +107,7 @@ Give the tree an `aria-label` or `aria-labelledby`. The components provide `tree
 
 Left and Right are mirrored in RTL. Pass `dir` or inherit the document direction. Typing starts a new prefix after 500 ms. Editable controls and nested action key events are not handled as tree navigation.
 
-## Headless use
+## Headless use {#headless-tree}
 
 <SourceApiTable api="useTree" />
 

@@ -72,6 +72,26 @@ its open or close lifecycle. Repeating the same `source`, or omitting it, keeps 
 
 See [floating surface tokens](../utilities/elevation.md#floating-surfaces) for shared theme colors, borders, shadows, and an interactive example with nested menus and dialogs.
 
+## Custom native popover {#native-popover}
+
+Use `usePopover` with a ref to an element that has a native `popover` attribute. Bind its `toggle` event so browser dismissal updates your open state.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+import { usePopover } from '@chillet/m3-vue';
+
+const open = ref(false);
+const popoverRef = ref<HTMLElement>();
+const { show, handlePopoverToggle } = usePopover({ open, popoverRef });
+</script>
+
+<template>
+  <button type="button" @click="show()">Show details</button>
+  <div ref="popoverRef" popover="auto" @toggle="handlePopoverToggle">Details</div>
+</template>
+```
+
 ## Reference
 
 <AnatomyTable scope="popover" />

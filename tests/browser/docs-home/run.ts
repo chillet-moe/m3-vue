@@ -297,6 +297,17 @@ try {
       .evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
     '0px',
   );
+  const propsTable = page.locator('.api-table .docs-table-scroll').first();
+  await page.getByRole('button', { name: 'Collapse Props table', exact: true }).first().click();
+  await propsTable.waitFor({ state: 'hidden' });
+  await openFixture(page, `${base}/components/button`);
+  const expandProps = page.getByRole('button', { name: 'Expand Props table', exact: true }).first();
+  await expandProps.waitFor();
+  assert.equal(await expandProps.getAttribute('aria-expanded'), 'false');
+  assert.equal(await propsTable.isVisible(), false);
+  await expandProps.click();
+  await propsTable.waitFor({ state: 'visible' });
+
   const source = page.locator('.demo-toolbar').first().getByRole('button');
   await source.click();
   assert.equal(await source.getAttribute('aria-expanded'), 'true');

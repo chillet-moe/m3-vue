@@ -4,26 +4,18 @@ title: Multiple windows
 
 # Multiple windows
 
-m3-vue supports independently loaded browser windows and same-origin windows containing Vue subtrees from one execution environment. Ordinary components and directives derive their DOM environment from their elements. Consumers do not need to know whether a layout library uses cross-document rendering or moves existing DOM nodes.
+Load the library stylesheet, theme and fonts in each window that displays m3-vue components. Same-origin windows can also display a mounted Vue panel moved there by a layout manager.
 
-## UI Ownership
+## Place overlays in the intended window
 
-Create an [overlay host](/components/overlay-host) for each independently owned application or panel. `useOverlays()` captures the nearest provided host and reactive subtree snackbar defaults during setup. Outside components, `createOverlayService(host)` binds both functions to an explicit host. Both return `showDialog(options)` and `showSnackbar(options)` functions that retain their ownership in asynchronous callbacks. `useSnackbar()` is available for notification-only consumers. Two applications in the same Document remain independent.
+Give each independently owned application or panel its own [OverlayHost](../components/overlay-host). In descendant components, call `useOverlays()` during setup. Outside components, use `createOverlayService(host)`. The returned dialog and snackbar functions keep targeting that host when called later, even if keyboard focus has moved to another window.
 
-DOM services such as scroll locking, viewport listeners, tooltip delegation and state layers are shared only within their Document. Reference-counted resources are released when their owners are removed. Each window must load the library stylesheet and the application's fonts and theme; JavaScript cannot make a stylesheet from one Document apply to another.
+## Move a mounted panel
 
-## Moving Mounted Panels
+Move the triggers, menus, tooltip targets and overlay host together. Library components rebind to the new document automatically. A selector resolves in its trigger's document, and a trigger can only anchor a surface in that document. An active pointer gesture may need to be restarted after a move.
 
-A layout container may move an already-mounted panel into a same-origin Document and back without unmounting Vue. m3-vue rebinds document resources after adoption. Shared structural observation detects removal from the original Document without polling or one persistent observer per component. For a subtree detached across tasks, a temporary custom element adoption callback detects insertion into a new Document; no polling is used.
+Keep window, document and host controller references out of persisted layout settings. In Electron, the layout manager needs same-origin DOM access to move mounted elements between windows.
 
-Move the complete interaction subtree: triggers, menus, tooltip targets and their host must remain together. A selector target is resolved in the trigger's Document. A trigger in one window cannot anchor a top-layer surface in another window. Transient pointer gestures may end during a move; start a new gesture after the panel arrives.
+## Close a window
 
-Programmatic ownership follows the host, not keyboard focus. If a panel retains a controller belonging to another host, its programmatic calls continue to render there. Document, Window and host controllers are runtime objects and must not be stored in persisted layout settings.
-
-## Closing And Unmounting
-
-Vue unmount and browser window closure are different operations. A browser close does not run Vue's unmount hooks. Document teardown releases m3-vue resources and rejects pending programmatic overlays, while ordinary Vue unmount releases the owning host directly. The application still owns disposal of its Vue application and its own event handlers, stores and other runtime resources.
-
-Native browser top-layer, focus, popup and background-timer policies still apply. Cross-origin Documents, process termination and renderer crashes cannot provide normal JavaScript cleanup or observable promise completion. In Electron, windows must allow the same-origin DOM access used by the layout container; m3-vue does not bypass context isolation or provide inter-process communication.
-
-Application data sharing, state synchronization, docking layouts, and cross-window RPC remain the responsibility of the application.
+When a host unmounts or its document is torn down, pending programmatic dialog and snackbar promises reject. Handle rejection if a panel may close during an action. Closing a browser window does not run Vue unmount hooks. Dispose your own Vue application, listeners and other resources when closing a window you manage. A renderer crash can prevent cleanup and promise handlers from running.

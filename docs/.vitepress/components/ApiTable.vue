@@ -36,7 +36,11 @@ const controlsEnabled = computed(() => {
   return props.modelValue !== undefined;
 });
 
-const collapsedSections = useLocalStorage<Record<string, boolean>>('m3-vue-docs:table-collapsed:api', {});
+const collapsedSections = useLocalStorage<Record<string, boolean>>(
+  'm3-vue-docs:table-collapsed:api',
+  {},
+  { initOnMounted: true },
+);
 const tableId = useId();
 const appendToEnd = ref(false);
 
