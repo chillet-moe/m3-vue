@@ -68,16 +68,18 @@ watch([() => route.path, narrow], () => {
   color: var(--md-sys-color-on-surface);
 }
 .docs-layout {
+  --docs-layout-gap: 1rem;
+  --docs-nav-top: calc(var(--docs-header-height) + var(--docs-layout-gap));
   display: grid;
   grid-template-columns: 17rem minmax(0, 1fr);
-  gap: 1rem;
-  padding-block-start: 1rem;
+  gap: var(--docs-layout-gap);
+  padding-block-start: var(--docs-layout-gap);
 }
 .docs-sidebar {
   position: sticky;
-  inset-block-start: var(--docs-header-height);
+  inset-block-start: var(--docs-nav-top);
   align-self: start;
-  max-block-size: calc(100dvb - var(--docs-header-height));
+  max-block-size: calc(100dvb - var(--docs-nav-top));
   overflow: auto;
 }
 @media (max-width: 64rem) {

@@ -278,6 +278,14 @@ try {
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openFixture(page, `${base}/components/button`);
+  const navigationTops = () =>
+    page
+      .locator('.docs-sidebar, .docs-outline')
+      .evaluateAll((items) => items.map((el) => el.getBoundingClientRect().top));
+  const initialTops = await navigationTops();
+  await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }));
+  await page.waitForFunction(() => window.scrollY === 200);
+  assert.deepEqual(await navigationTops(), initialTops, 'Scrolling the article keeps both navigation columns in place');
   const demo = page.locator('.demo-surface').first();
   await demo.waitFor();
   assert.equal(await demo.getAttribute('data-scope'), 'card');
