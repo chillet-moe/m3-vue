@@ -1,5 +1,5 @@
 import type { DefaultTheme } from 'vitepress';
-import { useData, useRoute, withBase } from 'vitepress';
+import { useData, useRoute } from 'vitepress';
 import { computed } from 'vue';
 
 import type { HeroAction, ThemeNavItem, ThemeSocialLink } from '../utils';
@@ -52,29 +52,6 @@ export function useNav() {
   });
 
   return { navItems, socialLinks };
-}
-
-export function useSiteInfo() {
-  const { site, theme, isDark } = useData();
-
-  const siteLogo = computed(() => {
-    if (typeof theme.value.logo === 'string') {
-      return withBase(theme.value.logo);
-    }
-
-    if (theme.value.logo && typeof theme.value.logo === 'object') {
-      const lightLogo = 'light' in theme.value.logo ? theme.value.logo.light : undefined;
-      const darkLogo = 'dark' in theme.value.logo ? theme.value.logo.dark : undefined;
-      const resolvedLogo = isDark.value ? (darkLogo ?? lightLogo) : (lightLogo ?? darkLogo);
-      return typeof resolvedLogo === 'string' ? withBase(resolvedLogo) : undefined;
-    }
-
-    return undefined;
-  });
-
-  const siteTitle = computed(() => site.value.title || 'M3 Vue');
-
-  return { siteLogo, siteTitle };
 }
 
 export function useHero() {

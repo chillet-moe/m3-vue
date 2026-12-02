@@ -88,7 +88,6 @@ export default () =>
     },
 
     themeConfig: {
-      logo: '/logo.svg',
       search: {
         provider: 'local',
         options: {

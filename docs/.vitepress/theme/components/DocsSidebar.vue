@@ -28,6 +28,7 @@ const { isChinese } = useLocaleNavigation();
 <style scoped>
 .docs-sidebar-nav {
   --md-navigation-drawer-container-width: 100%;
+  --md-navigation-drawer-padding-inline: var(--docs-nav-inset);
   --md-color-container: transparent;
 }
 .docs-sidebar-group {

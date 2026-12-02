@@ -62,6 +62,7 @@ watch([() => route.path, narrow], () => {
 .docs-app {
   --docs-gutter: clamp(1rem, 3vw, 2.5rem);
   --docs-header-height: 4rem;
+  --docs-nav-inset: 0.75rem;
   min-block-size: 100dvb;
   background: var(--md-sys-color-surface-container-low);
   color: var(--md-sys-color-on-surface);

@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress';
+import { useData, withBase } from 'vitepress';
 import { VPNavBarSearch } from 'vitepress/theme';
 
 import { Button, IconButton } from '@/index';
 import SiteHeaderActions from './SiteHeaderActions.vue';
-import { useLocaleNavigation, useNav, useSiteInfo } from '../composables/nav';
+import { useLocaleNavigation, useNav } from '../composables/nav';
 import { useStickyPreviewPreference } from '../composables/preferences';
 import { useSidebar } from '../composables/sidebar';
 import { normalizePath } from '../utils';
 
 defineProps<{ documentPage: boolean }>();
 const emit = defineEmits<{ openSidebar: [] }>();
-const { siteTitle, siteLogo } = useSiteInfo();
+const { site } = useData();
 const { navItems } = useNav();
 const { isChinese, homeLink } = useLocaleNavigation();
 const { currentPath } = useSidebar();
@@ -41,11 +41,11 @@ function toggleStickyPreview() {
           aria-haspopup="dialog"
           @click="emit('openSidebar')"
         />
-        <Button class="site-brand" size="small" :href="withBase(homeLink)" :aria-label="siteTitle">
-          <template v-if="siteLogo" #leading>
-            <span class="site-logo" :style="{ maskImage: `url(${siteLogo})` }" aria-hidden="true" />
-          </template>
-          <span class="site-title m3-typo-title-medium">{{ siteTitle }}</span>
+        <Button class="site-brand" size="small" :href="withBase(homeLink)" :aria-label="site.title">
+          <span class="site-title m3-typo-title-medium"
+            ><strong class="brand-initials">M3</strong
+            ><span :class="{ 'compact-brand-suffix': documentPage }"> Vue</span></span
+          >
         </Button>
         <VPNavBarSearch class="docs-search" />
       </div>
@@ -105,7 +105,7 @@ function toggleStickyPreview() {
   gap: 0.75rem;
   align-items: center;
   min-block-size: calc(var(--docs-header-height) - 1px);
-  padding-inline: var(--docs-gutter);
+  padding-inline: clamp(0.375rem, 2vw, var(--docs-nav-inset));
 }
 
 .docs-topbar-leading {
@@ -119,11 +119,13 @@ function toggleStickyPreview() {
   white-space: nowrap;
 }
 
-.site-logo {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  background: currentColor;
-  mask: center / contain no-repeat;
+.site-title {
+  font-weight: 400;
+}
+
+.brand-initials {
+  font-weight: 700;
+  letter-spacing: -0.035em;
 }
 
 .docs-menu-toggle {
@@ -165,12 +167,7 @@ function toggleStickyPreview() {
   .docs-topbar-leading {
     gap: 0.125rem;
   }
-  .docs-topbar-inner {
-    padding-inline: 0.375rem;
-  }
-}
-@media (max-width: 23rem) {
-  .docs-menu-toggle ~ .site-brand .site-title {
+  .compact-brand-suffix {
     display: none;
   }
 }

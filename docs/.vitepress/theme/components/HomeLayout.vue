@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress';
+import { useData, withBase } from 'vitepress';
 import { computed } from 'vue';
 
 import { Button, ListItem } from '@/index';
 import HomePreview from './HomePreview.vue';
-import { useHero, useLocaleNavigation, useNav, useSiteInfo } from '../composables/nav';
+import { useHero, useLocaleNavigation, useNav } from '../composables/nav';
 import { useSidebar } from '../composables/sidebar';
 import { mapHeroActionVariant } from '../utils';
 
 const { socialLinks } = useNav();
-const { siteTitle } = useSiteInfo();
+const { site } = useData();
 const { hero } = useHero();
 const { isChinese, homeLink, localizePath } = useLocaleNavigation();
 
@@ -115,7 +115,7 @@ function resolveLink(path: string) {
     </div>
 
     <footer class="home-footer">
-      <span class="m3-typo-body-small">{{ siteTitle }} {{ isChinese ? '文档' : 'documentation' }}</span>
+      <span class="m3-typo-body-small">{{ site.title }} {{ isChinese ? '文档' : 'documentation' }}</span>
       <Button
         v-if="socialLinks[0]"
         variant="text"
