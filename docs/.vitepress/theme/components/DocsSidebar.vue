@@ -29,6 +29,11 @@ const { isChinese } = useLocaleNavigation();
 .docs-sidebar-nav {
   --md-navigation-drawer-container-width: 100%;
   --md-navigation-drawer-padding-inline: var(--docs-nav-inset);
+  --md-navigation-drawer-content-gap: 2rem;
+  --md-navigation-drawer-item-inactive-label-color: var(--md-sys-color-on-surface-variant);
+  --md-navigation-drawer-item-active-label-color: var(--md-sys-color-on-surface);
+  --md-navigation-drawer-item-active-indicator-color: var(--md-sys-color-surface-container-highest);
+  --md-navigation-drawer-item-active-state-layer-color: var(--md-sys-color-on-surface);
   --md-color-container: transparent;
 }
 .docs-sidebar-group {
@@ -36,8 +41,8 @@ const { isChinese } = useLocaleNavigation();
   gap: 0.125rem;
 }
 .docs-sidebar-title {
-  margin: 0;
-  padding: 1rem 1rem 0.375rem;
-  color: var(--md-sys-color-on-surface-variant);
+  margin: 0 1rem 0.125rem;
+  font-weight: 550;
+  color: var(--md-sys-color-on-surface);
 }
 </style>
