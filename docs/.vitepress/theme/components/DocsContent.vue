@@ -32,6 +32,7 @@ import DocsPager from './DocsPager.vue';
 
 .docs-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-inline: 1rem;
   padding-block-end: 1.5rem;
