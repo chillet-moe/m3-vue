@@ -223,10 +223,10 @@ const shape = useShape(() => shapeProp);
       class="m3-menu-item-suffix"
       data-part="suffix"
     >
-      <span v-if="$slots.trailing || submenu" class="m3-menu-item-trailing" data-part="trailing">
-        <slot v-if="$slots.trailing" name="trailing" v-bind="slotProps" />
-        <Icon v-else name="arrow_right" aria-hidden="true" />
+      <span v-if="$slots.trailing" class="m3-menu-item-trailing" data-part="trailing">
+        <slot name="trailing" v-bind="slotProps" />
       </span>
+      <span v-else-if="submenu" class="m3-menu-item-submenu-arrow" data-part="trailing" aria-hidden="true"></span>
 
       <span v-if="$slots.badge" class="m3-menu-item-badge" data-part="badge">
         <slot name="badge" v-bind="slotProps" />

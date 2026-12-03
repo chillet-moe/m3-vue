@@ -1057,7 +1057,7 @@ describe('Menu', () => {
     await nextTick();
 
     const trigger = container.querySelector<HTMLButtonElement>('button[role="menuitem"][data-submenu="true"]');
-    expect(trigger?.querySelector('[data-part="trailing"] [aria-hidden="true"]')?.textContent).toBe('arrow_right');
+    expect(trigger?.querySelector('[data-part="trailing"]')?.getAttribute('aria-hidden')).toBe('true');
     trigger?.click();
     await nextTick();
 

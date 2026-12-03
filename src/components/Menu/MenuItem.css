@@ -171,7 +171,8 @@
   }
 
   .m3-menu-item-leading,
-  .m3-menu-item-trailing {
+  .m3-menu-item-trailing,
+  .m3-menu-item-submenu-arrow {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -256,7 +257,13 @@
       opacity 120ms var(--md-timing-function-fast);
   }
 
+  .m3-menu-item-suffix:has(> .m3-menu-item-trailing-text) {
+    margin-inline-start: var(--_menus-menu-item-between-space);
+  }
+
   .m3-menu-item-trailing-text {
+    min-inline-size: 1em;
+    text-align: center;
     color: var(--_menu-item-current-trailing-supporting-color);
     font-family:
       var(--_menus-menu-item-trailing-supporting-text-font),
@@ -270,6 +277,21 @@
     font-weight: var(--_menus-menu-item-trailing-supporting-text-weight);
     letter-spacing: var(--_menus-menu-item-trailing-supporting-text-tracking);
     transition: color 120ms var(--md-timing-function-fast);
+  }
+
+  .m3-menu-item-submenu-arrow {
+    justify-content: flex-end;
+    min-inline-size: var(--_menus-menu-item-trailing-supporting-text-size);
+  }
+
+  .m3-menu-item-submenu-arrow::before {
+    content: '';
+    border-block: 0.2em solid transparent;
+    border-inline-start: 0.2em solid currentColor;
+  }
+
+  .m3-menu-item[data-submenu='true'] > .m3-menu-item-suffix > [data-part='trailing'] {
+    order: 1;
   }
 
   .m3-menu-item[data-selected='true'] .m3-menu-item-leading {
@@ -340,6 +362,7 @@
     .m3-menu-item-leading,
     .m3-menu-item[data-selected] .m3-menu-item-leading,
     .m3-menu-item-trailing,
+    .m3-menu-item-submenu-arrow,
     .m3-menu-item-content,
     .m3-menu-item-badge,
     .m3-menu-item-label,
