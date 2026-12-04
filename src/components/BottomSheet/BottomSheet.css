@@ -29,9 +29,10 @@
       --md-sheet-bottom-docked-modal-container-elevation,
       var(--md-sys-elevation-level1)
     );
+    --_bottom-sheet-top-corners: var(--_shape-radius) var(--_shape-radius) 0 0;
     --_sheet-bottom-docked-container-shape: var(
       --md-sheet-bottom-docked-container-shape,
-      var(--_shape-radius, var(--md-shape-overlay-top))
+      var(--_bottom-sheet-top-corners, var(--md-shape-overlay-top))
     );
     --_sheet-bottom-docked-drag-handle-color: var(
       --md-sheet-bottom-docked-drag-handle-color,

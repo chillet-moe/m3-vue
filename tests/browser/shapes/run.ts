@@ -40,8 +40,6 @@ try {
     ['[data-testid="popover"] [data-part="surface"]', '4px'],
     ['[data-testid="dialog"] [data-part="surface"]', '6px'],
     ['[data-testid="snackbar"]', '2px'],
-    ['[data-testid="bottom"] [data-part="surface"]', '6px'],
-    ['[data-testid="side"]', '6px'],
     ['[data-testid="date"] [data-part="surface"]', '6px'],
     ['[data-testid="date"] [data-part="month-switch"]', '3px'],
     ['[data-testid="date"] [data-part="day"]', '2px'],
@@ -67,6 +65,39 @@ try {
   const iconToggleSelector = '[data-testid="icon-toggle"]';
   const iconToggle = page.locator(iconToggleSelector);
   const shapePicker = page.getByRole('combobox', { name: 'Shape', exact: true });
+  const bottomSheet = '[data-testid="bottom"] [data-part="surface"]';
+  const endSheet = '[data-testid="side"]';
+  const startSheet = '[data-testid="side-start"]';
+  for (const [shape, top, side, detached] of [
+    ['minimal', '6px', '6px', '6px'],
+    ['sharp', '0px', '0px', '0px'],
+    ['square', '28px', '16px', '12px'],
+    ['rounded', '28px', '16px', '12px'],
+  ] as const) {
+    await shapePicker.selectOption(shape);
+    assert.deepEqual(await radii(bottomSheet), [[top, top, '0px', '0px']], `${shape}: BottomSheet`);
+    assert.deepEqual(await radii(endSheet), [[side, '0px', '0px', side]], `${shape}: SideSheet end`);
+    assert.deepEqual(await radii(startSheet), [['0px', side, side, '0px']], `${shape}: SideSheet start`);
+    assert.deepEqual(await radii('[data-testid="side-detached"]'), [Array(4).fill(detached)], `${shape}: detached`);
+  }
+
+  await shapePicker.selectOption('minimal');
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  assert.deepEqual(await radii(endSheet), [['0px', '6px', '6px', '0px']], 'RTL: SideSheet end');
+  assert.deepEqual(await radii(startSheet), [['6px', '0px', '0px', '6px']], 'RTL: SideSheet start');
+  await page.evaluate(() => document.documentElement.removeAttribute('dir'));
+
+  for (const [root, surface, token] of [
+    ['[data-testid="bottom"]', bottomSheet, '--md-sheet-bottom-docked-container-shape'],
+    [endSheet, endSheet, '--md-sheet-side-docked-modal-container-shape'],
+    [startSheet, startSheet, '--md-sheet-side-docked-modal-container-shape'],
+  ] as const) {
+    await page.locator(root).evaluate((el, token) => el.style.setProperty(token, '1px 2px 3px 4px'), token);
+    assert.deepEqual(await radii(surface), [['1px', '2px', '3px', '4px']], `Explicit shape: ${root}`);
+    await page.locator(root).evaluate((el, token) => el.style.removeProperty(token), token);
+  }
+  await shapePicker.selectOption('rounded');
+
   assert.deepEqual(await radii('[data-testid="icon"]'), [Array(4).fill('68px')]);
   assert.deepEqual(await radii(iconToggleSelector), [Array(4).fill('28px')]);
   await shapePicker.selectOption('square');

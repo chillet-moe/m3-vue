@@ -104,9 +104,12 @@ const items = [{ value: 'node', label: 'Node' }];
       >
       <Popover data-testid="popover">Popover</Popover><Dialog data-testid="dialog">Dialog</Dialog
       ><Snackbar data-testid="snackbar">Snackbar</Snackbar><BottomSheet data-testid="bottom">Bottom</BottomSheet
-      ><SideSheet data-testid="side">Side</SideSheet> <DatePicker data-testid="date" /><DateRangePicker
-        data-testid="range"
-      /><TimePicker data-testid="time" input-mode="keyboard" />
+      ><SideSheet data-testid="side">Side</SideSheet><SideSheet data-testid="side-start" side="start">Start</SideSheet
+      ><SideSheet data-testid="side-detached" variant="detached">Detached</SideSheet>
+      <DatePicker data-testid="date" /><DateRangePicker data-testid="range" /><TimePicker
+        data-testid="time"
+        input-mode="keyboard"
+      />
     </div>
   </main>
 </template>
