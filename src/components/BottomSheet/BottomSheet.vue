@@ -85,13 +85,19 @@ const resetDrag = () => {
   touchDragActive = false;
 };
 
-const { showModal, close, onBeforeToggle, onCancel, onClose, onBackdropClick } = useNativeDialog({
+const {
+  showModal,
+  close,
+  onBeforeToggle: syncDialogInert,
+  onCancel,
+  onClose,
+  onBackdropClick,
+} = useNativeDialog({
   dialogRef,
   surfaceRef,
   open,
   closeOnBackdrop: () => props.closeOnBackdrop,
   exitElements: () => [dragHandleRef.value, headlineRef.value, contentRef.value, actionsRef.value],
-  onBeforeOpen: resetDrag,
   onCancel: (event) => emit('cancel', event),
   onClose: (returnValue) => {
     resetDrag();
@@ -99,6 +105,11 @@ const { showModal, close, onBeforeToggle, onCancel, onClose, onBackdropClick } =
   },
   onClosed: (returnValue) => emit('closed', returnValue),
 });
+
+const onBeforeToggle = (event: ToggleEvent) => {
+  syncDialogInert(event);
+  if (event.newState === 'open') resetDrag();
+};
 
 const getEventTime = () => (typeof performance === 'undefined' ? Date.now() : performance.now());
 

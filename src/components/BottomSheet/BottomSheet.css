@@ -1,4 +1,5 @@
 @import '../../styles/scrollbar.css';
+@import '../../styles/sheet-motion.css';
 @import '../../styles/typography.css';
 
 @layer tokens {
@@ -52,53 +53,34 @@
 
 @layer components {
   .m3-bottom-sheet {
+    --_sheet-closed-transform: translateY(100%);
+    --_sheet-open-transform: translateY(var(--_bottom-sheet-translate-offset));
+    @apply sheet-motion;
+
     position: fixed;
-    inset: 0;
+    inset-block: auto 0;
+    inset-inline: 0;
 
     margin: 0;
+    margin-inline: auto;
     border: none;
     padding: 0;
 
-    display: grid;
-    align-items: end;
-    justify-items: center;
-
     inline-size: 100%;
-    block-size: 100%;
-    max-inline-size: none;
+    max-inline-size: 40rem;
     max-block-size: none;
-    overflow: hidden;
+    overflow: visible;
 
     color: inherit;
     background: transparent;
-    box-shadow: none;
-
-    pointer-events: none;
-    transition:
-      overlay var(--md-duration-spatial) allow-discrete,
-      display var(--md-duration-spatial) allow-discrete;
   }
 
-  .m3-bottom-sheet[open] {
-    pointer-events: auto;
-  }
-
-  .m3-bottom-sheet::backdrop {
-    background-color: transparent;
-    transition:
-      background-color var(--md-duration-spatial) var(--md-timing-function-spatial),
-      display var(--md-duration-spatial) allow-discrete,
-      overlay var(--md-duration-spatial) allow-discrete;
-  }
-
-  .m3-bottom-sheet[open]::backdrop {
-    background-color: --translucent(var(--md-sys-color-scrim), 0.3);
-    animation: bottomSheetBackdropOpacity var(--md-timing-function-spatial) var(--md-duration-spatial);
+  .m3-bottom-sheet[open][data-dragging='true'] {
+    --_sheet-slide-duration: 0ms;
+    cursor: grabbing;
   }
 
   .m3-bottom-sheet-surface {
-    position: relative;
-    z-index: 1;
     box-sizing: border-box;
 
     /* Only content shrinks; headers and actions remain outside the scrollport. */
@@ -107,7 +89,6 @@
     gap: --density-space(16, 8, 2);
 
     inline-size: 100%;
-    max-inline-size: 40rem;
     max-block-size: min(calc(var(--_bottom-sheet-max-height) + var(--_bottom-sheet-background-extension)), 100vb);
     overflow: hidden;
 
@@ -120,26 +101,10 @@
     background-color: var(--_sheet-bottom-docked-container-color);
     box-shadow: var(--_sheet-bottom-docked-modal-container-elevation);
 
-    transform: translateY(100%);
-    visibility: hidden;
     transition:
-      transform 320ms var(--md-timing-function-emphasized-decel),
-      padding-block-end 320ms var(--md-timing-function-emphasized-decel),
-      max-block-size 320ms var(--md-timing-function-emphasized-decel),
-      visibility var(--md-duration-spatial);
-    will-change: transform;
+      padding-block-end var(--_sheet-slide-duration) var(--md-timing-function-emphasized-decel),
+      max-block-size var(--_sheet-slide-duration) var(--md-timing-function-emphasized-decel);
     touch-action: pan-y;
-  }
-
-  .m3-bottom-sheet[open] .m3-bottom-sheet-surface {
-    transform: translateY(var(--_bottom-sheet-translate-offset));
-    visibility: visible;
-    animation: bottomSheetIn 320ms var(--md-timing-function-emphasized-decel);
-  }
-
-  .m3-bottom-sheet[data-dragging='true'] .m3-bottom-sheet-surface {
-    transition: none;
-    cursor: grabbing;
   }
 
   .m3-bottom-sheet-drag-handle {
@@ -188,45 +153,5 @@
     justify-content: end;
     gap: --density-space(8, 4, 1);
     padding-inline: var(--_bottom-sheet-container-padding-inline);
-  }
-
-  @starting-style {
-    .m3-bottom-sheet[open] .m3-bottom-sheet-surface {
-      transform: translateY(100%);
-      visibility: hidden;
-    }
-
-    .m3-bottom-sheet[open]::backdrop {
-      background-color: transparent;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .m3-bottom-sheet,
-    .m3-bottom-sheet::backdrop,
-    .m3-bottom-sheet-surface {
-      transition-duration: 0ms;
-      animation-duration: 0ms;
-    }
-  }
-
-  @keyframes bottomSheetIn {
-    0% {
-      transform: translateY(100%);
-    }
-
-    100% {
-      transform: translateY(var(--_bottom-sheet-translate-offset));
-    }
-  }
-
-  @keyframes bottomSheetBackdropOpacity {
-    0% {
-      opacity: 0;
-    }
-
-    100% {
-      opacity: 1;
-    }
   }
 }

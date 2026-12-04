@@ -29,6 +29,8 @@ export { useAnimatedNumber } from './composables/useAnimatedNumber';
 export type { UseAnimatedNumberOptions, UseAnimatedNumberReturn } from './composables/useAnimatedNumber';
 export { usePopover } from './composables/usePopover';
 export type { UsePopoverOptions, UsePopoverReturn, UsePopoverShowOptions } from './composables/usePopover';
+export { useNativeDialog } from './composables/useNativeDialog';
+export type { UseNativeDialogOptions, UseNativeDialogReturn } from './composables/useNativeDialog';
 export { useAccordion } from './composables/useAccordion';
 export type {
   AccordionItemOptions,

@@ -6,9 +6,9 @@ The native `<dialog>` owns the SideSheet's viewport placement, size, paint,
 content layout, and translation. The content scrolls independently of the
 headline and action row.
 
-Page scroll locking remains independent from the animation. It uses the shared
-scroll lock, which hides body overflow and compensates for the removed scrollbar
-with inline padding.
+The native dialog lifecycle holds the shared scroll lock through the visual exit.
+This keeps the viewport width steady while the sheet slides out. The lock hides
+body overflow and compensates for the removed scrollbar with inline padding.
 
 ## Symptom
 

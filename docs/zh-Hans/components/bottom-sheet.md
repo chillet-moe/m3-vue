@@ -23,7 +23,7 @@ const open = ref(false);
 
 # 底部弹出层
 
-底部弹出层使用原生 `<dialog>` 元素，从视口底部呈现模态内容。弹出层打开时，页面背景会禁止滚动。
+底部弹出层使用原生 `<dialog>` 元素，从视口底部呈现模态内容。页面背景的滚动锁定会持续到弹出层视觉退出完成。
 
 <DemoContainer :viewport="false">
   <Button @click="open = true">打开底部弹出层</Button>
@@ -55,7 +55,7 @@ const open = ref(false);
 
 ## 布局
 
-弹出层表面负责背景、形状、阴影和动效。默认间距应用于 `headline`、`content` 和 `actions` 部件，而不是整个表面，因此自定义满版内容可通过覆盖相应部件的内边距取消这些间距。
+对话框根元素负责定位和移动弹出层。`surface` 部件提供背景、形状和阴影。若要显示满版内容，可覆盖 `headline`、`content` 或 `actions` 部件的内边距。
 
 可滚动内容也会在块轴边缘保留常见的后代元素视觉溢出。有关表面的通用约定及其自定义 token，请参阅[可滚动内容的视觉溢出](/zh-Hans/guides/scrollable-content-visual-overflow)。
 

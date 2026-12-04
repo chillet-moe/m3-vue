@@ -1,5 +1,5 @@
 import { useElementEnvironment } from '@/internal/elementEnvironment';
-import { onUnmounted, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
+import { onUnmounted, toRef, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 import { lockPageScroll } from '@/internal/scrollLock/scrollLock';
 import { useExitMotionCompletion } from './useExitMotionCompletion';
 
@@ -12,7 +12,6 @@ export type UseNativeDialogOptions = {
   exitElements?: () => readonly (HTMLElement | null | undefined)[];
   closeOnBackdrop?: MaybeRefOrGetter<boolean | undefined>;
   lockScroll?: MaybeRefOrGetter<boolean | undefined>;
-  onBeforeOpen?: () => void;
   onCancel?: (event: Event) => void;
   onClose?: (returnValue: string, event: Event) => void;
   onClosed?: (returnValue: string) => void;
@@ -21,23 +20,36 @@ export type UseNativeDialogOptions = {
 export function useNativeDialog(options: UseNativeDialogOptions) {
   let releaseScrollLock: (() => void) | undefined;
 
-  const shouldLockScroll = () => toValue(options.lockScroll) !== false;
-  const shouldCloseOnBackdrop = () => toValue(options.closeOnBackdrop) !== false;
+  const unlockScroll = () => {
+    releaseScrollLock?.();
+    releaseScrollLock = undefined;
+  };
+
   const exitCompletion = useExitMotionCompletion<string, HTMLDialogElement>({
     rootRef: options.dialogRef,
-    open: options.open,
+    open: toRef(() => options.dialogRef.value?.open ?? false),
     ownedElements: () => [options.surfaceRef?.value, ...(options.exitElements?.() ?? [])],
-    onComplete: options.onClosed,
+    onComplete(returnValue) {
+      unlockScroll();
+      options.onClosed?.(returnValue);
+    },
   });
 
-  const showDialogElement = () => {
-    const dialog = options.dialogRef.value;
-
-    if (!dialog || dialog.open || !dialog.isConnected || dialog.ownerDocument.defaultView?.closed) {
+  const showDialogElement = (dialog = options.dialogRef.value) => {
+    if (!dialog?.isConnected || dialog.ownerDocument.defaultView?.closed) {
       return;
     }
 
-    dialog.showModal();
+    if (!dialog.open) {
+      exitCompletion.cancel();
+      dialog.showModal();
+    }
+
+    if (toValue(options.lockScroll) === false) {
+      unlockScroll();
+    } else {
+      releaseScrollLock ??= lockPageScroll(dialog.ownerDocument);
+    }
   };
 
   const closeDialogElement = (returnValue?: string) => {
@@ -50,63 +62,31 @@ export function useNativeDialog(options: UseNativeDialogOptions) {
     dialog.close(returnValue);
   };
 
-  const acquireScrollLock = () => {
-    if (!shouldLockScroll() || options.dialogRef.value?.ownerDocument.defaultView?.closed) {
-      return;
+  let boundDocument: Document | undefined;
+  useElementEnvironment(options.dialogRef, (document, dialog) => {
+    if (boundDocument && boundDocument !== document && options.open.value && dialog.isConnected) {
+      // Adoption removes native modal/top-layer membership, even if open remains set.
+      dialog.removeAttribute('open');
+      showDialogElement(dialog);
     }
-
-    if (options.dialogRef.value) releaseScrollLock ??= lockPageScroll(options.dialogRef.value.ownerDocument);
-  };
-
-  const releaseScrollLockIfNeeded = () => {
-    releaseScrollLock?.();
-    releaseScrollLock = undefined;
-  };
-
-  const syncScrollLock = () => {
-    if (options.open.value && shouldLockScroll()) {
-      acquireScrollLock();
-      return;
-    }
-
-    releaseScrollLockIfNeeded();
-  };
+    boundDocument = document;
+    return unlockScroll;
+  });
 
   watch(
     [options.dialogRef, options.open, () => toValue(options.lockScroll)],
-    ([dialog]) => {
-      if (!dialog) {
-        return;
-      }
-
+    () => {
       if (options.open.value) {
-        exitCompletion.cancel();
-        options.onBeforeOpen?.();
-        syncScrollLock();
         showDialogElement();
-        return;
+      } else {
+        closeDialogElement();
       }
-
-      releaseScrollLockIfNeeded();
-      closeDialogElement();
     },
     {
       immediate: true,
       flush: 'post',
     },
   );
-
-  let boundDocument: Document | undefined;
-  useElementEnvironment(options.dialogRef, (document, dialog) => {
-    if (boundDocument && boundDocument !== document && options.open.value && dialog.isConnected) {
-      // Adoption removes native modal/top-layer membership, even if open remains set.
-      dialog.removeAttribute('open');
-      dialog.showModal();
-    }
-    boundDocument = document;
-    syncScrollLock();
-    return releaseScrollLockIfNeeded;
-  });
 
   const onBeforeToggle = (event: ToggleEvent) => {
     const surface = options.surfaceRef ? options.surfaceRef.value : options.dialogRef.value;
@@ -122,21 +102,24 @@ export function useNativeDialog(options: UseNativeDialogOptions) {
 
   const onClose = (event: Event) => {
     const dialog = event.currentTarget as HTMLDialogElement;
+    // A native close event can arrive after the dialog has already reopened.
+    if (dialog.open || dialog !== options.dialogRef.value) return;
+
     const returnValue = dialog.returnValue;
-
-    releaseScrollLockIfNeeded();
-
     if (options.open.value) {
       options.open.value = false;
     }
 
-    options.onClose?.(returnValue, event);
-    exitCompletion.begin(returnValue, dialog);
+    try {
+      options.onClose?.(returnValue, event);
+    } finally {
+      if (!dialog.open) exitCompletion.begin(returnValue, dialog);
+    }
   };
 
   const onBackdropClick = (event: MouseEvent) => {
     const dialog = options.dialogRef.value;
-    if (!dialog || event.target !== dialog || !shouldCloseOnBackdrop()) {
+    if (!dialog || event.target !== dialog || toValue(options.closeOnBackdrop) === false) {
       return;
     }
 
@@ -161,20 +144,16 @@ export function useNativeDialog(options: UseNativeDialogOptions) {
     closeDialogElement(returnValue);
   };
 
-  onUnmounted(() => {
-    releaseScrollLockIfNeeded();
-  });
+  onUnmounted(unlockScroll);
 
   return {
-    showDialogElement,
-    closeDialogElement,
     showModal,
     close,
     onBeforeToggle,
     onCancel,
     onClose,
     onBackdropClick,
-    releaseScrollLockIfNeeded,
-    syncScrollLock,
   };
 }
+
+export type UseNativeDialogReturn = ReturnType<typeof useNativeDialog>;

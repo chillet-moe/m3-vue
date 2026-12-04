@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createApp, defineComponent, h, nextTick, ref } from 'vue';
+import { computed, createApp, defineComponent, h, nextTick, ref } from 'vue';
 import { useNativeDialog } from './useNativeDialog';
 
 function installDialogPolyfill() {
@@ -49,9 +49,8 @@ function createControlledAnimation() {
   };
 }
 
-async function mountNativeDialog() {
+async function mountNativeDialog(open = ref(true)) {
   const container = document.createElement('div');
-  const open = ref(true);
   const onClose = vi.fn();
   const onClosed = vi.fn();
   let dialogRef = ref<HTMLDialogElement | null>(null);
@@ -154,6 +153,7 @@ describe('useNativeDialog', () => {
 
     expect(mounted.onClose).toHaveBeenCalledWith('saved', expect.any(Event));
     expect(mounted.onClosed).not.toHaveBeenCalled();
+    expect(document.body.style.overflowY).toBe('hidden');
 
     await Promise.resolve();
     rootExit.finish();
@@ -162,12 +162,14 @@ describe('useNativeDialog', () => {
     await rootExit.animation.finished;
     await Promise.resolve();
     expect(mounted.onClosed).not.toHaveBeenCalled();
+    expect(document.body.style.overflowY).toBe('hidden');
 
     backdropExit.finish();
     await backdropExit.animation.finished;
     await Promise.resolve();
     expect(mounted.onClosed).toHaveBeenCalledOnce();
     expect(mounted.onClosed).toHaveBeenCalledWith('saved');
+    expect(document.body.style.overflowY).toBe('');
 
     mounted.app.unmount();
   });
@@ -191,6 +193,22 @@ describe('useNativeDialog', () => {
     mounted.app.unmount();
   });
 
+  it('releases the lock after native close when the consumer leaves its open model unchanged', async () => {
+    const open = computed({
+      get: () => true,
+      set: () => {},
+    });
+    const mounted = await mountNativeDialog(open);
+
+    mounted.dialog.close('saved');
+    await nextTick();
+
+    expect(mounted.dialog.open).toBe(false);
+    expect(mounted.onClosed).toHaveBeenCalledWith('saved');
+    expect(document.body.style.overflowY).toBe('');
+    mounted.app.unmount();
+  });
+
   it('invalidates an old close cycle when reopened', async () => {
     const mounted = await mountNativeDialog();
     const firstExit = createControlledAnimation();
@@ -205,12 +223,16 @@ describe('useNativeDialog', () => {
 
     mounted.open.value = true;
     await nextTick();
+    mounted.dialog.dispatchEvent(new Event('close'));
     firstExit.finish();
     await firstExit.animation.finished;
     await Promise.resolve();
 
     expect(mounted.dialog.open).toBe(true);
+    expect(mounted.open.value).toBe(true);
+    expect(mounted.onClose).toHaveBeenCalledOnce();
     expect(mounted.onClosed).not.toHaveBeenCalled();
+    expect(document.body.style.overflowY).toBe('hidden');
 
     Object.defineProperty(mounted.surface, 'getAnimations', {
       configurable: true,
@@ -222,6 +244,7 @@ describe('useNativeDialog', () => {
 
     expect(mounted.onClosed).toHaveBeenCalledOnce();
     expect(mounted.onClosed).toHaveBeenCalledWith('second');
+    expect(document.body.style.overflowY).toBe('');
     mounted.app.unmount();
   });
 
@@ -257,7 +280,9 @@ describe('useNativeDialog', () => {
 
     mounted.dialog.close('unmounted');
     await Promise.resolve();
+    expect(document.body.style.overflowY).toBe('hidden');
     mounted.app.unmount();
+    expect(document.body.style.overflowY).toBe('');
     exit.finish();
     await exit.animation.finished;
     await Promise.resolve();

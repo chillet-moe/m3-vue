@@ -1,4 +1,5 @@
 @import '../../styles/scrollbar.css';
+@import '../../styles/sheet-motion.css';
 @import '../../styles/typography.css';
 
 @layer tokens {
@@ -92,8 +93,9 @@
 
 @layer components {
   .m3-side-sheet {
-    --_side-sheet-slide-duration: 320ms;
-    --_side-sheet-exit-duration: max(var(--_side-sheet-slide-duration), var(--md-duration-spatial));
+    --_sheet-closed-transform: translateX(var(--_side-sheet-closed-translate));
+    --_sheet-open-transform: translateX(0);
+    @apply sheet-motion;
 
     position: fixed;
     inset-block: 0;
@@ -102,7 +104,6 @@
     margin: 0;
     border: none;
     box-sizing: border-box;
-    display: none;
 
     inline-size: min(var(--_side-sheet-width), 100vi);
     block-size: var(--_sheet-side-docked-container-height);
@@ -119,13 +120,6 @@
     background: var(--_sheet-side-docked-modal-container-color);
     box-shadow: var(--_sheet-side-docked-modal-container-elevation);
     border-radius: var(--_sheet-side-docked-modal-container-shape);
-
-    pointer-events: none;
-    transform: translateX(var(--_side-sheet-closed-translate));
-    transition:
-      transform var(--_side-sheet-slide-duration) var(--md-timing-function-emphasized-decel),
-      overlay var(--_side-sheet-exit-duration) allow-discrete,
-      display var(--_side-sheet-exit-duration) allow-discrete;
   }
 
   .m3-side-sheet[data-side='start'] {
@@ -156,25 +150,6 @@
     );
     max-block-size: calc(100vb - var(--_side-sheet-detached-gap) - var(--_side-sheet-detached-gap));
     border-radius: var(--_sheet-side-detached-container-shape);
-  }
-
-  .m3-side-sheet[open] {
-    display: flex;
-    pointer-events: auto;
-    transform: translateX(0);
-  }
-
-  .m3-side-sheet::backdrop {
-    background-color: transparent;
-    transition:
-      background-color var(--md-duration-spatial) var(--md-timing-function-spatial),
-      display var(--md-duration-spatial) allow-discrete,
-      overlay var(--md-duration-spatial) allow-discrete;
-  }
-
-  .m3-side-sheet[open]::backdrop {
-    background-color: --translucent(var(--md-sys-color-scrim), 0.3);
-    animation: sideSheetBackdropOpacity var(--md-timing-function-spatial) var(--md-duration-spatial);
   }
 
   .m3-side-sheet-headline {
@@ -221,33 +196,5 @@
     justify-content: end;
     gap: --density-space(8, 4, 1);
     padding-inline: var(--_side-sheet-container-padding-inline);
-  }
-
-  @starting-style {
-    .m3-side-sheet[open] {
-      transform: translateX(var(--_side-sheet-closed-translate));
-    }
-
-    .m3-side-sheet[open]::backdrop {
-      background-color: transparent;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .m3-side-sheet,
-    .m3-side-sheet::backdrop {
-      transition-duration: 0ms;
-      animation-duration: 0ms;
-    }
-  }
-
-  @keyframes sideSheetBackdropOpacity {
-    0% {
-      opacity: 0;
-    }
-
-    100% {
-      opacity: 1;
-    }
   }
 }

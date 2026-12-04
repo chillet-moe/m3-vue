@@ -44,7 +44,7 @@ Dialog 中的所有操作都使用文本按钮，包括主要、确认、最终�
 
 原生对话框关闭时会触发 `update:open(false)` 和 `close`。请用它们更新控制对话框开关状态的应用状态。Dialog 自身的视觉退出效果（包括背景遮罩）完成后会触发 `closed`，其返回值与 `close` 收到的原生对话框返回值相同。该事件不会等待插槽内容中的动画。若没有动画或启用了减少动态效果，`closed` 会异步触发，不依赖超时。
 
-退出动画期间请保留插槽数据，并在 `closed` 中释放：
+页面滚动锁定会持续到视觉退出完成。退出动画期间请保留插槽数据，并在 `closed` 中释放：
 
 ```vue
 <script setup lang="ts">
@@ -113,6 +113,44 @@ function clearDialogContent() {
 ## 浮动表面
 
 共享主题颜色、边框、阴影，以及包含嵌套菜单和对话框的交互式示例，请参阅[浮动表面 token](../utilities/elevation.md#floating-surfaces)。
+
+## 自定义原生对话框 {#custom-native-dialog}
+
+在组件的 setup 中使用 `useNativeDialog`，将原生 `<dialog>` 连接到可写的 open ref。通过该 ref 或其
+`showModal()` 和 `close(returnValue?)` 方法打开和关闭元素。绑定原生事件处理器后，Escape 键、背景点击、焦点恢复和原生关闭都会使用同一状态。
+
+```vue
+<script setup lang="ts">
+import { useNativeDialog } from '@chillet/m3-vue';
+import { ref, useTemplateRef } from 'vue';
+
+const open = ref(false);
+const dialogRef = useTemplateRef<HTMLDialogElement>('dialog');
+const { showModal, close, onBeforeToggle, onCancel, onClose, onBackdropClick } = useNativeDialog({
+  dialogRef,
+  open,
+});
+</script>
+
+<template>
+  <button @click="showModal()">显示详情</button>
+  <dialog
+    ref="dialog"
+    aria-label="详情"
+    @beforetoggle="onBeforeToggle"
+    @cancel="onCancel"
+    @close="onClose"
+    @click="onBackdropClick"
+  >
+    <p>更改会自动保存。</p>
+    <button autofocus @click="close()">关闭</button>
+  </dialog>
+</template>
+```
+
+`closeOnBackdrop` 和 `lockScroll` 默认为 `true`，并接受布尔值、ref 或 getter。使用 `onCancel(event)` 处理原生取消事件；调用 `event.preventDefault()` 可让对话框保持打开。原生对话框关闭时会调用 `onClose(returnValue, event)`。退出动画结束并解除滚动锁定后，会调用 `onClosed(returnValue)`。
+
+动效需要自行编写 CSS。对于 CSS transition，请在 `display` 和 `overlay` 上使用 `allow-discrete`，让对话框在退出期间保持于顶层。该组合式函数会等待对话框及其背景遮罩上的动效。对于带有内部表面的全视口对话框，请将其 ref 作为 `surfaceRef` 传入，以便组合式函数跟踪其动效并在退出期间将其设为 inert。使用 `exitElements` 可纳入其他作为退出动效一部分的元素。
 
 ## 参考
 

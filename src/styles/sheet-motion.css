@@ -1,0 +1,46 @@
+@mixin sheet-motion {
+  --_sheet-slide-duration: 320ms;
+  --_sheet-scrim-duration: var(--md-duration-spatial);
+  --_sheet-exit-duration: max(var(--_sheet-slide-duration), var(--_sheet-scrim-duration));
+
+  display: none;
+  pointer-events: none;
+  transform: var(--_sheet-closed-transform);
+  transition:
+    transform var(--_sheet-slide-duration) var(--md-timing-function-emphasized-decel),
+    overlay var(--_sheet-exit-duration) allow-discrete,
+    display var(--_sheet-exit-duration) allow-discrete;
+
+  &[open] {
+    display: flex;
+    pointer-events: auto;
+    transform: var(--_sheet-open-transform);
+  }
+
+  &::backdrop {
+    background-color: transparent;
+    transition:
+      background-color var(--_sheet-scrim-duration) var(--md-timing-function-spatial),
+      display var(--_sheet-scrim-duration) allow-discrete,
+      overlay var(--_sheet-scrim-duration) allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background-color: --translucent(var(--md-sys-color-scrim), 0.3);
+  }
+
+  @starting-style {
+    &[open] {
+      transform: var(--_sheet-closed-transform);
+    }
+
+    &[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --_sheet-slide-duration: 0ms;
+    --_sheet-scrim-duration: 0ms;
+  }
+}

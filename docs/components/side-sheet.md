@@ -27,7 +27,7 @@ const open = ref(false);
 
 # SideSheet
 
-Side sheets present modal supporting content from the side of the viewport using the native `<dialog>` element. Page scrolling behind the sheet is locked by default while it is open.
+Side sheets present modal supporting content from the side of the viewport using the native `<dialog>` element. By default, page scrolling behind the sheet stays locked through its visual exit.
 
 <DemoContainer :viewport="false">
   <Button @click="open = true">Open side sheet</Button>

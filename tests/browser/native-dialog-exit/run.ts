@@ -22,6 +22,8 @@ try {
   browser = await chromium.launch({
     ...(existsSync(systemChromePath) ? { executablePath: systemChromePath } : {}),
     headless: true,
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar,FluentOverlayScrollbar'],
   });
   const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -77,6 +79,7 @@ try {
     assert.equal(await focusedId(), 'after-surface', kind);
 
     await trigger.press('Enter');
+    if (kind !== 'dialog') assert.equal(await focusedId(), 'surface-action', `${kind} must honor native autofocus`);
     const openedWithSlide = await modal.evaluate(async (element) => {
       const slides = element
         .getAnimations()
@@ -84,8 +87,8 @@ try {
       await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
       return slides;
     });
+    if (kind !== 'dialog') assert(openedWithSlide, `${kind} must slide in on its dialog root`);
     if (kind === 'side-sheet') {
-      assert(openedWithSlide, 'The side sheet must slide in from its closed position');
       const bounds = await modal.boundingBox();
       assert(bounds);
       await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + 4);
@@ -129,9 +132,7 @@ try {
       };
     });
     assert(exit.hasMotion, `${kind} must animate after native close`);
-    if (kind === 'side-sheet') {
-      assert(exit.hasSlide, 'The side sheet must slide out after native close');
-    }
+    if (kind !== 'dialog') assert(exit.hasSlide, `${kind} must slide out on its dialog root`);
     await page.locator('#surface-trigger[data-close-count="1"]').waitFor();
     assert.equal(await focusedId(), 'surface-trigger', kind);
     assert.equal(await action.evaluate((element) => getComputedStyle(element).visibility), 'visible', kind);
@@ -158,10 +159,99 @@ try {
     await page.keyboard.press('Escape');
     await page.locator('#surface-trigger[data-closed-count="1"]').waitFor();
     assert.equal(await focusedId(), 'surface-trigger', kind);
-    if (kind === 'side-sheet') {
+    if (kind !== 'dialog') {
       assert.equal(await modal.evaluate((element) => getComputedStyle(element).display), 'none');
     }
   }
+
+  for (const [kind, width] of [
+    ['bottom-sheet', 800],
+    ['bottom-sheet', 420],
+    ['side-sheet', 800],
+  ] as const) {
+    const label = `${kind} at ${width}px`;
+    await page.setViewportSize({ width, height: 600 });
+    const widthWithScrollbar = await page.evaluate((kind) => {
+      document.body.style.minHeight = '200vh';
+      window.__nativeDialogExitFixture.mountFocusSurface(kind);
+      return document.documentElement.clientWidth;
+    }, kind);
+    assert(widthWithScrollbar < width, `${label} needs a classic page scrollbar`);
+    await trigger.press('Enter');
+    const modal = page.locator('dialog[open]');
+    await modal.evaluate(async (element) => {
+      await Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished));
+    });
+
+    const exit = await page.evaluate(() => window.__nativeDialogExitFixture.sampleSheetExit());
+    assert(exit.frames.length > 1, `${label} must paint intermediate exit frames`);
+    for (const frame of exit.frames) {
+      assert(frame.locked, `${label} must keep the scroll lock while painted`);
+      assert(Math.abs(frame.anchorX - exit.before.anchorX) < 0.1, `${label} must keep its horizontal anchor`);
+      assert(Math.abs(frame.width - exit.before.width) < 0.1, `${label} must keep its width`);
+    }
+    assert.equal(exit.after.locked, false, `${label} must release its lock at closed`);
+    assert.equal(exit.pageWidth, widthWithScrollbar, `${label} must restore the page scrollbar`);
+  }
+
+  await page.evaluate(() => document.body.style.removeProperty('min-height'));
+  const bottomSheet = page.locator('dialog[data-scope="bottom-sheet"]');
+  for (const reopen of [false, true]) {
+    const motion = await page.evaluate(async (reopen) => {
+      window.__nativeDialogExitFixture.mountFocusSurface('bottom-sheet');
+      return window.__nativeDialogExitFixture.interruptBottomSheet(reopen);
+    }, reopen);
+    const label = reopen ? 'Reopening during exit' : 'Closing during entry';
+    assert.equal(motion.initiallyFocused, 'surface-action', 'BottomSheet must focus the autofocus button on entry');
+    assert.equal(motion.after.open, reopen, label);
+    assert.equal(motion.after.locked, true, label);
+    assert(Math.abs(motion.after.top - motion.before.top) < 1, `${label} must continue from the current position`);
+    assert.equal(motion.after.scrimColor, motion.before.scrimColor, `${label} must keep the current backdrop color`);
+    assert.equal(motion.before.scrimOpacity, '1', label);
+    assert.equal(motion.after.scrimOpacity, '1', label);
+    if (reopen) {
+      assert.equal(motion.after.focusedId, 'surface-action', 'Reopening must restore native autofocus');
+      assert.equal(motion.after.scrollTop, 0, 'Autofocus must not scroll the dialog root');
+      assert(motion.moving.top < motion.after.top, 'The reopened sheet must slide in');
+      await bottomSheet.evaluate(async (element) => {
+        await Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished));
+      });
+      assert.equal(
+        await trigger.getAttribute('data-closed-count'),
+        '0',
+        'Reopening must cancel the pending closed event',
+      );
+    } else {
+      assert(motion.moving.top > motion.after.top, 'The interrupted sheet must slide out');
+      await page.locator('#surface-trigger[data-closed-count="1"]').waitFor();
+      assert.equal(await bottomSheet.evaluate((element) => getComputedStyle(element).display), 'none');
+    }
+  }
+
+  const handle = await bottomSheet.locator('[data-part="drag-handle"]').boundingBox();
+  assert(handle);
+  const handleX = handle.x + handle.width / 2;
+  const handleY = handle.y + handle.height / 2;
+  await page.mouse.move(handleX, handleY);
+  await page.mouse.down();
+  await page.mouse.move(handleX, handleY - 60, { steps: 8 });
+  assert.equal(await bottomSheet.getAttribute('data-dragging'), 'true');
+  await page.keyboard.press('Escape');
+  const dragExit = await bottomSheet.evaluate((dialog: HTMLDialogElement) => ({
+    open: dialog.open,
+    locked: document.body.hasAttribute('data-m3-scroll-lock'),
+    slide: dialog
+      .getAnimations()
+      .some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'transform'),
+  }));
+  assert.deepEqual(
+    dragExit,
+    { open: false, locked: true, slide: true },
+    'Escape during a drag must start the exit slide',
+  );
+  await page.mouse.up();
+  await page.locator('#surface-trigger[data-closed-count="1"]').waitFor();
+  assert.equal(await focusedId(), 'surface-trigger');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await trigger.press('Enter');

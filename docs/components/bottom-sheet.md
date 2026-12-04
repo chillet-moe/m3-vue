@@ -23,7 +23,7 @@ const open = ref(false);
 
 # BottomSheet
 
-Bottom sheets present modal content from the bottom edge of the viewport using the native `<dialog>` element. Page scrolling behind the sheet is locked while it is open.
+Bottom sheets present modal content from the bottom edge of the viewport using the native `<dialog>` element. Page scrolling behind the sheet stays locked through its visual exit.
 
 <DemoContainer :viewport="false">
   <Button @click="open = true">Open bottom sheet</Button>
@@ -58,7 +58,7 @@ Keep content or payload state intact in `close` and while setting `open` to `fal
 
 ## Layout
 
-The sheet surface owns the background, shape, elevation, and motion. Default spacing is applied to the `headline`, `content`, and `actions` parts instead of the surface, so custom full-bleed content can opt out by overriding the relevant part padding.
+The dialog root positions and moves the sheet. The `surface` part provides the background, shape, and elevation. Override the padding on the `headline`, `content`, or `actions` part for full-bleed content.
 
 Scrollable content also preserves common descendant visual overflow at its block edges. See
 [Scrollable Content Visual Overflow](/guides/scrollable-content-visual-overflow) for the shared surface contract and

@@ -47,6 +47,7 @@ hierarchy through clear labels, order, and position rather than filled, tonal, o
 controls whether the dialog is open. `closed` is emitted later, after the Dialog-owned visual exit—including its
 backdrop—has finished, with the same native dialog return value as `close`. It does not wait for animations inside slot
 content. With no motion or reduced motion, `closed` follows asynchronously without waiting for a timeout.
+Page scrolling stays locked through the visual exit.
 
 Keep slot data available during the exit and release it from `closed`:
 
@@ -119,6 +120,51 @@ and sheet contract and its customization token.
 ## Floating surface
 
 See [floating surface tokens](../utilities/elevation.md#floating-surfaces) for shared theme colors, borders, shadows, and an interactive example with nested menus and dialogs.
+
+## Custom native dialog {#custom-native-dialog}
+
+Use `useNativeDialog` in component setup to connect a native `<dialog>` to a writable open ref. Let the composable
+open and close the element through the ref or its `showModal()` and `close(returnValue?)` methods. Bind the native
+event handlers so Escape, backdrop clicks, focus restoration, and native close all work with the same state.
+
+```vue
+<script setup lang="ts">
+import { useNativeDialog } from '@chillet/m3-vue';
+import { ref, useTemplateRef } from 'vue';
+
+const open = ref(false);
+const dialogRef = useTemplateRef<HTMLDialogElement>('dialog');
+const { showModal, close, onBeforeToggle, onCancel, onClose, onBackdropClick } = useNativeDialog({
+  dialogRef,
+  open,
+});
+</script>
+
+<template>
+  <button @click="showModal()">Show details</button>
+  <dialog
+    ref="dialog"
+    aria-label="Details"
+    @beforetoggle="onBeforeToggle"
+    @cancel="onCancel"
+    @close="onClose"
+    @click="onBackdropClick"
+  >
+    <p>Changes are saved automatically.</p>
+    <button autofocus @click="close()">Close</button>
+  </dialog>
+</template>
+```
+
+`closeOnBackdrop` and `lockScroll` default to `true` and accept a boolean, ref, or getter. Use `onCancel(event)` to
+handle native cancellation, including calling `event.preventDefault()` to keep the dialog open. `onClose(returnValue,
+event)` runs when the native dialog closes. `onClosed(returnValue)` runs after its exit motion and the release of
+its scroll lock.
+
+Supply your own CSS for motion. For a CSS transition, keep the dialog in the top layer through the exit with
+`allow-discrete` transitions on `display` and `overlay`. The composable waits for motion on the dialog and its
+backdrop. For a full-viewport dialog with an inner surface, pass its ref as `surfaceRef` so the composable can track
+its motion and make it inert during exit. Use `exitElements` to include other elements you animate as part of the exit.
 
 ## Reference
 
