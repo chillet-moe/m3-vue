@@ -14,6 +14,10 @@ function vueWithScopeBoundary(options: VuePluginOptions = {}) {
 }
 
 export default defineConfig({
+  optimizeDeps: {
+    // The published-package fixture loads its virtual CSS through its own Vite config.
+    exclude: ['virtual:m3-color-themes.css'],
+  },
   plugins: [
     vueWithScopeBoundary(),
     webTypesFromVueComponentMeta({

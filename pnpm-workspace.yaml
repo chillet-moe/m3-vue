@@ -7,9 +7,9 @@ allowBuilds:
   sharp: false
   workerd: false
 catalog:
-  vite: 8.3.8
-  vitest: 5.1.0
-  '@vitest/coverage-v8': 5.1.0
+  vite: 8.4.1
+  vitest: 5.1.2
+  '@vitest/coverage-v8': 5.1.2
 minimumReleaseAgeExclude:
   - '@chillet/postcss-custom-mixins@0.3.0'
 overrides:

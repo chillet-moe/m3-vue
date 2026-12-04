@@ -24,7 +24,7 @@ try {
   await page.keyboard.press('Enter');
   await plane.waitFor();
   assert(await plane.evaluate((el) => el === document.activeElement));
-  const surface = page.locator('[role="dialog"] [data-scope="popover"] [data-part="surface"]');
+  const surface = page.locator('[role="dialog"][data-scope="popover"] > [data-part="surface"]');
   async function checkPanelFits() {
     const bounds = await surface.evaluate((el) => {
       const picker = el.querySelector('[data-scope="color-picker"]')!;

@@ -50,9 +50,14 @@ createApp({
             {
               default: () => 'Menu',
               leading: () => h(Icon, { name: 'settings' }),
+              trailing: () => h(Icon, { name: 'chevron_right' }),
             },
           ),
-          h(MenuItem, { 'data-test': 'menu-text', label: 'More', submenu: true }),
+          h(
+            MenuItem,
+            { 'data-test': 'menu-text', label: 'More', submenu: true },
+            { trailing: () => h(Icon, { name: 'chevron_right' }) },
+          ),
         ]),
       ),
       h(ListItem, { leadingIcon: 'settings', 'data-test': 'list' }, () => 'List'),
