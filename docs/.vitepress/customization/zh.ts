@@ -27,7 +27,7 @@ export const zh = {
   densityHint: '负值会收紧间距，正值会增加间距。',
   default: '默认',
   standard: '标准',
-  expressive: '富表现力',
+  expressive: 'Expressive', // Expressive 是 Material 3 的叫法，不要翻译它
   compact: '紧凑',
   role: '文字角色',
   size: '字号',
