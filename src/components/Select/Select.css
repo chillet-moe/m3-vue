@@ -5,6 +5,10 @@
   }
 
   .m3-select-trigger {
+    cursor: default;
+  }
+
+  .m3-select[data-disabled='false'] > .m3-select-trigger {
     cursor: var(--md-cursor-action);
   }
 

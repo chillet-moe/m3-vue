@@ -60,6 +60,29 @@ try {
       await input.evaluate((el) => (el as HTMLElement).blur());
     }
   }
+  const select = page.getByTestId('field-1').locator('[data-part="trigger"]');
+  for (const disabled of [false, true]) {
+    await page.locator('#disabled').setChecked(disabled);
+    for (const part of ['input', 'container', 'indicator']) {
+      const region = select.locator(`[data-part="${part}"]`);
+      const box = await region.boundingBox();
+      assert(box);
+      // Hit the first glyph, the left padding, or the center of the arrow.
+      const x = box.x + (part === 'indicator' ? box.width / 2 : 4);
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      const cursor = await region.evaluate(
+        (el, point) => {
+          const hit = document.elementFromPoint(point.x, point.y);
+          return hit && el.contains(hit) ? getComputedStyle(hit).cursor : null;
+        },
+        { x, y },
+      );
+      const expected = part === 'input' ? 'text' : 'default';
+      assert.equal(cursor, disabled ? expected : 'pointer', `Select ${part}, disabled=${disabled}`);
+    }
+  }
+
   for (const toggle of ['disabled', 'native-disabled']) {
     await page.locator(`#${toggle}`).check();
     for (const index of [0, 1, 2]) {
