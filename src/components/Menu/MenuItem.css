@@ -263,7 +263,7 @@
 
   .m3-menu-item-trailing-text {
     min-inline-size: 1em;
-    text-align: center;
+    text-align: end;
     color: var(--_menu-item-current-trailing-supporting-color);
     font-family:
       var(--_menus-menu-item-trailing-supporting-text-font),
