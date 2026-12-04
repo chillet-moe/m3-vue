@@ -517,6 +517,12 @@
     letter-spacing: var(--_outlined-text-field-input-text-tracking);
   }
 
+  .m3-text-field-input:disabled {
+    -webkit-user-select: text;
+    user-select: text;
+    cursor: text;
+  }
+
   .m3-text-field-textarea {
     resize: vertical;
   }

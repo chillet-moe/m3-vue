@@ -16,13 +16,9 @@
     pointer-events: none;
   }
 
-  .m3-select-field .m3-text-field-input[readonly] {
+  .m3-select-field .m3-text-field-input[readonly]:enabled {
     cursor: var(--md-cursor-action);
     caret-color: transparent;
-  }
-
-  .m3-select[data-disabled='true'] .m3-select-field .m3-text-field-input[readonly] {
-    cursor: default;
   }
 
   .m3-select-field .m3-text-field-trailing-slot {
