@@ -17,6 +17,7 @@ const vContextMenu: Directive<HTMLElement, MenuTargetBinding> = {
         menu.classList.add('m3-dropdown');
 
         const onContextMenu = (event: MouseEvent) => {
+          if (host.matches(':disabled, [aria-disabled="true"]')) return;
           event.preventDefault();
 
           menu.style.removeProperty('position-anchor');

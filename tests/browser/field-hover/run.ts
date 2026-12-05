@@ -60,27 +60,73 @@ try {
       await input.evaluate((el) => (el as HTMLElement).blur());
     }
   }
-  const select = page.getByTestId('field-1').locator('[data-part="trigger"]');
-  for (const disabled of [false, true]) {
-    await page.locator('#disabled').setChecked(disabled);
-    for (const part of ['input', 'container', 'indicator']) {
-      const region = select.locator(`[data-part="${part}"]`);
-      const box = await region.boundingBox();
-      assert(box);
-      // Hit the first glyph, the left padding, or the center of the arrow.
-      const x = box.x + (part === 'indicator' ? box.width / 2 : 4);
-      const y = box.y + box.height / 2;
-      await page.mouse.move(x, y);
-      const cursor = await region.evaluate(
-        (el, point) => {
-          const hit = document.elementFromPoint(point.x, point.y);
-          return hit && el.contains(hit) ? getComputedStyle(hit).cursor : null;
-        },
-        { x, y },
-      );
-      const expected = part === 'input' ? 'text' : 'default';
-      assert.equal(cursor, disabled ? expected : 'pointer', `Select ${part}, disabled=${disabled}`);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  await cdp.send('DOM.getDocument');
+
+  for (const mode of ['disabled', 'native-disabled', 'enabled']) {
+    const disabled = mode !== 'enabled';
+    await page.locator('#disabled').setChecked(mode === 'disabled');
+    await page.locator('#native-disabled').setChecked(mode === 'native-disabled');
+    const actionCursor = disabled ? 'default' : 'pointer';
+    for (const index of [1, 2]) {
+      const trigger = page.getByTestId(`field-${index}`).locator('[data-part="trigger"]');
+      const input = trigger.locator('[data-part="input"]');
+      for (const part of ['input', 'container', 'indicator']) {
+        const region = trigger.locator(`[data-part="${part}"]`);
+        const box = await region.boundingBox();
+        assert(box);
+        // Hit the first glyph, the left padding, or the center of the arrow.
+        const x = box.x + (part === 'indicator' ? box.width / 2 : 4);
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        const cursor = await region.evaluate(
+          (el, point) => {
+            const hit = document.elementFromPoint(point.x, point.y);
+            return hit && el.contains(hit) ? getComputedStyle(hit).cursor : null;
+          },
+          { x, y },
+        );
+        if (part !== 'input' || index === 1 || disabled) {
+          assert.equal(cursor, part === 'input' && disabled ? 'text' : actionCursor, `${mode}: ${index} ${part}`);
+        }
+        if (part === 'indicator') {
+          await page.mouse.click(x, y);
+          assert.equal(await input.getAttribute('aria-expanded'), String(!disabled));
+          if (!disabled) await input.press('Escape');
+        }
+      }
     }
+    for (const scope of ['checkbox', 'radio', 'switch']) {
+      const root = page.locator(`[data-scope="${scope}"][data-part="root"]`);
+      for (const part of ['control', 'label']) {
+        const cursor = await root.locator(`[data-part="${part}"]`).evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+          return hit && getComputedStyle(hit).cursor;
+        });
+        assert.equal(cursor, actionCursor, `${mode}: ${scope} ${part}`);
+      }
+    }
+    const slider = page.getByRole('slider');
+    assert.equal(await slider.evaluate((el) => getComputedStyle(el).cursor), actionCursor);
+    const box = await slider.boundingBox();
+    assert(box);
+    // The native thumb lives in the browser's shadow tree, below elementFromPoint's input hit.
+    const { backendNodeId } = await cdp.send('DOM.getNodeForLocation', {
+      x: Math.floor(box.x + box.width / 2),
+      y: Math.floor(box.y + box.height / 2),
+      includeUserAgentShadowDOM: true,
+    });
+    const {
+      nodeIds: [nodeId],
+    } = await cdp.send('DOM.pushNodesByBackendIdsToFrontend', { backendNodeIds: [backendNodeId] });
+    assert(nodeId);
+    const { node } = await cdp.send('DOM.describeNode', { nodeId });
+    assert(node.attributes?.includes('thumb'));
+    const { computedStyle } = await cdp.send('CSS.getComputedStyleForNode', { nodeId });
+    assert.equal(computedStyle.find((property) => property.name === 'cursor')?.value, actionCursor, `${mode}: thumb`);
   }
 
   for (const toggle of ['disabled', 'native-disabled']) {

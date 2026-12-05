@@ -230,13 +230,12 @@ function handleMinuteInputKeydown(event: KeyboardEvent) {
   handleConfirm();
 }
 
-function getClockPointerState(event: PointerEvent) {
-  const target = event.currentTarget;
+function enabledClockFace(event: PointerEvent) {
+  const face = event.currentTarget;
+  return isHTMLElement(face) && face.querySelector('button')?.matches(':enabled') ? face : undefined;
+}
 
-  if (!isHTMLElement(target)) {
-    return undefined;
-  }
-
+function getClockPointerState(event: PointerEvent, target: HTMLElement) {
   const rect = target.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
   const centerY = rect.top + rect.height / 2;
@@ -273,12 +272,8 @@ function getClockMinute(rotation: number, snapToFiveMinutes: boolean) {
   return Math.floor((rotationInt + 3) / 6) % 60;
 }
 
-function updateClockFromPointer(event: PointerEvent, actionUp: boolean) {
-  const pointerState = getClockPointerState(event);
-
-  if (!pointerState) {
-    return;
-  }
+function updateClockFromPointer(event: PointerEvent, target: HTMLElement, actionUp: boolean) {
+  const pointerState = getClockPointerState(event, target);
 
   if (picker.activeSelection.value === 'minute') {
     picker.selectMinute(getClockMinute(pointerState.normalizedAngle, actionUp && !movedInPointerStream.value));
@@ -293,9 +288,8 @@ function handleClockPointerDown(event: PointerEvent) {
     return;
   }
 
-  const target = event.currentTarget;
-
-  if (!isHTMLElement(target)) {
+  const target = enabledClockFace(event);
+  if (!target) {
     return;
   }
 
@@ -305,11 +299,17 @@ function handleClockPointerDown(event: PointerEvent) {
   movedInPointerStream.value = false;
   suppressNextClockClick.value = event.target !== target;
   target.setPointerCapture(event.pointerId);
-  updateClockFromPointer(event, false);
+  updateClockFromPointer(event, target, false);
 }
 
 function handleClockPointerMove(event: PointerEvent) {
   if (activePointerId.value !== event.pointerId) {
+    return;
+  }
+
+  const target = enabledClockFace(event);
+  if (!target) {
+    finishClockPointer(event);
     return;
   }
 
@@ -321,7 +321,7 @@ function handleClockPointerMove(event: PointerEvent) {
     movedInPointerStream.value ||= deltaX * deltaX + deltaY * deltaY > 16;
   }
 
-  updateClockFromPointer(event, false);
+  updateClockFromPointer(event, target, false);
 }
 
 function handleClockPointerUp(event: PointerEvent) {
@@ -329,28 +329,25 @@ function handleClockPointerUp(event: PointerEvent) {
     return;
   }
 
-  const target = event.currentTarget;
+  const target = enabledClockFace(event);
+  if (target) {
+    updateClockFromPointer(event, target, true);
+  }
+  finishClockPointer(event);
+}
 
+function finishClockPointer(event: PointerEvent) {
+  if (activePointerId.value !== event.pointerId) return;
+  const target = event.currentTarget;
   if (isHTMLElement(target) && target.hasPointerCapture(event.pointerId)) {
     target.releasePointerCapture(event.pointerId);
   }
-
-  updateClockFromPointer(event, true);
-  activePointerId.value = undefined;
-  pointerStart.value = undefined;
-}
-
-function handleClockPointerCancel(event: PointerEvent) {
-  if (activePointerId.value !== event.pointerId) {
-    return;
-  }
-
   activePointerId.value = undefined;
   pointerStart.value = undefined;
 }
 
 function handleClockOptionClick(event: MouseEvent, option: ClockOption) {
-  if (suppressNextClockClick.value) {
+  if (suppressNextClockClick.value && event.detail !== 0) {
     suppressNextClockClick.value = false;
     event.preventDefault();
     event.stopPropagation();
@@ -560,7 +557,7 @@ const shape = useShape(() => props.shape);
             @pointerdown="handleClockPointerDown"
             @pointermove="handleClockPointerMove"
             @pointerup="handleClockPointerUp"
-            @pointercancel="handleClockPointerCancel"
+            @pointercancel="finishClockPointer"
             @keydown="handleClockKeydown"
           >
             <div class="m3-time-picker-clock-hand" data-part="clock-hand" aria-hidden="true" :style="clockHandStyle" />

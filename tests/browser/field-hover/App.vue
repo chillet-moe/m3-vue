@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Select, Combobox, TextField, Icon } from '@/index';
+import { Select, Combobox, TextField, Icon, CheckBox, Radio, Switch, Slider } from '@/index';
 const disabled = ref(false);
 const invalid = ref(false);
 const nativeDisabled = ref(false);
@@ -29,6 +29,10 @@ const options = [{ label: 'Coffee', value: 'coffee' }];
         <template v-if="control === TextField" #trailing><button type="button">Action</button></template>
       </component>
     </section>
+    <CheckBox :checked="false" :disabled="disabled">Checkbox</CheckBox>
+    <Radio :checked="false" :disabled="disabled">Radio</Radio>
+    <Switch :checked="false" :disabled="disabled">Switch</Switch>
+    <Slider :min="0" :max="100" :step="1" :value="50" :disabled="disabled" />
   </fieldset>
 </template>
 

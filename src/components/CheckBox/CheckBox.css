@@ -91,7 +91,7 @@
     --md-state-layer-color: var(--_selected-state-layer-color);
   }
 
-  .m3-checkbox[data-disabled='true'] {
+  .m3-checkbox:has(> .m3-checkbox-input:disabled) {
     cursor: default;
   }
 

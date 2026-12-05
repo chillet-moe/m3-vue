@@ -79,8 +79,10 @@ const safeTriangleStyle = computed(() => {
   };
 });
 
+const triggerSelector = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]';
+
 function focusTrigger() {
-  const triggerItem = triggerRef.value?.querySelector<HTMLElement>('[role="menuitem"]');
+  const triggerItem = triggerRef.value?.querySelector<HTMLElement>(triggerSelector);
   triggerItem?.focus();
 }
 
@@ -131,8 +133,9 @@ const closeSubmenuSelf = () => {
 };
 
 async function openSubmenu(focusFirst = false) {
+  const source = triggerRef.value?.querySelector<HTMLElement>(triggerSelector) ?? undefined;
+  if (source?.matches(':disabled, [aria-disabled="true"]')) return;
   parentMenu?.closeSubmenus(closeSubmenuSelf);
-  const source = triggerRef.value?.querySelector<HTMLElement>('[role="menuitem"]') ?? undefined;
 
   if (submenuMenuRef.value) {
     await submenuMenuRef.value.show(focusFirst, source);
@@ -268,7 +271,7 @@ function onFocusOut(event: FocusEvent) {
 function onTriggerClick(event: MouseEvent) {
   const target = event.target as HTMLElement | null;
 
-  if (!target || !target.closest('[role="menuitem"]')) {
+  if (!target || !target.closest(triggerSelector)) {
     return;
   }
 

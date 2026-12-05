@@ -8,7 +8,7 @@
     cursor: default;
   }
 
-  .m3-select[data-disabled='false'] > .m3-select-trigger {
+  .m3-select-trigger:has(> .m3-select-field > [data-part='container'] > [data-part='input']:enabled) {
     cursor: var(--md-cursor-action);
   }
 
@@ -50,7 +50,7 @@
     border-radius: var(--md-shape-action);
     background: transparent;
     color: currentColor;
-    cursor: var(--md-cursor-action);
+    cursor: inherit;
 
     --md-state-layer-color: currentColor;
   }

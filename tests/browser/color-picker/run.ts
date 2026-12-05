@@ -26,7 +26,14 @@ try {
   assert(await plane.evaluate((el) => el === document.activeElement));
   const surface = page.locator('[role="dialog"][data-scope="popover"] > [data-part="surface"]');
   async function checkPanelFits() {
-    const bounds = await surface.evaluate((el) => {
+    const bounds = await surface.evaluate(async (el) => {
+      // The popover scales the entire surface during entry. Measure its final viewport bounds.
+      await Promise.all(
+        el
+          .closest('[popover]')!
+          .getAnimations()
+          .map((animation) => animation.finished),
+      );
       const picker = el.querySelector('[data-scope="color-picker"]')!;
       const rect = el.getBoundingClientRect();
       return {
@@ -46,7 +53,6 @@ try {
       JSON.stringify(bounds),
     );
   }
-  await surface.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
   await checkPanelFits();
   await hex.fill('f00');
   await page.keyboard.press('Escape');

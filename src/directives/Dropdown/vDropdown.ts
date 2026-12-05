@@ -122,7 +122,9 @@ function setupDropdown(trigger: HTMLElement, binding: DirectiveBinding<DropdownT
     });
   };
 
+  const triggerDisabled = () => trigger.matches(':disabled, [aria-disabled="true"]');
   const onClick = (event: MouseEvent) => {
+    if (triggerDisabled()) return;
     if (suppressPointerClick) {
       suppressPointerClick = false;
       event.preventDefault();
@@ -143,7 +145,7 @@ function setupDropdown(trigger: HTMLElement, binding: DirectiveBinding<DropdownT
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (dropdown.getAttribute('role') !== 'menu') return;
+    if (triggerDisabled() || dropdown.getAttribute('role') !== 'menu') return;
 
     if (event.pointerType === 'mouse' && event.button === 0 && dropdown.matches(':popover-open')) {
       // An auto popover is light-dismissed on this pointerdown. Its following
@@ -162,6 +164,7 @@ function setupDropdown(trigger: HTMLElement, binding: DirectiveBinding<DropdownT
       trigger,
       menu: dropdown,
       open: () => {
+        if (triggerDisabled()) return;
         suppressPointerClick = true;
         showDropdownElement(dropdown, { source: anchor });
       },
@@ -179,6 +182,7 @@ function setupDropdown(trigger: HTMLElement, binding: DirectiveBinding<DropdownT
   };
 
   const onKeydown = (event: KeyboardEvent) => {
+    if (triggerDisabled()) return;
     if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
       return;
     }

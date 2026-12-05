@@ -181,7 +181,7 @@ const onChange = () => {
 };
 
 const onWheel = (event: WheelEvent) => {
-  if (!wheel.value || disabled || event.deltaY === 0) {
+  if (!wheel.value || isDisabled() || event.deltaY === 0) {
     return;
   }
 
@@ -213,6 +213,7 @@ const isValueIndicatorHovered = ref(false);
 const isValueIndicatorFocused = ref(false);
 const isValueIndicatorDragging = ref(false);
 const isValueDragging = ref(false);
+const isDisabled = () => disabled || inputRef.value?.matches(':disabled') === true;
 const isValueIndicatorVisible = computed(
   () =>
     !disabled &&
@@ -227,18 +228,6 @@ let isWindowPointerEndListenerActive = false;
 let isWindowViewportListenerActive = false;
 
 const pointerDragStartDistance = 3;
-
-const isCurrentPointerEvent = (event?: Event) => {
-  if (!event) {
-    return false;
-  }
-
-  if (!('pointerId' in event) || typeof event.pointerId !== 'number') {
-    return true;
-  }
-
-  return event.pointerId === activePointerId;
-};
 
 const supportsValueIndicatorPopover = (element: HTMLElement) => {
   return (
@@ -373,26 +362,20 @@ const refreshValueDisplayedStyleElements = () => {
   syncValueDisplayedStyle();
 };
 
-const syncValueIndicatorHoveredState = (event?: MouseEvent | PointerEvent) => {
+const syncValueIndicatorHoveredState = (event: PointerEvent) => {
   const input = inputRef.value;
-  if (!input) {
+  if (!input || input.matches(':disabled')) {
     isValueIndicatorHovered.value = false;
     return;
   }
-
-  if (event && 'clientX' in event && 'clientY' in event) {
-    const { top, right, bottom, left } = input.getBoundingClientRect();
-    isValueIndicatorHovered.value =
-      event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
-    return;
-  }
-
-  isValueIndicatorHovered.value = input.matches(':hover');
+  const { top, right, bottom, left } = input.getBoundingClientRect();
+  isValueIndicatorHovered.value =
+    event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
 };
 
 const syncValueIndicatorFocusedState = () => {
   const input = inputRef.value;
-  isValueIndicatorFocused.value = !disabled && Boolean(input?.matches(':focus-visible'));
+  isValueIndicatorFocused.value = Boolean(input?.matches(':focus-visible'));
 };
 
 const scheduleSyncValueIndicatorFocusedState = () => {
@@ -406,15 +389,13 @@ const scheduleSyncValueIndicatorFocusedState = () => {
   });
 };
 
-const stopValueIndicatorDragging = (event?: Event) => {
+const stopValueIndicatorDragging = (event: PointerEvent) => {
   if (isValueIndicatorDragging.value) {
     isValueIndicatorDragging.value = false;
-    if (event && 'clientX' in event && 'clientY' in event) {
-      syncValueIndicatorHoveredState(event as MouseEvent | PointerEvent);
-    }
+    syncValueIndicatorHoveredState(event);
   }
 
-  if (isCurrentPointerEvent(event)) {
+  if (typeof event.pointerId !== 'number' || event.pointerId === activePointerId) {
     isValueDragging.value = false;
     activePointerId = null;
     pointerDownPosition = null;
@@ -446,7 +427,7 @@ const onWindowPointerMove = (event: PointerEvent) => {
 
 const shouldListenToWindowPointerMove = () => {
   return (
-    (!disabled && valueIndicator.value && isValueIndicatorHovered.value) ||
+    (valueIndicator.value && isValueIndicatorHovered.value) ||
     isValueIndicatorDragging.value ||
     activePointerId !== null ||
     pointerDownPosition !== null
@@ -481,7 +462,7 @@ function syncWindowPointerListeners() {
 }
 
 const onValueIndicatorPointerEnter = () => {
-  if (disabled) {
+  if (isDisabled()) {
     return;
   }
 
@@ -495,7 +476,7 @@ const onValueIndicatorPointerLeave = () => {
 };
 
 const onValueIndicatorFocus = () => {
-  if (disabled) {
+  if (isDisabled()) {
     return;
   }
 
@@ -512,7 +493,7 @@ const onValueIndicatorBlur = () => {
 };
 
 const onValueIndicatorPointerDown = (event: PointerEvent) => {
-  if (disabled) {
+  if (isDisabled()) {
     return;
   }
 
@@ -533,7 +514,7 @@ const onValueIndicatorPointerDown = (event: PointerEvent) => {
 const onValueIndicatorKeyDown = (event: KeyboardEvent) => {
   scheduleSyncValueIndicatorFocusedState();
 
-  if (disabled) {
+  if (isDisabled()) {
     return;
   }
 
@@ -722,7 +703,6 @@ onBeforeUnmount(() => {
   <div
     ref="slider"
     v-positioned-focus-ring="{ target: '.m3-slider-handle', within: true }"
-    :aria-disabled="disabled"
     data-scope="slider"
     data-part="root"
     :class="[

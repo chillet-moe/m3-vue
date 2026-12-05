@@ -178,7 +178,7 @@
     --md-state-layer-color: var(--md-sys-color-primary);
   }
 
-  .m3-switch[data-disabled='true'] {
+  .m3-switch:has(> .m3-switch-input:disabled) {
     cursor: default;
   }
 

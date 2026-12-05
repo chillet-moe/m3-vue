@@ -55,9 +55,10 @@ let gesture:
       dragged: boolean;
     }
   | undefined;
+const isDisabled = () => disabled || input.value?.matches(':disabled') === true;
 
 function beginEdit() {
-  if (disabled || editing.value || gesture) return;
+  if (isDisabled() || editing.value || gesture) return;
   draft.value = String(value.value);
   input.value?.focus();
   input.value?.select();
@@ -71,14 +72,14 @@ function commit() {
   if (draft.value === undefined) return;
   const number = parseDecimal(draft.value.trim());
   draft.value = undefined;
-  if (disabled || number === undefined) return;
+  if (isDisabled() || number === undefined) return;
   const { minimum, maximum } = limits.value;
   if (rejectOutOfRange && (number < minimum || number > maximum)) return;
   value.value = Math.min(maximum, Math.max(minimum, number));
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (disabled || event.isComposing || gesture) return;
+  if (isDisabled() || event.isComposing || gesture) return;
   if (editing.value) {
     if (event.key === 'Escape') {
       event.stopPropagation();
@@ -118,7 +119,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function onPointerDown(event: PointerEvent) {
-  if (disabled || editing.value || gesture || event.button !== 0 || !event.isPrimary) return;
+  if (isDisabled() || editing.value || gesture || event.button !== 0 || !event.isPrimary) return;
   event.preventDefault();
   const field = event.currentTarget as HTMLInputElement;
   field.focus();
@@ -135,6 +136,7 @@ function onPointerDown(event: PointerEvent) {
 
 function onPointerMove(event: PointerEvent) {
   if (!gesture || event.pointerId !== gesture.id) return;
+  if (isDisabled()) return;
   const deltaX = event.clientX - gesture.startX;
   if (!gesture.dragged) {
     const deltaY = event.clientY - gesture.startY;
@@ -183,7 +185,10 @@ watch([value, () => disabled], () => {
     :value="draft ?? formatValue?.(value) ?? String(value)"
     :style="{ '--_fill': fill * 100 + '%' }"
     @input="onInput"
-    @blur="commit"
+    @blur="
+      gesture = undefined;
+      commit();
+    "
     @keydown="onKeydown"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"

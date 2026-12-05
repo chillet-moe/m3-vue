@@ -99,7 +99,7 @@
       border-radius: 50%;
       inline-size: var(--handle-height);
       block-size: var(--handle-height);
-      cursor: var(--md-cursor-action);
+      cursor: inherit;
     }
 
     input[type='range']::-moz-range-thumb {
@@ -111,10 +111,10 @@
       border-radius: 50%;
       inline-size: var(--handle-height);
       block-size: var(--handle-height);
-      cursor: var(--md-cursor-action);
+      cursor: inherit;
     }
 
-    input[disabled] {
+    input:disabled {
       cursor: default;
     }
 
@@ -127,7 +127,7 @@
     }
   }
 
-  .m3-slider[aria-disabled='true'] {
+  .m3-slider:has(> input:disabled) {
     --_slider-active-track-color: var(
       --md-slider-active-track-color,
       rgb(from var(--md-sys-color-on-surface) r g b / 0.38)
@@ -549,7 +549,7 @@
     --track-shape-inner: 999px;
     --stop-indicator-size: 0.125rem;
   }
-  .m3-slider-standard:not([aria-disabled='true']) {
+  .m3-slider-standard:has(> input:enabled) {
     --_slider-inactive-track-color: var(
       --md-slider-inactive-track-color,
       var(--md-sys-color-surface-container-highest)

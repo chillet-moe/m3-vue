@@ -36,6 +36,8 @@ const value = defineModel<ColorPickerValue>('value', { required: true });
 const emit = defineEmits<{ /** Request dismissal of the containing surface. */ close: [] }>();
 const root = useTemplateRef('root');
 const diagram = useTemplateRef('diagram');
+const hexField = useTemplateRef('hexField');
+const isDisabled = () => disabled || hexField.value?.el?.matches(':disabled') === true;
 defineExpose({ focus: () => diagram.value?.focus() });
 
 const { messages } = useM3Locale();
@@ -78,7 +80,6 @@ const spaces = computed(
     ] as const,
 );
 
-const hexField = useTemplateRef('hexField');
 async function copyHex() {
   const clipboard = root.value?.ownerDocument.defaultView?.navigator.clipboard;
   if (clipboard) {
@@ -150,18 +151,18 @@ const fields = computed(() => {
 });
 
 function setAlpha(a: number) {
-  if (!disabled && alpha && value.value.a !== a) value.value = { ...value.value, a };
+  if (value.value.a !== a) value.value = { ...value.value, a };
 }
 
 function reset() {
-  if (!disabled && defaultValue) value.value = { ...defaultValue, a: alpha ? defaultValue.a : value.value.a };
+  if (defaultValue) value.value = { ...defaultValue, a: alpha ? defaultValue.a : value.value.a };
 }
 function keydown(event: KeyboardEvent) {
   if (event.isComposing || event.defaultPrevented) return;
   const editingText = isHTMLTag(event.target, 'input') && event.target.type === 'text' && !event.target.readOnly;
   if (event.key === 'Escape') {
     emit('close');
-  } else if (event.key === 'Backspace' && defaultValue && !disabled && !editingText) {
+  } else if (event.key === 'Backspace' && defaultValue && !isDisabled() && !editingText) {
     event.preventDefault();
     reset();
   }
@@ -185,13 +186,13 @@ watch(
   },
 );
 async function sample() {
-  if (!sampler.value || disabled || request) return;
+  if (!sampler.value || request) return;
   const controller = new AbortController();
   request = controller;
   try {
     const { sRGBHex } = await new sampler.value().open({ signal: controller.signal });
     const rgb = parseHex(sRGBHex);
-    if (rgb && !controller.signal.aborted && !disabled) value.value = { ...rgb, a: value.value.a };
+    if (rgb && !controller.signal.aborted && !isDisabled()) value.value = { ...rgb, a: value.value.a };
   } catch (error) {
     if ((error as Error).name !== 'AbortError') throw error;
   } finally {
@@ -208,7 +209,7 @@ async function sample() {
     data-part="root"
     role="group"
     :aria-label="names.picker"
-    :aria-disabled="disabled"
+    :aria-disabled="disabled || undefined"
     @keydown="keydown"
   >
     <div class="m3-color-row" data-part="toolbar">

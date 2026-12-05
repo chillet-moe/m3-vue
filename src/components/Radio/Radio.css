@@ -74,7 +74,7 @@
     --md-state-layer-color: var(--md-sys-color-primary);
   }
 
-  .m3-radio[data-disabled='true'] {
+  .m3-radio:has(> .m3-radio-input:disabled) {
     cursor: default;
   }
 

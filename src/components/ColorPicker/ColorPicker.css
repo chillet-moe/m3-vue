@@ -60,6 +60,10 @@
   .m3-color-plane,
   .m3-color-track {
     position: relative;
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
     touch-action: none;
     user-select: none;
     cursor: crosshair;
@@ -103,7 +107,7 @@
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
-  .m3-color-picker[aria-disabled='true'] :is(.m3-color-plane, .m3-color-track) {
+  :is(.m3-color-plane, .m3-color-track):disabled {
     cursor: default;
   }
 

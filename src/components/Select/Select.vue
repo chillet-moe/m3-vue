@@ -235,6 +235,8 @@ const hasLeading = computed(() => {
   return Boolean(slots.leading);
 });
 
+const isDisabled = () => props.disabled || textFieldRef.value?.el?.matches(':disabled') === true;
+
 const select = useSelect({
   options: () => props.options,
   multiple: () => props.multiple,
@@ -254,7 +256,7 @@ const select = useSelect({
   focus: () => textFieldRef.value?.focus(),
   blur: () => textFieldRef.value?.blur(),
   showMenu: () => {
-    void menuRef.value?.show(false, triggerRef.value);
+    if (!isDisabled()) void menuRef.value?.show(false, triggerRef.value);
   },
   hideMenu: () => menuRef.value?.hide(),
 });
@@ -334,7 +336,7 @@ function handleBlur(event: FocusEvent) {
 }
 
 function handleTriggerPointerDown(event: PointerEvent) {
-  if (props.disabled || props.filterable || (event.target as Element).closest('[data-part="clear-button"]')) {
+  if (isDisabled() || props.filterable || (event.target as Element).closest('[data-part="clear-button"]')) {
     return;
   }
 
@@ -516,7 +518,7 @@ provideShape(() => props.shape);
       role="listbox"
       :aria-label="props.label ?? attrs['aria-label'] ?? filterAriaLabel"
       :aria-multiselectable="props.multiple || undefined"
-      @keydown="select.handleFilterKeydown"
+      @keydown="!isDisabled() && select.handleFilterKeydown($event)"
       @closed="select.handleMenuClosed"
     >
       <MenuContainer ref="containerRef" scrollable>

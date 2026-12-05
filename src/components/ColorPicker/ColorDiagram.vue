@@ -21,6 +21,7 @@ const props = defineProps<{
 const emit = defineEmits<{ adjust: [patch: Partial<Polar>]; opacity: [alpha: number] }>();
 const { messages } = useM3Locale();
 const plane = useTemplateRef('plane');
+const isDisabled = () => props.disabled || plane.value?.matches(':disabled') === true;
 defineExpose({ focus: () => plane.value?.focus() });
 
 type Axis = keyof Polar | 'a';
@@ -91,7 +92,7 @@ let drag:
   | { id: number; part: Part; bounds: DOMRect; x: number; y: number; clientX: number; clientY: number }
   | undefined;
 async function start(event: PointerEvent, part: Part) {
-  if (props.disabled || drag || !event.isPrimary || event.button !== 0) return;
+  if (isDisabled() || drag || !event.isPrimary || event.button !== 0) return;
   const target = event.currentTarget as HTMLElement;
   const bounds = target.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
@@ -101,7 +102,7 @@ async function start(event: PointerEvent, part: Part) {
   // Focusing the diagram commits any channel draft on blur. Read its updated
   // hue, saturation, level and alpha before applying the pointer position.
   await nextTick();
-  if (props.disabled || !target.hasPointerCapture(event.pointerId)) return;
+  if (isDisabled() || !target.hasPointerCapture(event.pointerId)) return;
   const { clientX, clientY } = event;
   let x = (clientX - bounds.left) / bounds.width;
   let y = (clientY - bounds.top) / bounds.height;
@@ -113,7 +114,7 @@ async function start(event: PointerEvent, part: Part) {
   if (!event.shiftKey) apply(part, x, y, event.ctrlKey);
 }
 function move(event: PointerEvent) {
-  if (!drag || drag.id !== event.pointerId || props.disabled) return;
+  if (!drag || drag.id !== event.pointerId || isDisabled()) return;
   const scale = event.shiftKey ? 0.1 : 1;
   drag.x += ((event.clientX - drag.clientX) / drag.bounds.width) * scale;
   drag.y += ((event.clientY - drag.clientY) / drag.bounds.height) * scale;
@@ -134,7 +135,7 @@ watch(
 );
 
 function keydown(event: KeyboardEvent, part: Part) {
-  if (props.disabled) return;
+  if (isDisabled()) return;
   let delta: number;
   switch (event.key) {
     case 'ArrowRight':
@@ -165,7 +166,7 @@ function keydown(event: KeyboardEvent, part: Part) {
   else emit('adjust', { [axis]: axis === 'h' ? next * 360 : next });
 }
 function scroll(event: WheelEvent) {
-  if (props.disabled || !event.deltaY) return;
+  if (isDisabled() || !event.deltaY) return;
   event.preventDefault();
   emit('adjust', { level: unit(props.point.level - Math.sign(event.deltaY) * (event.shiftKey ? 0.001 : 0.01)) });
 }
@@ -193,9 +194,11 @@ const tracks = computed(() => {
     @pointerup="end"
     @pointercancel="end"
     @lostpointercapture="end"
+    @focusout="drag = undefined"
     @wheel="scroll"
   >
-    <div
+    <button
+      type="button"
       ref="plane"
       class="m3-color-plane"
       data-part="plane"
@@ -208,12 +211,12 @@ const tracks = computed(() => {
       }"
       role="group"
       :aria-label="`${label(layout.x)} / ${label(layout.y)}`"
-      :aria-disabled="disabled"
-      :tabindex="disabled ? -1 : 0"
+      :disabled="disabled"
       @pointerdown="start($event, 'plane')"
       @keydown="keydown($event, 'plane')"
     />
-    <div
+    <button
+      type="button"
       v-for="track in tracks"
       :key="track.part"
       class="m3-color-track"
@@ -224,8 +227,7 @@ const tracks = computed(() => {
       :aria-valuemin="0"
       :aria-valuemax="track.axis === 'h' ? 360 : 1"
       :aria-valuenow="track.axis === 'h' ? point.h : fraction(track.axis)"
-      :aria-disabled="disabled"
-      :tabindex="disabled ? -1 : 0"
+      :disabled="disabled"
       @pointerdown="start($event, track.part)"
       @keydown="keydown($event, track.part)"
     />
