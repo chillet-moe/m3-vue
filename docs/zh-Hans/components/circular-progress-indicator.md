@@ -1,5 +1,5 @@
 ---
-title: 圆形进度指示器
+title: CircularProgressIndicator
 ---
 
 <script setup lang="ts">
@@ -27,7 +27,7 @@ const props = ref({
 });
 </script>
 
-# 圆形进度指示器
+# CircularProgressIndicator
 
 CircularProgressIndicator 沿圆形轨道显示确定或不确定进度。
 

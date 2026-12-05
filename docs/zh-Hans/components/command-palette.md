@@ -14,7 +14,7 @@ const props = ref({ label: '编辑器命令', size: undefined, shape: undefined 
 
 # CommandPalette
 
-使用命令面板查找并执行当前上下文中可用的操作。打开示例并搜索 `save`，或输入 `prefs` 按关键字查找命令。
+使用 CommandPalette 查找并执行当前上下文中可用的操作。打开示例并搜索 `save`，或输入 `prefs` 按关键字查找命令。
 
 <DemoContainer :src="demoSource" :viewport="false">
   <CommandPaletteDemo v-bind="props" />

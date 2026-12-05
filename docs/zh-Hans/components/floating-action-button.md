@@ -1,5 +1,5 @@
 ---
-title: 悬浮操作按钮
+title: FloatingActionButton
 ---
 
 <script setup lang="ts">
@@ -28,9 +28,9 @@ const props = ref({
 });
 </script>
 
-# 悬浮操作按钮
+# FloatingActionButton
 
-悬浮操作按钮代表屏幕上的主要操作。此组件实现 M3 Expressive FAB 的尺寸和颜色样式；加入标签内容后即成为扩展型 FAB。
+FloatingActionButton 代表屏幕上的主要操作。此组件实现 M3 Expressive FAB 的尺寸和颜色样式；加入标签内容后即成为扩展型 FAB。
 
 操作组件会将 `title` 转换为组件库的工具提示。有关共同行为和可访问名称回退方式，请参阅[操作工具提示](/zh-Hans/components/tooltip#action-tooltips)。
 

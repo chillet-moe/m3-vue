@@ -15,7 +15,7 @@ import ScrollableContentVisualOverflowSrc from '../../demos/guides/ScrollableCon
 
 对于自定义面板，应限制可用高度，并在需要承载滚动条的区域上设置 `overflow: auto`。将内容内边距放在该区域内部。如果后代表面会在定位容器之外绘制阴影，外层定位容器应避免裁剪内容。
 
-## 对话框、底部面板和侧面板中的视觉溢出
+## Dialog、BottomSheet 和 SideSheet 中的视觉溢出 {#对话框、底部面板和侧面板中的视觉溢出}
 
 Dialog、BottomSheet 和 SideSheet 会在公开内容滚动时保持标题和操作可见。其内容滚动区域在块轴方向包含默认的视觉溢出内缩，因此普通子元素的海拔阴影、焦点指示器、浮动标签、轮廓和小幅变换不会在滚动区域的首尾位置被裁剪。
 

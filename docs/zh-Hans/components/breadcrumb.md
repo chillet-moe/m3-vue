@@ -1,5 +1,5 @@
 ---
-title: 面包屑
+title: Breadcrumb
 ---
 
 <script setup lang="ts">
@@ -25,9 +25,9 @@ const props = ref({
 });
 </script>
 
-# 面包屑
+# Breadcrumb
 
-面包屑用于显示当前页面在导航层级中的位置。
+Breadcrumb 用于显示当前页面在导航层级中的位置。
 
 <DemoContainer>
   <Breadcrumb v-bind="props" />

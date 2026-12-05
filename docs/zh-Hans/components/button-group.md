@@ -1,5 +1,5 @@
 ---
-title: 按钮组
+title: ButtonGroup
 ---
 
 <script setup lang="ts">
@@ -38,9 +38,9 @@ watch(
 );
 </script>
 
-# 按钮组
+# ButtonGroup
 
-按钮组将相关选项以视觉方式组合在一起，同时支持单选或多选。
+ButtonGroup 将相关选项以视觉方式组合在一起，同时支持单选或多选。
 
 <DemoContainer :viewport="false">
   <ButtonGroup v-bind="props" v-model="modelValue" name="button-group-docs">

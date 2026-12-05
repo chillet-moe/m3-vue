@@ -1,5 +1,5 @@
 ---
-title: 悬浮操作按钮菜单
+title: FloatingActionButtonMenu
 ---
 
 <script setup lang="ts">
@@ -29,9 +29,9 @@ const props = ref({
 });
 </script>
 
-# 悬浮操作按钮菜单
+# FloatingActionButtonMenu
 
-FAB 菜单从悬浮操作按钮展开，用于显示一组相关操作。此组件使用原生弹出层 API，实现 M3 Expressive 单尺寸菜单，并提供主色、次要色和第三层级颜色组。
+FloatingActionButtonMenu 从 FAB 展开，用于显示一组相关操作。此组件使用原生弹出层 API，实现 M3 Expressive 单尺寸菜单，并提供主色、次要色和第三层级颜色组。
 
 <DemoContainer>
   <FloatingActionButtonMenu v-bind="props" @update:open="props.open = $event">

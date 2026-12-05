@@ -28,7 +28,7 @@ const modelValue = ref('');
 
 # InputOtp
 
-OTP 输入框用于收集简短的一次性验证码，提供单字符输入格、键盘导航、粘贴分配和表单提交支持。
+InputOtp 用于收集简短的一次性验证码，提供单字符输入格、键盘导航、粘贴分配和表单提交支持。
 
 <DemoContainer>
   <div style="display: grid; gap: 0.25rem;">

@@ -1,5 +1,5 @@
 ---
-title: 图标按钮
+title: IconButton
 ---
 
 <script setup lang="ts">
@@ -37,9 +37,9 @@ const props = ref({
 });
 </script>
 
-# 图标按钮
+# IconButton
 
-图标按钮提供紧凑、以图标为主的操作，并沿用组件库的 Material 3 形状、强调层级和尺寸变体。
+IconButton 提供紧凑、以图标为主的操作，并沿用组件库的 Material 3 形状、强调层级和尺寸变体。
 
 操作组件会将 `title` 转换为组件库的工具提示。有关共同行为和可访问名称回退方式，请参阅[操作工具提示](/zh-Hans/components/tooltip#action-tooltips)。
 

@@ -1,5 +1,5 @@
 ---
-title: 按钮
+title: Button
 ---
 
 <script setup lang="ts">
@@ -40,9 +40,9 @@ const props = ref({
 });
 </script>
 
-# 按钮
+# Button
 
-按钮用于触发主要、次要或低强调操作，并采用 Material 3 视觉样式。
+Button 用于触发主要、次要或低强调操作，并采用 Material 3 视觉样式。
 
 操作组件会将 `title` 转换为组件库的工具提示。有关共同行为，请参阅[操作工具提示](/zh-Hans/components/tooltip#action-tooltips)。
 

@@ -1,5 +1,5 @@
 ---
-title: 树形视图
+title: TreeView
 ---
 
 <script setup lang="ts">
@@ -15,7 +15,7 @@ import TreeViewVirtualSrc from '../../demos/tree-view/TreeViewVirtual.vue?raw';
 const props = ref({});
 </script>
 
-# 树形视图
+# TreeView
 
 紧凑的单选树形视图，适用于项目文件和设置类别。展开、选择与键盘焦点彼此独立。`useTree` 会生成有序的可见节点列表；`TreeView` 使用 `TreeItem` 呈现该列表。数据和交互状态独立于已挂载的行。
 

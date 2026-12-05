@@ -1,5 +1,5 @@
 ---
-title: 底部弹出层
+title: BottomSheet
 ---
 
 <script setup lang="ts">
@@ -21,9 +21,9 @@ const props = ref({
 const open = ref(false);
 </script>
 
-# 底部弹出层
+# BottomSheet
 
-底部弹出层使用原生 `<dialog>` 元素，从视口底部呈现模态内容。页面背景的滚动锁定会持续到弹出层视觉退出完成。
+BottomSheet 使用原生 `<dialog>` 元素，从视口底部呈现模态内容。页面背景的滚动锁定会持续到弹出层视觉退出完成。
 
 <DemoContainer :viewport="false">
   <Button @click="open = true">打开底部弹出层</Button>

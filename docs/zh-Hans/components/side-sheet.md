@@ -27,7 +27,7 @@ const open = ref(false);
 
 # SideSheet
 
-侧边面板使用原生 `<dialog>` 元素，从视口侧边呈现模态辅助内容。默认情况下，面板后方页面的滚动锁定会持续到视觉退出完成。
+SideSheet 使用原生 `<dialog>` 元素，从视口侧边呈现模态辅助内容。默认情况下，面板后方页面的滚动锁定会持续到视觉退出完成。
 
 <DemoContainer :viewport="false">
   <Button @click="open = true">打开侧边面板</Button>

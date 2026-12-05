@@ -9,7 +9,7 @@ import ShowDialogDefaultSrc from '../../demos/show-dialog/ShowDialogDefault.vue?
 
 # showDialog
 
-`showDialog()` 是以程序方式打开模态对话框的入口。它通过应用的 [`OverlayHost`](/zh-Hans/components/overlay-host) 渲染 `Dialog`，等待其关闭后返回对话框结果。
+`showDialog()` 通过应用的 [`OverlayHost`](/zh-Hans/components/overlay-host) 以程序方式打开模态 `Dialog`，等待其关闭后返回结果。
 
 <DemoContainer :src="ShowDialogDefaultSrc" :viewport="false"><ShowDialogDefault /></DemoContainer>
 

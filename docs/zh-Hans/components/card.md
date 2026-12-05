@@ -1,5 +1,5 @@
 ---
-title: 卡片
+title: Card
 ---
 
 <script setup lang="ts">
@@ -19,9 +19,9 @@ const props = ref({
 });
 </script>
 
-# 卡片
+# Card
 
-卡片为分组内容提供灵活的容器表面，并支持悬浮、填充、描边和交互样式。
+Card 为分组内容提供灵活的容器表面，并支持悬浮、填充、描边和交互样式。
 
 <DemoContainer :viewport="false">
   <Card

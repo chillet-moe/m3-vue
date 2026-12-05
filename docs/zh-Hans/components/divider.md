@@ -1,5 +1,5 @@
 ---
-title: 分隔线
+title: Divider
 ---
 
 <script setup lang="ts">
@@ -23,9 +23,9 @@ const props = ref({
 });
 </script>
 
-# 分隔线
+# Divider
 
-分隔线用于将相关内容划分为清晰的组。
+Divider 用于将相关内容划分为清晰的组。
 
 <DemoContainer :viewport="false">
   <div style="display: grid; gap: 1rem; inline-size: min(100%, 22rem)">

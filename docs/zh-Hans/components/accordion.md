@@ -1,5 +1,5 @@
 ---
-title: 折叠面板
+title: Accordion
 ---
 
 <script setup lang="ts">
@@ -11,7 +11,7 @@ import AccordionStandalone from '../../demos/accordion/AccordionStandalone.vue';
 import AccordionStandaloneSrc from '../../demos/accordion/AccordionStandalone.vue?raw';
 </script>
 
-# 折叠面板
+# Accordion
 
 Accordion 以 `useAccordion` 组合式函数的形式提供。它负责管理展开状态、ARIA 属性、禁用行为和触发器的键盘导航，标记结构与视觉设计则由调用方决定。
 

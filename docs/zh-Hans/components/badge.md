@@ -1,5 +1,5 @@
 ---
-title: 徽标
+title: Badge
 ---
 
 <script setup lang="ts">
@@ -22,9 +22,9 @@ const props = ref({
 });
 </script>
 
-# 徽标
+# Badge
 
-徽标用于显示紧凑的状态标记或小型计数。简单圆点使用 small 变体，数字标签使用 large 变体。
+Badge 用于显示紧凑的状态标记或小型计数。简单圆点使用 small 变体，数字标签使用 large 变体。
 
 <DemoContainer :viewport="false">
   <Badge v-bind="props" />
