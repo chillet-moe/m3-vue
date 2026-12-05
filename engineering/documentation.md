@@ -17,6 +17,8 @@ Keep example source beside its component under `docs/demos/`. Share demo helpers
 
 ## Languages and links
 
-English pages in `docs/` have matching Simplified Chinese pages in `docs/zh-Hans/`. The package-facing `docs/README.md` is the only exception. Follow the repository's translation workflow when changing prose. Update references and navigation in both languages when moving pages. Use explicit stable anchors for sections that replace standalone guides.
+Keep corresponding documentation pages in sync across all supported languages. The package-facing `docs/README.md` is the only exception. Follow the repository's translation workflow when changing prose. Update references and navigation in every supported language when moving pages. Use explicit stable anchors for sections that replace standalone guides.
+
+Preserve official component names without translation in all languages, including in titles and prose.
 
 Run `pnpm run check` and `pnpm run docs:build` after structural changes. The documentation check verifies page pairs and authored local Markdown link targets; the VitePress build validates imports and rendered page links. Neither substitutes for opening affected pages to inspect layout, API controls, navigation, and examples.

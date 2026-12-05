@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { locales } from '../docs/.vitepress/locales.ts';
 
 const root = fileURLToPath(new URL('../docs/', import.meta.url));
 const pages = [];
@@ -14,13 +15,25 @@ function collect(directory) {
 }
 collect(root);
 const errors = [];
+const localeDirectories = ['', ...Object.keys(locales).filter((locale) => locale !== 'root')];
+const pageNames = new Set(pages.map((page) => relative(root, page)));
+const translationSources = new Map();
+for (const name of pageNames) {
+  // The package README is tooling documentation, not a localized site page.
+  if (name === 'README.md') continue;
+  const [directory, ...segments] = name.split(sep);
+  const pagePath = localeDirectories.includes(directory) ? segments.join(sep) : name;
+  if (!translationSources.has(pagePath)) translationSources.set(pagePath, name);
+}
+for (const [pagePath, source] of translationSources) {
+  for (const directory of localeDirectories) {
+    const counterpart = join(directory, pagePath);
+    if (!pageNames.has(counterpart)) errors.push(`${source}: missing translation ${counterpart}`);
+  }
+}
+
 for (const page of pages) {
   const name = relative(root, page);
-  // The package README is tooling documentation, not a localized site page.
-  if (name !== 'README.md') {
-    const counterpart = name.startsWith('zh-Hans/') ? name.slice(8) : `zh-Hans/${name}`;
-    if (!existsSync(join(root, counterpart))) errors.push(`${name}: missing translation ${counterpart}`);
-  }
   const content = readFileSync(page, 'utf8').replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '');
   // Check authored local Markdown links. VitePress validates rendered page links during its build.
   for (const match of content.matchAll(/\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) {
@@ -42,5 +55,5 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`Documentation checks passed: ${pages.length} pages, translation pairs and local links.`);
+  console.log(`Documentation checks passed: ${pages.length} pages, locale coverage and local links.`);
 }

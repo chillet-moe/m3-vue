@@ -2,7 +2,8 @@ import { defineConfig } from 'vitepress';
 import { createScopeBoundaryVueOptions } from '@chillet/vue-scope-boundary/vite';
 import { fileURLToPath } from 'url';
 import { Features } from 'lightningcss';
-import { sidebar, chineseSidebar } from './sidebar.ts';
+import { sidebar } from './sidebar.ts';
+import { locales } from './locales.ts';
 import { componentMetaPlugin } from './plugins/component-meta.ts';
 import { componentAnatomyPlugin } from './plugins/component-anatomy.ts';
 import { sourceApiMetaPlugin } from './plugins/source-api-meta.ts';
@@ -20,20 +21,7 @@ export default () =>
     lang: 'en-US',
     title: 'M3 Vue',
     description: 'Material Design 3 components for Vue',
-    locales: {
-      root: { label: 'English', lang: 'en-US' },
-      'zh-Hans': {
-        label: '简体中文',
-        lang: 'zh-Hans',
-        description: '适用于 Vue 的 Material Design 3 组件',
-        themeConfig: {
-          langMenuLabel: '切换语言',
-          nav: [{ text: '文档', link: '/zh-Hans/getting-started' }],
-          sidebar: chineseSidebar,
-          outline: { label: '本页目录' },
-        },
-      },
-    },
+    locales,
     appearance: true,
     markdown: {
       // Keyboard scrolling belongs to the DocsTable scrollport.
