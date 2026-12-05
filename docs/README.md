@@ -1,6 +1,6 @@
 # Bundled Docs
 
-This package publishes a curated subset of the `docs/` directory for local inspection by editors, agents, and other tooling.
+This package includes selected English documentation and example source for local inspection by editors, agents, and other tooling.
 
 ## Start Here
 
@@ -11,7 +11,6 @@ This package publishes a curated subset of the `docs/` directory for local inspe
 - Start with [Customization](./guides/styling.md) for presets, CSS tokens and cursor policy. [Field layout](./guides/field-layout.md) covers labels and spacing across inputs.
 - The [composables index](./guides/composables.md) links custom interaction tasks to their component examples and API references.
 - `docs/utilities/*.md` covers elevation, list grouping, SVG shape paths and state layers.
-- `docs/zh-Hans/` contains Simplified Chinese counterparts to the English pages.
 - `docs/demos/**/*.vue` contains the example source used by many component pages.
 
 ## Notes

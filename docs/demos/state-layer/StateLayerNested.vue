@@ -16,7 +16,7 @@ onBeforeUnmount(() => release?.());
       class="m3-state-layer"
       ref="surface"
       role="group"
-      aria-label="嵌套状态层"
+      aria-label="Nested state layers"
       style="
         width: 220px;
         height: 120px;
@@ -32,7 +32,7 @@ onBeforeUnmount(() => release?.());
         user-select: none;
       "
     >
-      <span>外层</span>
+      <span>Outer</span>
       <button
         class="m3-state-layer"
         type="button"
@@ -51,7 +51,7 @@ onBeforeUnmount(() => release?.());
           font-size: 0.85em;
         "
       >
-        内层
+        Inner
       </button>
     </div>
   </div>
