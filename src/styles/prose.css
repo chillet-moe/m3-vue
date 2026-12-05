@@ -48,10 +48,7 @@
     vertical-align: baseline;
   }
 
-  thead:first-child tr:first-child th,
-  thead:first-child tr:first-child td,
-  tbody:first-child tr:first-child th,
-  tbody:first-child tr:first-child td {
+  :nth-child(1 of thead, tbody) > tr:first-child > :is(th, td) {
     border-top: 0;
   }
 }

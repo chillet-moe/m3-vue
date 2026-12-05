@@ -45,6 +45,16 @@ const rowSize = inject(rowSizeContextKey, undefined);
 </style>
 
 <style>
+@layer vitepress-defaults {
+  /* The Card supplies the perimeter and m3-table supplies the internal dividers. */
+  .docs-table-scroll > table > :is(thead, tbody, tfoot) > tr {
+    &,
+    > :is(th, td) {
+      border: 0;
+    }
+  }
+}
+
 /* These rules apply to the native table supplied by either Markdown or a reference component. */
 .docs-table-scroll > table {
   display: table;
