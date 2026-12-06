@@ -8,6 +8,11 @@
     --_field-text-tracking: var(--md-sys-typescale-body-large-tracking);
     --_field-icon-size: --density-icon(24, body-large, 16);
     --_field-height: --control-height(56);
+    --_field-outline-width: var(--md-button-medium-outlined-outline-width, var(--md-control-outline-width-medium));
+    --_field-square-radius: var(
+      --md-button-medium-container-shape-square,
+      var(--_shape-radius, var(--md-shape-action-square-medium))
+    );
     --_field-padding-inline: --density-space(16, 8, 2);
     --_field-padding-block: --density-space(8, 4, 2);
   }
@@ -23,12 +28,22 @@
 
   .m3-field-size[data-size='extra-small'] {
     --_field-height: --control-height(32);
+    --_field-outline-width: var(--md-button-xsmall-outlined-outline-width, var(--md-control-outline-width-extra-small));
+    --_field-square-radius: var(
+      --md-button-xsmall-container-shape-square,
+      var(--_shape-radius, var(--md-shape-action-square-small))
+    );
     --_field-padding-inline: --density-space(8, 8, 2);
     --_field-padding-block: --density-space(4, 4, 2);
   }
 
   .m3-field-size[data-size='small'] {
     --_field-height: --control-height(40);
+    --_field-outline-width: var(--md-button-small-outlined-outline-width, var(--md-control-outline-width-small));
+    --_field-square-radius: var(
+      --md-button-small-container-shape-square,
+      var(--_shape-radius, var(--md-shape-action-square-small))
+    );
     --_field-padding-inline: --density-space(12, 8, 2);
   }
 }

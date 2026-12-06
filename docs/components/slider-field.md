@@ -26,6 +26,8 @@ Use `lower-limit` and `upper-limit` to restrict the values users can select or e
 
 Use `size="extra-small"`, `size="small"`, or `size="medium"` to align with a single-line TextField of the same size. Set `fieldSize` in `M3VuePlugin` for the application or provide `fieldContextKey` with a `size` for a subtree. An explicit `size` on the field takes precedence. The fallback is `extra-small`; the compact preset supplies `small` with compact typography and spacing.
 
+Use `shape` to choose `rounded`, `square`, `minimal`, or `sharp`. SliderField uses the field shape, then the shared shape default, and falls back to `square`. Its resting border follows the same size and color tokens as an outlined Button.
+
 ## Step adjustments and exact input
 
 Click the field or focus it and press Enter to select the number for editing. Press Enter or leave the field to commit. Escape discards the edit. An unfinished entry such as `-` leaves the model unchanged. A number outside the range is clamped to the nearest endpoint. Set `reject-out-of-range` to discard that entry on commit. Use `format-value` to add units or round the resting display. Editing starts with the full numeric value. If the bound number changes externally, the field discards its pending draft.

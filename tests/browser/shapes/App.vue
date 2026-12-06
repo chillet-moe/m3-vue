@@ -9,6 +9,7 @@ import {
   ButtonGroup,
   ButtonGroupItem,
   TextField,
+  SliderField,
   Select,
   Combobox,
   InputOtp,
@@ -75,6 +76,8 @@ const items = [{ value: 'node', label: 'Node' }];
       </div>
       <Select data-testid="select" label="Select" :options="options" />
       <Combobox label="Combobox" :options="options" />
+      <SliderField data-testid="slider-field" :value="42" size="small" aria-label="Amount" />
+      <SliderField data-testid="slider-local" :value="42" shape="sharp" aria-label="Local amount" />
       <InputOtp data-testid="otp" />
       <CheckBox data-testid="checkbox" :checked="true" /><Card data-testid="card">Card</Card
       ><Chip data-testid="chip">Chip</Chip><FloatingActionButton data-testid="fab" icon="add" />

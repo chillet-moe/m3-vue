@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useShape, type M3Shape } from '@/styles/shape';
+import type { M3Shape } from '@/styles/shape';
 import type { StyleValue } from 'vue';
 defineOptions({ inheritAttrs: false });
 import vTooltip, { type TooltipConfig } from '@/directives/Tooltip/vTooltip';
@@ -24,6 +24,7 @@ import {
 } from '@/components/TimePicker';
 import {
   fieldContextKey,
+  useFieldShape,
   useFieldLabelClearanceStyle,
   useFieldSize,
   useFieldLabelBehavior,
@@ -164,7 +165,7 @@ const timePickerContext = inject(timePickerContextKey, undefined);
 const timePickerFormat = computed(() => props.timePickerFormat ?? unref(timePickerContext?.format) ?? '24h');
 const labelBehavior = useFieldLabelBehavior(() => props.labelBehavior);
 const labelClearanceStyle = useFieldLabelClearanceStyle(() => props.labelClearance, labelBehavior);
-const shape = useShape(() => props.shape ?? unref(fieldContext?.shape), 'square');
+const shape = useFieldShape(() => props.shape);
 
 const emit = defineEmits<{
   input: [event: Event];

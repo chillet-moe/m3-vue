@@ -75,6 +75,12 @@ try {
     ['rounded', '28px', '16px', '12px'],
   ] as const) {
     await shapePicker.selectOption(shape);
+    assert.deepEqual(
+      await radii('[data-testid="slider-field"]'),
+      await radii('[data-testid="button"]'),
+      `${shape}: SliderField`,
+    );
+    assert.deepEqual(await radii('[data-testid="slider-local"]'), [Array(4).fill('0px')]);
     assert.deepEqual(await radii(bottomSheet), [[top, top, '0px', '0px']], `${shape}: BottomSheet`);
     assert.deepEqual(await radii(endSheet), [[side, '0px', '0px', side]], `${shape}: SideSheet end`);
     assert.deepEqual(await radii(startSheet), [['0px', side, side, '0px']], `${shape}: SideSheet start`);

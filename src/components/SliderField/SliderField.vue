@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import type { TextFieldSize } from '@/components/TextField/TextField.vue';
-import { useFieldSize } from '@/components/TextField/FieldContext';
+import type { M3Shape } from '@/styles/shape';
+import { useFieldShape, useFieldSize } from '@/components/TextField/FieldContext';
 import { parseDecimal } from '@/internal/parseDecimal';
 import { getSliderLimits, moveSliderSteps, snapSliderValue } from '@/internal/sliderSteps';
 
@@ -22,6 +23,8 @@ export type SliderFieldProps = {
   rejectOutOfRange?: boolean;
   /** Field size. Inherits the field default and falls back to extra-small. */
   size?: TextFieldSize;
+  /** Corner style. Inherits the field or shared shape default. */
+  shape?: M3Shape;
   disabled?: boolean;
 };
 
@@ -32,10 +35,12 @@ const {
   upperLimit,
   step = 1,
   size,
+  shape,
   disabled,
   formatValue,
   rejectOutOfRange,
 } = defineProps<SliderFieldProps>();
+const effectiveShape = useFieldShape(() => shape);
 const effectiveSize = useFieldSize(() => size, 'extra-small');
 const value = defineModel<number>('value', { required: true });
 const input = useTemplateRef('input');
@@ -173,6 +178,8 @@ watch([value, () => disabled], () => {
     class="m3-slider-field m3-field-size"
     data-scope="slider-field"
     data-part="root"
+    data-m3-shape
+    :data-shape="effectiveShape"
     :data-size="effectiveSize"
     type="text"
     inputmode="decimal"

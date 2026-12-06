@@ -4,18 +4,20 @@
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--_field-height);
-    padding-block: var(--_field-padding-block);
-    padding-inline: var(--_field-padding-inline);
-    border: 0;
-    border-radius: var(--md-shape-compact);
-    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+    padding-block: calc(var(--_field-padding-block) - var(--_field-outline-width));
+    padding-inline: calc(var(--_field-padding-inline) - var(--_field-outline-width));
+    border: var(--_field-outline-width) solid
+      var(--md-button-outlined-outline-color, var(--md-control-outline-color, var(--md-sys-color-outline-variant)));
+    border-radius: var(--_field-square-radius);
+    /* Paint the value fill beneath the translucent border, aligned to the full drag range. */
+    background-origin: border-box;
     background-color: var(--md-color-container, var(--md-sys-color-surface-container-high));
     background-image: linear-gradient(
       to right,
       --translucent(var(--md-sys-color-primary), 0.22) var(--_fill),
       transparent var(--_fill)
     );
-    color: var(--md-color-on-container, var(--md-sys-color-on-surface));
+    color: var(--md-color-on-container, var(--md-sys-color-on-surface-variant));
     text-align: center;
     font-family: var(--_field-text-font), sans-serif;
     font-size: var(--_field-text-size);
@@ -23,6 +25,10 @@
     line-height: var(--_field-text-line-height);
     letter-spacing: var(--_field-text-tracking);
     font-variant-numeric: tabular-nums;
+  }
+
+  .m3-slider-field[data-shape='rounded'] {
+    border-radius: var(--md-button-container-shape-round, var(--md-shape-action));
   }
 
   .m3-slider-field:read-only {

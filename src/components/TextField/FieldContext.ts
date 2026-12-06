@@ -9,7 +9,7 @@ import {
   type MaybeRefOrGetter,
 } from 'vue';
 import type { TextFieldSize } from './TextField.vue';
-import type { M3Shape } from '@/styles/shape';
+import { useShape, type M3Shape } from '@/styles/shape';
 
 export type FieldLabelBehavior = 'floating' | 'external';
 
@@ -49,4 +49,9 @@ export function useFieldSize(size: MaybeRefOrGetter<TextFieldSize | undefined>, 
 export function useFieldLabelBehavior(behavior: MaybeRefOrGetter<FieldLabelBehavior | undefined>) {
   const context = inject(fieldContextKey, undefined);
   return computed<FieldLabelBehavior>(() => toValue(behavior) ?? unref(context?.labelBehavior) ?? 'floating');
+}
+
+export function useFieldShape(shape: MaybeRefOrGetter<M3Shape | undefined>) {
+  const context = inject(fieldContextKey, undefined);
+  return useShape(() => toValue(shape) ?? unref(context?.shape), 'square');
 }

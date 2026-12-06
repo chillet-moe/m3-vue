@@ -26,6 +26,8 @@ const props = ref({ min: 0, max: 100, step: 1 });
 
 使用 `size="extra-small"`、`size="small"` 或 `size="medium"`，可与相同尺寸的单行 TextField 对齐。在 `M3VuePlugin` 中设置 `fieldSize` 作为应用默认值，或通过 `fieldContextKey` 为子树提供 `size`。字段上显式设置的 `size` 优先级最高。默认回退尺寸为 `extra-small`；compact 预设提供 `small`，并搭配紧凑排版和间距。
 
+使用 `shape` 选择 `rounded`、`square`、`minimal` 或 `sharp`。SliderField 会依次采用字段的形状设置、共享形状默认值；如果都未设置，则回退为 `square`。其静止状态边框使用与 outlined Button 相同的尺寸和颜色 token。
+
 ## 步进调整与精确输入
 
 点击字段或聚焦后按 Enter，可选中数值进行编辑。按 Enter 或离开字段即可提交；按 Escape 会放弃编辑。未完成的输入（例如 `-`）不会改变模型。超出范围的数值会限制到最近的端点。设置 `reject-out-of-range` 后，提交时会丢弃超出范围的输入。使用 `format-value` 可添加单位或舍入非编辑状态下的显示值。编辑从完整数值开始。如果绑定的数值在外部发生变化，字段会丢弃待提交的草稿。
