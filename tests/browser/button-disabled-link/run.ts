@@ -7,6 +7,7 @@ import { createServer, type ViteDevServer } from 'vite';
 type VisualStyle = {
   backgroundColor: string;
   boxShadow: string;
+  borderColor: string;
   color: string;
   cursor: string;
 };
@@ -25,6 +26,7 @@ const readVisualStyle = (page: Page, selector: string) =>
     return {
       backgroundColor: style.backgroundColor,
       boxShadow: style.boxShadow,
+      borderColor: style.borderTopColor,
       color: style.color,
       cursor: style.cursor,
     };
@@ -99,8 +101,8 @@ try {
   const filled = await backgroundPixel('.icon-button-native-disabled');
   assert(Math.abs(filled[3]! / 255 - 0.1) < 1 / 255);
   assert.deepEqual(await backgroundPixel('.outlined-toggle-true'), filled);
-  assert.equal((await readVisualStyle(page, '.outlined-toggle-true')).boxShadow, 'none');
-  assert.notEqual((await readVisualStyle(page, '.outlined-toggle-false')).boxShadow, 'none');
+  assert.equal((await readVisualStyle(page, '.outlined-toggle-true')).borderColor, 'rgba(0, 0, 0, 0)');
+  assert.notEqual((await readVisualStyle(page, '.outlined-toggle-false')).borderColor, 'rgba(0, 0, 0, 0)');
 
   console.log('Disabled link action browser regressions passed.');
 } finally {
