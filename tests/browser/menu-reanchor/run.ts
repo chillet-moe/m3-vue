@@ -38,7 +38,7 @@ try {
         const target = anchor.getBoundingClientRect();
         return (
           panel.matches(':popover-open') &&
-          Math.abs(id === 'popover' ? box.right - target.right : box.left - target.left) < 2 &&
+          Math.abs(box.left - target.left) < 2 &&
           Math.abs(box.top - target.bottom) < 16
         );
       },
