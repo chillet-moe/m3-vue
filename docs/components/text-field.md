@@ -14,6 +14,8 @@ import TextFieldPassword from '../demos/text-field/TextFieldPassword.vue';
 import TextFieldPasswordSrc from '../demos/text-field/TextFieldPassword.vue?raw';
 import TextFieldButtonOutlineComparison from '../demos/text-field/TextFieldButtonOutlineComparison.vue';
 import TextFieldButtonOutlineComparisonSrc from '../demos/text-field/TextFieldButtonOutlineComparison.vue?raw';
+import TextFieldShapeComparison from '../demos/text-field/TextFieldShapeComparison.vue';
+import TextFieldShapeComparisonSrc from '../demos/text-field/TextFieldShapeComparison.vue?raw';
 import FieldSizes from '../demos/shared/FieldSizes.vue';
 import FieldSizesSrc from '../demos/shared/FieldSizes.vue?raw';
 
@@ -73,6 +75,14 @@ Place an `IconButton` directly in the `leading` or `trailing` slot for interacti
 
 <DemoContainer :src="FieldSizesSrc">
   <FieldSizes />
+</DemoContainer>
+
+### Floating labels by size and shape
+
+In a short, pill-shaped field without a leading icon, the input can start closer to the edge than the floating label, leaving more room for the value. On `square` and `rounded` fields, leading and trailing icon centers line up horizontally with the centers of their respective corners, with at least 0.25rem of clearance from the outline. The floating label keeps its notch clear of the curve. Toggle the `leading` and `trailing` slots and change `--md-density` to compare the layouts. The example uses `label-behavior="floating"` to keep the notch visible in the compact preset.
+
+<DemoContainer :src="TextFieldShapeComparisonSrc">
+  <TextFieldShapeComparison />
 </DemoContainer>
 
 ### Outlined control comparison

@@ -1,3 +1,10 @@
+/* A border-radius shorthand can still shape the outline; only a single radius is usable as an inset. */
+@property --_text-field-notch-radius {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 @layer tokens {
   :where(:root) {
     /* Low-specificity public token placeholders; private tokens own defaults. */
@@ -278,7 +285,7 @@
       --md-outlined-text-field-container-height,
       var(--md-outlined-text-field-medium-container-height, var(--_field-height))
     );
-    --_container-horizontal-padding: var(
+    --_base-horizontal-padding: var(
       --md-outlined-text-field-container-horizontal-padding,
       var(--md-outlined-text-field-medium-container-horizontal-padding, var(--_field-padding-inline))
     );
@@ -286,15 +293,16 @@
       --md-outlined-text-field-container-vertical-padding,
       var(--md-outlined-text-field-medium-container-vertical-padding, var(--_field-padding-block))
     );
-    --_floating-label-inline-start: var(--_container-horizontal-padding);
-    /* A fieldset lays out its legend inside the border; subtract that inset to align it with the floating label. */
-    --_outline-horizontal-padding: max(
-      0px,
-      calc(var(--_floating-label-inline-start) - 0.25rem - var(--_outline-width))
-    );
+    --_text-field-notch-radius: var(--_outlined-text-field-container-shape);
+    --_notch-gap: 0.25rem;
+    --_container-horizontal-padding: var(--_base-horizontal-padding);
+    --_leading-inset: var(--_container-horizontal-padding);
+    --_trailing-inset: var(--_container-horizontal-padding);
+    --_corner-radius: min(var(--_text-field-notch-radius), var(--_container-height) / 2, 50%);
     --_slot-action-height: max(1.5rem, calc(var(--_container-height) - 2 * var(--_container-vertical-padding)));
-    /* Keep the icon aligned with field padding and its action target 4dp inside the outline. */
-    --_slot-action-space: max(0px, calc(var(--_container-horizontal-padding) - 0.25rem));
+    /* Size the action from the base padding; the field handles the extra space for its corners. */
+    --_slot-action-space: max(0px, calc(var(--_base-horizontal-padding) - 0.25rem));
+    --_slot-edge-space: var(--_slot-action-space);
     --_slot-action-margin-block: -0.75rem;
     --_trailing-action-size: 2rem;
     --_trailing-action-margin-block: -0.25rem;
@@ -323,7 +331,7 @@
       --md-outlined-text-field-container-height,
       var(--md-outlined-text-field-extra-small-container-height, var(--_field-height))
     );
-    --_container-horizontal-padding: var(
+    --_base-horizontal-padding: var(
       --md-outlined-text-field-container-horizontal-padding,
       var(--md-outlined-text-field-extra-small-container-horizontal-padding, var(--_field-padding-inline))
     );
@@ -331,8 +339,6 @@
       --md-outlined-text-field-container-vertical-padding,
       var(--md-outlined-text-field-extra-small-container-vertical-padding, var(--_field-padding-block))
     );
-    /* Keep the notch clear of the 0.75rem square corner while preserving the compact input padding. */
-    --_floating-label-inline-start: max(var(--_container-horizontal-padding), 0.75rem);
     --_slot-action-margin-block: -0.25rem;
     --_trailing-action-size: 1.5rem;
     --_trailing-action-margin-block: 0;
@@ -351,7 +357,7 @@
       --md-outlined-text-field-container-height,
       var(--md-outlined-text-field-small-container-height, var(--_field-height))
     );
-    --_container-horizontal-padding: var(
+    --_base-horizontal-padding: var(
       --md-outlined-text-field-container-horizontal-padding,
       var(--md-outlined-text-field-small-container-horizontal-padding, var(--_field-padding-inline))
     );
@@ -387,6 +393,26 @@
     );
   }
 
+  .m3-text-field[data-multiline='false'] {
+    /* A pill's end cap is enough inset for the value; the notch keeps its own text clearance. */
+    --_container-horizontal-padding: max(
+      var(--_base-horizontal-padding),
+      min(var(--_corner-radius) + var(--_notch-gap), var(--_container-height) / 2)
+    );
+  }
+
+  .m3-text-field[data-multiline='false']:is([data-shape='square'], [data-shape='rounded']) {
+    --_slot-edge-space: 0.75rem;
+    --_leading-inset: max(
+      var(--_slot-edge-space),
+      var(--_corner-radius) - var(--_outlined-text-field-leading-icon-size) / 2
+    );
+    --_trailing-inset: max(
+      var(--_slot-edge-space),
+      var(--_corner-radius) - var(--_outlined-text-field-trailing-icon-size) / 2
+    );
+  }
+
   .m3-text-field-container {
     box-sizing: border-box;
     position: relative;
@@ -404,12 +430,35 @@
     background: transparent;
   }
 
+  .m3-text-field-container:where(:has(> .m3-text-field-leading-slot)) {
+    padding-inline-start: var(--_leading-inset);
+  }
+
+  .m3-text-field-container:where(:has(> .m3-text-field-trailing-slot)) {
+    padding-inline-end: var(--_trailing-inset);
+  }
+
+  .m3-text-field-outline-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    container-type: size;
+
+    /* The outline and label share this box, including when content makes the field taller. */
+    --_notch-start: max(
+      var(--_outline-width),
+      var(--_container-horizontal-padding) - var(--_notch-gap),
+      min(var(--_text-field-notch-radius), 50cqb, 50cqi)
+    );
+  }
+
   .m3-text-field-outline {
     color: var(--_label-color);
     position: absolute;
     inset: 0;
     margin: 0;
-    padding-inline: var(--_outline-horizontal-padding);
+    padding-inline: calc(var(--_notch-start) - var(--_outline-width));
     padding-block: 0;
     border: var(--_outline-width) solid var(--_outline-color);
     box-sizing: border-box;
@@ -430,7 +479,7 @@
     max-inline-size: 0.01px;
     block-size: 0;
     padding: 0;
-    margin-inline-start: 0.25rem;
+    margin: 0;
     font-family: var(--_outlined-text-field-label-text-font), sans-serif;
     font-size: var(--_outlined-text-field-label-text-populated-size);
     line-height: var(--_outlined-text-field-label-text-populated-line-height);
@@ -472,11 +521,11 @@
     [data-always-float-label='true']
   ) {
     .m3-text-field-label {
-      inset-inline-start: var(--_floating-label-inline-start);
+      inset-inline-start: var(--_notch-start);
       inset-block-start: 0;
       translate: 0
         calc(-0.5 * var(--_outlined-text-field-label-text-populated-line-height) + 0.5 * var(--_outline-width));
-      padding-inline: 0.25rem;
+      padding-inline: var(--_notch-gap);
       background: transparent;
 
       font-size: var(--_outlined-text-field-label-text-populated-size);
@@ -485,7 +534,7 @@
 
     .m3-text-field-outline legend {
       max-inline-size: 100%;
-      padding-inline: 0.25rem;
+      padding-inline: var(--_notch-gap);
     }
   }
 
@@ -494,8 +543,13 @@
     )
     .m3-text-field-label {
     inset-inline-start: calc(
-      var(--_container-horizontal-padding) + var(--_outlined-text-field-leading-icon-size) + 0.5rem
+      var(--_leading-inset) + var(--_outlined-text-field-leading-icon-size) + var(--_leading-action-padding, 0px) +
+        0.5rem
     );
+  }
+
+  .m3-text-field:has(> .m3-text-field-container > .m3-text-field-leading-slot > .m3-icon-button:only-child) {
+    --_leading-action-padding: var(--_slot-action-space);
   }
 
   .m3-text-field-input {
@@ -597,11 +651,13 @@
   }
 
   .m3-text-field-leading-slot > .m3-icon-button:first-child {
-    margin-inline-start: calc(-1 * var(--_slot-action-space));
+    --md-icon-button-leading-space: var(--_slot-edge-space);
+    margin-inline-start: calc(-1 * var(--_slot-edge-space));
   }
 
   .m3-text-field-trailing-slot > .m3-icon-button:last-child {
-    margin-inline-end: calc(-1 * var(--_slot-action-space));
+    --md-icon-button-trailing-space: var(--_slot-edge-space);
+    margin-inline-end: calc(-1 * var(--_slot-edge-space));
   }
 
   .m3-text-field-date-picker-button {

@@ -416,14 +416,6 @@ defineExpose({
     :style="[labelClearanceStyle, attrs.style as StyleValue]"
   >
     <div ref="containerRef" v-tooltip="labelTooltip" :class="'m3-text-field-container'" data-part="container">
-      <label
-        v-if="props.label && labelBehavior === 'floating'"
-        :class="'m3-text-field-label'"
-        data-part="label"
-        :for="inputId"
-        >{{ props.label }}</label
-      >
-
       <span v-if="slots.leading" :class="'m3-text-field-leading-slot'" data-part="leading">
         <slot name="leading" />
       </span>
@@ -465,9 +457,18 @@ defineExpose({
         />
       </span>
 
-      <fieldset :class="'m3-text-field-outline'" data-part="outline" aria-hidden="true">
-        <legend v-if="props.label && labelBehavior === 'floating'">{{ props.label }}</legend>
-      </fieldset>
+      <div :class="'m3-text-field-outline-layer'">
+        <label
+          v-if="props.label && labelBehavior === 'floating'"
+          :class="'m3-text-field-label'"
+          data-part="label"
+          :for="inputId"
+          >{{ props.label }}</label
+        >
+        <fieldset :class="'m3-text-field-outline'" data-part="outline" aria-hidden="true">
+          <legend v-if="props.label && labelBehavior === 'floating'">{{ props.label }}</legend>
+        </fieldset>
+      </div>
     </div>
 
     <div

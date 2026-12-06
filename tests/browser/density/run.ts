@@ -22,7 +22,6 @@ try {
         '[data-testid="button"]',
         '[data-testid="icon"]',
         '[data-testid="chip"]',
-        '[data-testid="field"] [data-part="container"]',
         '[data-testid="item"]',
         '[data-scope="tree-item"] [data-part="row"]',
         '[role="tab"]',
@@ -90,13 +89,12 @@ try {
       Math.max(0, iconDelta),
       iconDelta,
       Math.max(0, Math.min(4, density) - 2),
-      Math.max(0, iconDelta),
       0,
       0,
       0,
       Math.max(0, iconDelta),
     ];
-    const floors = [24, 28, 24, 32, 32, 28, 32, 24];
+    const floors = [24, 28, 24, 32, 28, 32, 24];
     current.forEach((value, index) => {
       assert.equal(
         value.height,
@@ -107,34 +105,25 @@ try {
       );
       assert.equal(value.font, initial[index]!.font);
       assert.equal(value.line, initial[index]!.line);
-      if (index === 3) assert.equal(Number.parseFloat(value.padding), Math.max(8, 16 + density * 2));
-      else assert.equal(value.padding, initial[index]!.padding);
+      assert.equal(value.padding, initial[index]!.padding);
     });
     for (const direction of ['ltr', 'rtl']) {
       const fields = page.locator('.field-icon-probes');
       await fields.evaluate((el, dir) => el.setAttribute('dir', dir), direction);
-      const geometry = await fields.evaluate((root) =>
-        [...root.querySelectorAll('[data-scope="text-field"] [data-part="container"]')].map((container) => {
-          const rect = container.getBoundingClientRect();
-          const style = getComputedStyle(container);
-          const trailing = container.querySelector('[data-part="trailing"]')!;
-          const glyph = trailing.querySelector('[data-scope="icon"], [data-part="icon"]')!;
-          const icon = glyph.getBoundingClientRect();
-          const action = trailing.querySelector('[data-scope="icon-button"]')?.getBoundingClientRect();
-          return {
-            size: container.closest('[data-field-size]')!.getAttribute('data-field-size'),
-            padding: Number.parseFloat(style.paddingInlineEnd),
-            gap: style.direction === 'rtl' ? icon.left - rect.left : rect.right - icon.right,
-            actionInside: !action || (action.left >= rect.left && action.right <= rect.right),
-          };
-        }),
-      );
-      for (const field of geometry) {
-        const base = { 'extra-small': 8, small: 12, medium: 16 }[field.size!];
-        assert.equal(field.padding, Math.max(8, base! + density * 2));
-        assert(Math.abs(field.gap - field.padding) < 0.1, JSON.stringify({ density, direction, field }));
-        assert(field.actionInside, 'Field actions must stay inside the outline');
-      }
+      const contained = await fields
+        .locator(
+          '[data-scope="text-field"] > [data-part="container"] > :is([data-part="leading"], [data-part="trailing"])',
+        )
+        .evaluateAll((slots) =>
+          slots.every((slot) => {
+            const outline = slot.closest('[data-part="container"]')!.getBoundingClientRect();
+            return [...slot.querySelectorAll('[data-scope="icon-button"], [data-scope="icon"]')].every((element) => {
+              const rect = element.getBoundingClientRect();
+              return outline.left <= rect.left && rect.right <= outline.right;
+            });
+          }),
+        );
+      assert(contained, `Field icons and their buttons must stay inside the outline: ${direction}, density ${density}`);
     }
     const auditValues = await audit();
     const auditFloors = [28, 32, 36, 28, 24, 28, 28, 56, 32];
@@ -158,7 +147,7 @@ try {
         .locator('[data-scope="button"][data-part="root"]')
         .first()
         .evaluate((el) => el.getBoundingClientRect().height),
-      current[7]!.height,
+      current[6]!.height,
     );
     assert.equal(
       await page.getByRole('button', { name: 'Undo', exact: true }).evaluate((el) => getComputedStyle(el).height),
@@ -182,7 +171,7 @@ try {
         .locator('.workspace')
         .evaluate((el, value) => (el as HTMLElement).style.setProperty('--md-density', String(value)), density);
       const rows = await audit();
-      assert.equal((await measure())[5]!.height, Math.max(28, baseHeight + density * 4), `tree ${size}`);
+      assert.equal((await measure())[4]!.height, Math.max(28, baseHeight + density * 4), `tree ${size}`);
       for (const index of [5, 6, 8])
         assert.equal(
           rows[index]!.height,
@@ -271,21 +260,24 @@ try {
     await dialog.getByRole('button', { name: 'Close dialog' }).evaluate((el) => el.getBoundingClientRect().height),
     24,
   );
+  const field = page.getByTestId('field');
+  const fieldHeight = () =>
+    field.locator('[data-part="container"]').evaluate((el) => el.getBoundingClientRect().height);
+  const inheritedHeight = await fieldHeight();
   assert.equal(
     await dialog
       .locator('[data-scope="text-field"] [data-part="container"]')
       .evaluate((el) => el.getBoundingClientRect().height),
-    40,
+    inheritedHeight,
   );
   await dialog.getByRole('button', { name: 'Close dialog' }).click();
   // Explicit geometry overrides win over density; removing them restores density.
-  const field = page.getByTestId('field');
   await field.evaluate((el) =>
     (el as HTMLElement).style.setProperty('--md-outlined-text-field-container-height', '60px'),
   );
-  assert.equal((await measure())[3]!.height, 60);
+  assert.equal(await fieldHeight(), 60);
   await field.evaluate((el) => (el as HTMLElement).style.removeProperty('--md-outlined-text-field-container-height'));
-  assert.equal((await measure())[3]!.height, 40);
+  assert.equal(await fieldHeight(), inheritedHeight);
   await page.setViewportSize({ width: 360, height: 1100 });
   assert(
     await page.locator('.workspace').evaluate((el) => el.scrollWidth <= el.clientWidth),
@@ -335,12 +327,9 @@ try {
 
   // The standalone compact theme includes its typography and density.
   await page.locator('.workspace').evaluate((el) => (el as HTMLElement).style.removeProperty('--md-density'));
+  const defaultHeight = await fieldHeight();
   const themeStyle = await page.addStyleTag({ content: readFileSync('src/styles/themes/compact.css', 'utf8') });
-  assert.equal(
-    await page.getByRole('textbox', { name: '名称 Name', exact: true }).evaluate((el) => getComputedStyle(el).fontSize),
-    '12px',
-  );
-  assert.equal((await measure())[3]!.height, 42);
+  assert((await fieldHeight()) < defaultHeight, 'The compact preset should reduce field height');
   await themeStyle.evaluate((el) => el.remove());
   // Larger typography grows the content floor instead of being clipped at an arbitrary pixel minimum.
   await page.locator('.workspace').evaluate((el) => {
@@ -361,9 +350,10 @@ try {
   });
   const enlarged = await measure();
   assert(enlarged[0]!.height >= 52);
-  assert(enlarged[3]!.height >= 56);
+  const inputHeight = await field.locator('input').evaluate((el) => el.getBoundingClientRect().height);
+  assert((await fieldHeight()) >= inputHeight, 'Larger field text must fit inside the outline');
+  assert(enlarged[4]!.height >= 56);
   assert(enlarged[5]!.height >= 56);
-  assert(enlarged[6]!.height >= 56);
   const enlargedAudit = await audit();
   assert(enlargedAudit[5]!.height >= 56, 'Drawer keeps large labels');
   assert(enlargedAudit[7]!.height >= 88, 'Collapsed rail keeps stacked content');

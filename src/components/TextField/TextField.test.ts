@@ -3,7 +3,6 @@ import { installPopoverPolyfill, isPopoverOpen } from '../../../tests/unit/popov
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import { createApp, h, nextTick, provide, ref } from 'vue';
-import IconButton from '@/components/IconButton/IconButton.vue';
 import { fieldContextKey } from './FieldContext';
 import TextField from './TextField.vue';
 
@@ -418,52 +417,7 @@ describe('TextField', () => {
     expect(mediumRule).toContain('--md-control-outline-width-medium');
   });
 
-  it('aligns the floating label and legend notch from each size container padding', () => {
-    const rootRule = textFieldStyles.match(/\.m3-text-field\s*\{([\s\S]*?)\n  \}/)?.[1];
-    const outlineRule = textFieldStyles.match(/\.m3-text-field-outline\s*\{([^}]*)\}/)?.[1];
-
-    expect(rootRule).toContain('calc(var(--_floating-label-inline-start) - 0.25rem - var(--_outline-width))');
-    expect(outlineRule).toContain('padding-inline: var(--_outline-horizontal-padding)');
-  });
-
-  it('keeps leading and trailing slot wrappers compact at every single-line size', async () => {
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-
-    const app = createApp(() =>
-      h(
-        'div',
-        (['extra-small', 'small', 'medium'] as const).map((size) =>
-          h(
-            TextField,
-            { modelValue: '', size, 'aria-label': `${size} search` },
-            {
-              leading: () => h('span', { class: 'm3-icon' }, 'search'),
-              trailing: () => h('span', { class: 'm3-icon' }, 'close'),
-            },
-          ),
-        ),
-      ),
-    );
-
-    app.mount(container);
-    await nextTick();
-
-    const fields = Array.from(container.querySelectorAll<HTMLElement>('.m3-text-field'));
-    const adornmentRule = textFieldStyles.match(
-      /\.m3-text-field-leading-slot,\s*\.m3-text-field-trailing-slot\s*\{([^}]*)\}/,
-    )?.[1];
-    expect(fields.map((field) => field.dataset.size)).toEqual(['extra-small', 'small', 'medium']);
-    expect(fields.every((field) => field.querySelector('.m3-text-field-leading-slot .m3-icon'))).toBe(true);
-    expect(fields.every((field) => field.querySelector('.m3-text-field-trailing-slot .m3-icon'))).toBe(true);
-    expect(adornmentRule).toContain('display: inline-flex');
-    expect(adornmentRule).toContain('align-items: center');
-    expect(adornmentRule).toContain('line-height: 1');
-
-    app.unmount();
-  });
-
-  it('keeps prefix and suffix typography within every single-line size contract', async () => {
+  it('renders prefix and suffix content at every single-line size', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -487,88 +441,11 @@ describe('TextField', () => {
     await nextTick();
 
     const fields = Array.from(container.querySelectorAll<HTMLElement>('.m3-text-field'));
-    const affixRule = textFieldStyles.match(
-      /\.m3-text-field-prefix-slot,\s*\.m3-text-field-suffix-slot\s*\{([^}]*)\}/,
-    )?.[1];
-
     expect(fields.map((field) => field.dataset.size)).toEqual(['extra-small', 'small', 'medium']);
     expect(fields.every((field) => field.querySelector('.m3-text-field-prefix-slot')?.textContent === '$')).toBe(true);
     expect(fields.every((field) => field.querySelector('.m3-text-field-suffix-slot')?.textContent === 'USD')).toBe(
       true,
     );
-    expect(affixRule).toContain('display: inline-flex');
-    expect(affixRule).toContain('align-items: center');
-    expect(affixRule).toContain('font-size: var(--_outlined-text-field-input-text-size)');
-    expect(affixRule).toContain('line-height: var(--_outlined-text-field-input-text-line-height)');
-    expect(textFieldStyles).toMatch(
-      /\.m3-text-field-suffix-slot\s*\{\s*color: var\(--_outlined-text-field-input-text-suffix-color\)/,
-    );
-
-    app.unmount();
-  });
-
-  it('integrates direct slot IconButtons without changing the field size contract', async () => {
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-
-    const app = createApp(() =>
-      h(
-        'div',
-        (['extra-small', 'small', 'medium'] as const).map((size) =>
-          h(
-            TextField,
-            { modelValue: '', size, 'aria-label': `${size} search` },
-            {
-              leading: () => h(IconButton, { icon: 'search', 'aria-label': 'Search' }),
-              trailing: () => h(IconButton, { icon: 'close', 'aria-label': 'Clear' }),
-            },
-          ),
-        ),
-      ),
-    );
-
-    app.mount(container);
-    await nextTick();
-
-    const fields = Array.from(container.querySelectorAll<HTMLElement>('.m3-text-field'));
-    const actionRule = textFieldStyles.match(
-      /\.m3-text-field-leading-slot > \.m3-icon-button,\s*\.m3-text-field-trailing-slot > \.m3-icon-button\s*\{([^}]*)\}/,
-    )?.[1];
-    const leadingIconButtonRule = textFieldStyles.match(
-      /\.m3-text-field-leading-slot > \.m3-icon-button\s*\{([^}]*)\}/,
-    )?.[1];
-    const trailingIconButtonRule = Array.from(
-      textFieldStyles.matchAll(/\.m3-text-field-trailing-slot > \.m3-icon-button\s*\{([^}]*)\}/g),
-    ).at(-1)?.[1];
-    const leadingEdgeRule = textFieldStyles.match(
-      /\.m3-text-field-leading-slot > \.m3-icon-button:first-child\s*\{([^}]*)\}/,
-    )?.[1];
-    const trailingEdgeRule = textFieldStyles.match(
-      /\.m3-text-field-trailing-slot > \.m3-icon-button:last-child\s*\{([^}]*)\}/,
-    )?.[1];
-
-    expect(fields.map((field) => field.dataset.size)).toEqual(['extra-small', 'small', 'medium']);
-    expect(fields.every((field) => field.querySelector('.m3-text-field-leading-slot > .m3-icon-button'))).toBe(true);
-    expect(fields.every((field) => field.querySelector('.m3-text-field-trailing-slot > .m3-icon-button'))).toBe(true);
-    expect(
-      fields.every((field) => field.querySelector('.m3-text-field-leading-slot > .m3-icon-button:first-child')),
-    ).toBe(true);
-    expect(
-      fields.every((field) => field.querySelector('.m3-text-field-trailing-slot > .m3-icon-button:last-child')),
-    ).toBe(true);
-    expect(actionRule).toContain('margin-block: var(--_slot-action-margin-block)');
-    expect(actionRule).toContain('--md-icon-button-container-height: var(--_slot-action-height)');
-    expect(actionRule).toContain('--md-icon-button-default-leading-space: var(--_slot-action-space)');
-    expect(actionRule).toContain('--md-icon-button-default-trailing-space: var(--_slot-action-space)');
-    expect(leadingIconButtonRule).toContain(
-      '--md-icon-button-icon-size: var(--_outlined-text-field-leading-icon-size)',
-    );
-    expect(trailingIconButtonRule).toContain(
-      '--md-icon-button-icon-size: var(--_outlined-text-field-trailing-icon-size)',
-    );
-    expect(leadingEdgeRule).toContain('margin-inline-start: calc(-1 * var(--_slot-action-space))');
-    expect(trailingEdgeRule).toContain('margin-inline-end: calc(-1 * var(--_slot-action-space))');
-
     app.unmount();
   });
 

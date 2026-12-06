@@ -74,12 +74,13 @@ const options = [
     >
     <div data-testid="field"><TextField label="名称 Name" model-value="示例 Sample" /></div>
     <section class="field-icon-probes">
-      <div v-for="size in ['extra-small', 'small', 'medium'] as const" :key="size" :data-field-size="size">
+      <div v-for="size in ['extra-small', 'small', 'medium'] as const" :key="size">
         <TextField :size="size" label="Icons" model-value="Value">
           <template #leading><Icon name="search" /></template>
           <template #trailing><Icon name="info" /></template>
         </TextField>
         <TextField :size="size" label="Action" model-value="Value">
+          <template #leading><IconButton icon="search" aria-label="Search" /></template>
           <template #trailing><IconButton icon="close" aria-label="Clear value" /></template>
         </TextField>
         <TextField :size="size" label="Date" type="date" model-value="" />

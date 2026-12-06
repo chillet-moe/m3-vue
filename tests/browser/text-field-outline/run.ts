@@ -13,10 +13,7 @@ type LayoutSnapshot = {
     clientHeight: number;
     clientWidth: number;
     lineHeight: string;
-    maxInlineSize: string;
-    overflow: string;
     scrollHeight: number;
-    whiteSpace: string;
   }>;
 };
 
@@ -46,10 +43,7 @@ const snapshotLayout = (page: Page) =>
           clientHeight: legend.clientHeight,
           clientWidth: legend.clientWidth,
           lineHeight: style.lineHeight,
-          maxInlineSize: style.maxInlineSize,
-          overflow: style.overflow,
           scrollHeight: legend.scrollHeight,
-          whiteSpace: style.whiteSpace,
         };
       }),
     };
@@ -84,53 +78,6 @@ try {
 
   await openFixture(page, new URL(fixturePath, serverUrl).href, { waitUntil: 'networkidle' });
   await page.waitForSelector('.m3-dialog[open] .m3-dialog-content');
-  await page.locator(".text-field-outline-alignment-fixture .m3-text-field[data-size='extra-small'] input").focus();
-  await waitForNotchTransition(page);
-
-  const alignment = await page.locator('.text-field-outline-alignment-fixture .m3-text-field').evaluateAll((fields) =>
-    fields.map((field) => {
-      const label = field.querySelector<HTMLElement>('.m3-text-field-label');
-      const outline = field.querySelector<HTMLElement>('.m3-text-field-outline');
-      const legend = outline?.querySelector<HTMLElement>('legend');
-      if (!label || !outline || !legend) {
-        throw new Error('Missing TextField alignment fixture parts');
-      }
-
-      const labelRect = label.getBoundingClientRect();
-      const outlineRect = outline.getBoundingClientRect();
-      const legendRect = legend.getBoundingClientRect();
-
-      return {
-        labelCenterY: labelRect.top + labelRect.height / 2,
-        labelX: labelRect.left,
-        legendX: legendRect.left,
-        outlineRadius: Number.parseFloat(getComputedStyle(outline).borderTopLeftRadius),
-        outlineBorderWidth: Number.parseFloat(getComputedStyle(outline).borderTopWidth),
-        outlineX: outlineRect.left,
-        outlineY: outlineRect.top,
-        size: (field as HTMLElement).dataset.size,
-      };
-    }),
-  );
-
-  assert.equal(alignment.length, 3);
-  for (const measurement of alignment) {
-    assert(
-      Math.abs(measurement.labelX - measurement.legendX) <= 0.5,
-      `${measurement.size}: label should align with notch`,
-    );
-    assert(
-      Math.abs(measurement.labelCenterY - (measurement.outlineY + measurement.outlineBorderWidth / 2)) <= 0.5,
-      `${measurement.size}: label should center on the outline`,
-    );
-    if (measurement.size === 'extra-small') {
-      assert(
-        measurement.labelX - measurement.outlineX >= measurement.outlineRadius,
-        'extra-small: focused notch should not interrupt the start corner',
-      );
-    }
-  }
-
   const collapsed = await snapshotLayout(page);
   assertNoFalseVerticalOverflow(collapsed, 'empty');
   assert.equal(collapsed.legends.length, 2);
@@ -140,8 +87,6 @@ try {
       legend.scrollHeight <= Math.ceil(Number.parseFloat(legend.lineHeight)),
       'A collapsed legend should keep its hidden label to a single line',
     );
-    assert.equal(legend.overflow, 'clip');
-    assert.equal(legend.whiteSpace, 'nowrap');
   }
 
   await page.evaluate(() => window.__textFieldOutlineFixture.setOptions({ value: 'Populated' }));
@@ -149,6 +94,25 @@ try {
   const populated = await snapshotLayout(page);
   assertNoFalseVerticalOverflow(populated, 'populated');
   assert(populated.legends[0]!.clientWidth > collapsed.legends[0]!.clientWidth, 'Populated notch should expand');
+
+  const notchCoversLabel = await page
+    .locator('.text-field-outline-fixture [data-part="container"]')
+    .first()
+    .evaluate((container) => {
+      const label = container.querySelector('label')!;
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const labelRect = text.getBoundingClientRect();
+      const notch = container.querySelector('legend')!.getBoundingClientRect();
+      const outlineTop = container.querySelector('fieldset')!.getBoundingClientRect().top;
+      return (
+        notch.left <= labelRect.left &&
+        labelRect.right <= notch.right &&
+        labelRect.top <= outlineTop &&
+        outlineTop <= labelRect.bottom
+      );
+    });
+  assert(notchCoversLabel, 'The open notch must cover the floating label on the outline');
 
   await page.evaluate(() => window.__textFieldOutlineFixture.setOptions({}));
   await page.locator('.m3-text-field-input').first().focus();

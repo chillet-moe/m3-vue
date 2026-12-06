@@ -16,6 +16,8 @@ import TextFieldButtonOutlineComparison from '../../demos/text-field/TextFieldBu
 import TextFieldButtonOutlineComparisonSrc from '../../demos/text-field/TextFieldButtonOutlineComparison.vue?raw';
 import FieldSizes from '../../demos/shared/FieldSizes.vue';
 import FieldSizesSrc from '../../demos/shared/FieldSizes.vue?raw';
+import TextFieldShapeComparison from '../../demos/text-field/TextFieldShapeComparison.vue';
+import TextFieldShapeComparisonSrc from '../../demos/text-field/TextFieldShapeComparison.vue?raw';
 
 const props = ref({
   label: 'Label',
@@ -63,6 +65,14 @@ TextField 涵盖 Material 3 的基础输入场景，包括辅助文本、验证�
 
 <DemoContainer :src="FieldSizesSrc">
   <FieldSizes />
+</DemoContainer>
+
+### 按尺寸和形状比较浮动标签
+
+在高度较小的胶囊形字段中，如果没有前置图标，输入内容可以比浮动标签更靠近边缘，从而为输入值留出更多空间。在 `square` 和 `rounded` 字段中，前置和尾随图标的中心分别与对应圆角的中心水平对齐，并与轮廓至少相距 0.25rem。浮动标签的缺口应避开圆弧。切换 `leading` 和 `trailing` 插槽并更改 `--md-density`，比较不同布局。示例使用 `label-behavior="floating"`，使 compact 预设下的缺口保持可见。
+
+<DemoContainer :src="TextFieldShapeComparisonSrc">
+  <TextFieldShapeComparison />
 </DemoContainer>
 
 ### 描边控件对比
