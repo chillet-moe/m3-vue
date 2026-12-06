@@ -6,6 +6,7 @@ export const presets = {
     typography: 'compact',
     density: -2,
     defaults: {
+      chipSize: 'small',
       switchSize: 'small',
       fieldSize: 'small',
       fieldLabelBehavior: 'external',

@@ -199,7 +199,6 @@
 
   .m3-select-menu.m3-menu[popover]:not([data-submenu='true']) {
     inline-size: min(anchor-size(width), calc(100vw - 2rem));
-    position-area: block-end span-inline-start;
   }
 
   @media (prefers-reduced-motion: reduce) {

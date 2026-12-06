@@ -1,3 +1,4 @@
+import { chipSizeContextKey } from '@/components/Chip/ChipContext';
 import { switchSizeContextKey } from '@/components/Switch/SwitchContext';
 import { rowSizeContextKey } from './rowSize';
 import { appearanceContextKey } from './appearance';
@@ -31,6 +32,7 @@ export function installM3StyleDefaults(
   app: App,
   options: M3ShapeOptions & M3FieldOptions & M3ComponentDefaultsOptions = {},
 ): void {
+  if (options.chipSize !== undefined) app.provide(chipSizeContextKey, options.chipSize);
   if (options.switchSize !== undefined) app.provide(switchSizeContextKey, options.switchSize);
   if (options.rowSize !== undefined) app.provide(rowSizeContextKey, options.rowSize);
   if (options.appearance !== undefined) app.provide(appearanceContextKey, { appearance: options.appearance });

@@ -13,6 +13,44 @@ mkdirSync(output, { recursive: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1000, height: 760 }, reducedMotion: 'reduce' });
   await page.addInitScript('window.__name = (fn) => fn');
+  // Exercise the CSS placements away from viewport edges so fallback flips cannot mask a reversed span.
+  await openFixture(page, new URL('/tests/browser/overlay-appearance/', server.resolvedUrls!.local[0]).href);
+  const trigger = page.getByRole('button', { name: 'Popover', exact: true });
+  await trigger.evaluate((el) => {
+    el.style.cssText = 'position: fixed; left: 180px; top: 300px; width: 600px';
+  });
+  await trigger.click();
+  const popover = page.locator('.m3-popover:popover-open');
+  const anchor = (await trigger.boundingBox())!;
+  for (const placement of ['bottom-start', 'bottom-end', 'top-start', 'top-end']) {
+    await popover.evaluate((el, placement) => {
+      el.dataset.placement = placement;
+    }, placement);
+    const box = (await popover.boundingBox())!;
+    assert(box.width < anchor.width);
+    assert.equal(box.x, placement.endsWith('-start') ? anchor.x : anchor.x + anchor.width - box.width, placement);
+    assert.equal(box.y, placement.startsWith('bottom') ? anchor.y + anchor.height : anchor.y - box.height, placement);
+  }
+  await popover.evaluate((el) => {
+    el.dataset.matchAnchorWidth = 'true';
+  });
+  assert.equal((await popover.boundingBox())!.width, anchor.width);
+  await popover.evaluate((el) => {
+    el.style.setProperty('--md-popover-max-width', '320px');
+  });
+  assert.equal((await popover.boundingBox())!.width, 320);
+  await popover.evaluate((el) => {
+    el.style.removeProperty('--md-popover-max-width');
+  });
+  await trigger.evaluate((el) => {
+    el.style.left = '0';
+    el.style.width = '110vw';
+  });
+  const viewportCap = await page.evaluate(
+    () => innerWidth - 2 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+  );
+  assert.equal((await popover.boundingBox())!.width, viewportCap);
+
   const geometry = new Map<string, string>();
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });

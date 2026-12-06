@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { createApp, h, nextTick, ref } from 'vue';
+import { createApp, h, nextTick, provide, ref } from 'vue';
 
 import { ChipGroup } from '@/components/ChipGroup';
 import { SelectionGroup } from '@/components/SelectionGroup';
 import type { SelectionGroupModelValue } from '@/components/SelectionGroup/SelectionGroupContext';
+import { M3VuePlugin, chipSizeContextKey, type TextFieldSize } from '@/index';
 import Chip from './Chip.vue';
 
 afterEach(() => {
@@ -12,6 +13,31 @@ afterEach(() => {
 });
 
 describe('Chip', () => {
+  it('resolves reactive application and subtree sizes with explicit prop precedence', async () => {
+    const appSize = ref<TextFieldSize>('small');
+    const localSize = ref<TextFieldSize>('medium');
+    const subtree = {
+      setup() {
+        provide(chipSizeContextKey, localSize);
+        return () => h('div', [h(Chip), h(Chip, { size: 'extra-small' })]);
+      },
+    };
+    const app = createApp(() => h('div', [h(Chip), h(subtree)]));
+    app.use(M3VuePlugin, { chipSize: appSize });
+    const host = document.createElement('div');
+    app.mount(host);
+    try {
+      const sizes = () => [...host.querySelectorAll<HTMLElement>('[data-scope="chip"]')].map((el) => el.dataset.size);
+      expect(sizes()).toEqual(['small', 'medium', 'extra-small']);
+      appSize.value = 'medium';
+      localSize.value = 'small';
+      await nextTick();
+      expect(sizes()).toEqual(['medium', 'small', 'extra-small']);
+    } finally {
+      app.unmount();
+    }
+  });
+
   it('renders assist chips as buttons instead of toggle controls', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
@@ -32,7 +58,7 @@ describe('Chip', () => {
     app.mount(container);
     await nextTick();
 
-    expect(container.querySelector('button.m3-chip')).not.toBeNull();
+    expect(container.querySelector('button.m3-chip')?.getAttribute('data-size')).toBe('extra-small');
     expect(container.querySelector('.m3-chip-input')).toBeNull();
 
     app.unmount();

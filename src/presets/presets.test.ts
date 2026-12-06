@@ -5,6 +5,7 @@ import { M3VuePlugin } from '../plugin';
 import { presets } from './definitions';
 import {
   Switch,
+  Chip,
   Button,
   IconButton,
   TextField,
@@ -29,6 +30,7 @@ it('installs a complete compact preset and honors reactive explicit overrides', 
           return () => h(Button, {}, () => 'Action');
         },
       }),
+      h(Chip),
       h(IconButton, { icon: 'add' }),
       h(TextField, { modelValue: '' }),
       h(CommandPalette, { commands: [] }),
@@ -47,6 +49,7 @@ it('installs a complete compact preset and honors reactive explicit overrides', 
       [...host.querySelectorAll('[data-scope="switch"][data-part="root"]')].map((el) => el.getAttribute('data-size')),
     ).toEqual(['medium', 'small']);
     for (const [scope, expected] of [
+      ['chip', 'small'],
       ['button', 'small'],
       ['icon-button', 'extra-small'],
       ['text-field', 'small'],

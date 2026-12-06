@@ -28,6 +28,10 @@ Popover provides a generic anchored top-layer surface for authored content that 
 
 Popover is optional. Use it when you need a small anchored panel with simple open/close behavior, light dismiss, and basic positioning. For richer interaction patterns, prefer a purpose-built component such as `Menu`, `Tooltip`, `Dialog`, `DatePicker`, or `TimePicker`, or compose directly with the native Popover API and the library's styling tokens.
 
+For `top` and `bottom` placements, append `-start` or `-end` to align the Popover's corresponding inline edge with the anchor. For example, `bottom-start` aligns the start edges. The default is `bottom-start`.
+
+`matchAnchorWidth` defaults to `false`. When enabled, the Popover matches the anchor's width and is limited by the viewport width minus `2rem`. Set `--md-popover-max-width` to impose a further maximum width.
+
 <DemoContainer :viewport="false">
   <div style="padding: 2rem; min-block-size: 12rem">
     <span ref="previewAnchor" style="display: inline-flex">

@@ -36,11 +36,21 @@ const selected = ref(false);
 
 Chips cover assist, suggestion, filter, and input patterns with shared selection, icon, and avatar support.
 
-Use `size` to match a single-line field or Button (`extra-small`, `small` or `medium`). Chip defaults to `extra-small`.
-
 <DemoContainer :viewport="false">
   <Chip v-bind="props" v-model="selected">Chip</Chip>
 </DemoContainer>
+
+Use `size` to match a single-line field or Button (`extra-small`, `small` or `medium`). Chip defaults to `extra-small`; the compact preset sets its inherited size to `small`. Set the application-level `chipSize` option or provide `chipSizeContextKey` for a subtree. A provided ref stays reactive. An explicit Chip `size` prop takes precedence; without an explicit or inherited size, Chip uses `extra-small`.
+
+```vue
+<script setup lang="ts">
+import { provide, ref } from 'vue';
+import { chipSizeContextKey } from '@chillet/m3-vue';
+
+const size = ref<'extra-small' | 'small' | 'medium'>('small');
+provide(chipSizeContextKey, size);
+</script>
+```
 
 ## Examples
 

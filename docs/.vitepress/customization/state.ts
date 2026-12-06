@@ -8,6 +8,8 @@ import {
   type RowSize,
   fieldContextKey,
   buttonContextKey,
+  chipSizeContextKey,
+  type TextFieldSize,
   iconButtonContextKey,
   listItemContextKey,
   sliderContextKey,
@@ -82,6 +84,7 @@ export function provideDocsCustomization() {
   const boolean = (name: string) =>
     computed(() => (resolvedDefaults.value[name] === undefined ? undefined : resolvedDefaults.value[name] === 'true'));
   provideShape(choice<M3Shape>('shape'));
+  provide(chipSizeContextKey, choice<TextFieldSize>('chipSize'));
   provide(switchSizeContextKey, choice<SwitchSize>('switchSize'));
   provide(rowSizeContextKey, choice<RowSize>('rowSize'));
   provide(appearanceContextKey, { appearance: choice<'standard' | 'expressive'>('appearance') });

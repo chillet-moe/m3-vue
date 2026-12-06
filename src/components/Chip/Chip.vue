@@ -2,7 +2,8 @@
 import { vFocusRing } from '@/directives/FocusRing';
 import { useShape, type M3Shape } from '@/styles/shape';
 import { vStateLayer } from '@/components/StateLayer/state-layer';
-import { computed } from 'vue';
+import { chipSizeContextKey } from './ChipContext';
+import { computed, inject, unref } from 'vue';
 
 import { usePressShapeMorphAttrs } from '@/composables/usePressShapeMorph';
 import { Icon } from '@/components/Icon';
@@ -48,7 +49,6 @@ export type ChipProps = {
 };
 
 const props = withDefaults(defineProps<ChipProps>(), {
-  size: 'extra-small',
   variant: 'filter',
   elevated: false,
   leadingIcon: undefined,
@@ -97,6 +97,8 @@ defineSlots<{
   /** Main chip label. */
   default(): any;
 }>();
+const inheritedSize = inject(chipSizeContextKey, undefined);
+const size = computed(() => props.size ?? unref(inheritedSize) ?? 'extra-small');
 const shape = useShape(() => props.shape);
 </script>
 

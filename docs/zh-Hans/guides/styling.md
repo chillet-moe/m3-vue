@@ -25,17 +25,18 @@ app.use(M3VuePlugin, { preset: compact });
 
 预设入口会导入主题样式表并提供组件默认值。每个应用样式表只导入一个预设。标准 Material 外观请使用 `@chillet/m3-vue/presets/default` 中的 `defaultPreset`。
 
-| 设置             | default  | compact     |
-| ---------------- | -------- | ----------- |
-| 排版             | Material | Compact     |
-| 密度             | 0        | -2          |
-| Switch           | medium   | small       |
-| 字段             | medium   | small       |
-| 字段标签         | floating | external    |
-| Button           | small    | small       |
-| IconButton       | small    | extra-small |
-| 菜单、树和导航行 | medium   | small       |
-| ListItem         | medium   | small       |
+| 设置             | default     | compact     |
+| ---------------- | ----------- | ----------- |
+| 排版             | Material    | Compact     |
+| 密度             | 0           | -2          |
+| Switch           | medium      | small       |
+| 字段             | medium      | small       |
+| 字段标签         | floating    | external    |
+| Button           | small       | small       |
+| IconButton       | small       | extra-small |
+| Chip             | extra-small | small       |
+| 菜单、树和导航行 | medium      | small       |
+| ListItem         | medium      | small       |
 
 compact 使用 small 字段和 body-medium 排版，与常见工具栏布局中的 small 按钮相匹配。未修改的 compact 预设在根字号为 16px 时，两者的高度均为 30px。字段内容上下至少保留 4px 内边距，因此在更低的密度下，字段高度可能仍高于按钮。对话框和面板会继承密度，并缩小内边距和分区间距。进度指示器会根据正文排版和密度缩放几何尺寸；显式设置的尺寸和粗细仍彼此独立。
 
@@ -64,6 +65,7 @@ app.use(M3VuePlugin, {
 | `shape`                                    | 共享组件形状                                                                             |
 | `rowSize`                                  | CommandPalette 结果、菜单行（包括 Select/Combobox 菜单）、TreeView 和导航抽屉/导航栏条目 |
 | `fieldSize`                                | 单行 TextField、NumberField、Select、Combobox、ColorField 和 SliderField                 |
+| `chipSize`                                 | 通过 `chipSizeContextKey` 在子树中继承的 Chip 尺寸                                       |
 | `fieldLabelBehavior`                       | TextField、Select 和 Combobox 的标签呈现方式（`floating` / `external`）                  |
 | `fieldLabelTooltip`                        | 悬停或聚焦时显示外部字段标签（默认 `false`）                                             |
 | `buttonDefaults`                           | Button 尺寸和按压形变；ButtonGroup 继承按压形变设置                                      |

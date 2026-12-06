@@ -39,6 +39,7 @@ export const defaultSettings = [
   { key: 'fieldSize', options: choices('extra-small', 'small', 'medium') },
   { key: 'buttonSize', options: sizes },
   { key: 'iconButtonSize', options: sizes },
+  { key: 'chipSize', options: choices('extra-small', 'small', 'medium') },
   { key: 'switchSize', options: choices('small', 'medium') },
   { key: 'listSize', options: sizes },
   { key: 'listAppearance', options: choices(...styleOptions.appearance) },

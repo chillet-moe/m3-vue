@@ -51,6 +51,7 @@ export const zh = {
   rowSize: '行尺寸',
   buttonSize: 'Button 尺寸',
   switchSize: 'Switch 尺寸',
+  chipSize: 'Chip 尺寸',
   iconButtonSize: 'IconButton 尺寸',
   listSize: '列表行尺寸',
   listAppearance: '列表外观',

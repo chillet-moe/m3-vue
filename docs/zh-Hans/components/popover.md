@@ -28,6 +28,10 @@ Popover 提供通用的锚定式顶层界面，用于展示非菜单、工具提
 
 Popover 是可选组件。需要具有简单开关行为、轻触关闭和基础定位的小型锚定面板时，可以使用它。对于更丰富的交互模式，优先选择专用组件，例如 `Menu`、`Tooltip`、`Dialog`、`DatePicker` 或 `TimePicker`；也可以直接组合使用原生 Popover API 和库的样式令牌。
 
+使用 `top` 或 `bottom` placement 时，可添加 `-start` 或 `-end`，让 Popover 对应的行内边缘与锚点对齐。例如，`bottom-start` 会对齐两者的起始边缘。默认值为 `bottom-start`。
+
+`matchAnchorWidth` 默认为 `false`。启用后，Popover 会匹配锚点宽度，并受视口宽度减去 `2rem` 的限制。设置 `--md-popover-max-width` 可进一步限制最大宽度。
+
 <DemoContainer :viewport="false">
   <div style="padding: 2rem; min-block-size: 12rem">
     <span ref="previewAnchor" style="display: inline-flex">

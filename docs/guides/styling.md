@@ -25,17 +25,18 @@ app.use(M3VuePlugin, { preset: compact });
 
 The entry imports its theme stylesheet and supplies component defaults. Import one preset per application stylesheet. Use `defaultPreset` from `@chillet/m3-vue/presets/default` for the standard Material presentation.
 
-| Setting                        | default  | compact     |
-| ------------------------------ | -------- | ----------- |
-| Typography                     | Material | Compact     |
-| Density                        | 0        | -2          |
-| Switch                         | medium   | small       |
-| Fields                         | medium   | small       |
-| Field labels                   | floating | external    |
-| Button                         | small    | small       |
-| IconButton                     | small    | extra-small |
-| Menu, tree and navigation rows | medium   | small       |
-| ListItem                       | medium   | small       |
+| Setting                        | default     | compact     |
+| ------------------------------ | ----------- | ----------- |
+| Typography                     | Material    | Compact     |
+| Density                        | 0           | -2          |
+| Switch                         | medium      | small       |
+| Fields                         | medium      | small       |
+| Field labels                   | floating    | external    |
+| Button                         | small       | small       |
+| IconButton                     | small       | extra-small |
+| Chip                           | extra-small | small       |
+| Menu, tree and navigation rows | medium      | small       |
+| ListItem                       | medium      | small       |
 
 Compact leaves visible field labels to the parent layout. The `label` prop remains an accessible-name fallback; it does not display a label or placeholder in external mode. See [Field layout](./field-layout#label-behavior) for above, beside-field and visually unlabeled examples.
 
@@ -66,6 +67,7 @@ The customization panel preserves explicit component overrides when switching pr
 | `fieldLabelBehavior`                       | TextField, Select and Combobox label presentation (`floating` / `external`)                                    |
 | `fieldLabelTooltip`                        | Show external field labels on hover or focus (default `false`)                                                 |
 | `fieldSize`                                | Single-line TextField, NumberField, Select, Combobox, ColorField and SliderField                               |
+| `chipSize`                                 | Chip size inherited by a subtree through `chipSizeContextKey`                                                  |
 | `buttonDefaults`                           | Button size and press shape morph; ButtonGroup inherits press morph                                            |
 | `switchSize`                               | Switch (`small` / `medium`)                                                                                    |
 | `iconButtonSize`                           | IconButton                                                                                                     |

@@ -48,6 +48,18 @@ try {
       buttonSize: 'extra-small',
       fieldSize: 'small',
     });
+    const chip = page.locator('[data-scope="chip"]');
+    assert.equal(
+      (await chip.boundingBox())!.height,
+      (await page.getByRole('button', { name: 'Delete' }).boundingBox())!.height,
+    );
+    const focusLengths = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return ['thickness', 'outer-offset', 'inner-offset'].map((suffix) =>
+        CSS.supports('outline-offset', style.getPropertyValue('--md-sys-state-focus-indicator-' + suffix).trim()),
+      );
+    });
+    assert.deepEqual(focusLengths, [true, true, true]);
     assert.equal(await page.getByRole('textbox', { name: 'Name' }).count(), 1);
     const button = page.getByRole('button', { name: 'Delete' });
     assert.equal(await button.getAttribute('style'), null);

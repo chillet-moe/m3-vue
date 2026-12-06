@@ -36,11 +36,21 @@ const selected = ref(false);
 
 Chip 支持辅助、建议、筛选和输入等场景，并统一提供选择、图标和头像功能。
 
-使用 `size` 匹配单行字段或 Button 的尺寸（`extra-small`、`small` 或 `medium`）。Chip 默认使用 `extra-small`。
-
 <DemoContainer :viewport="false">
   <Chip v-bind="props" v-model="selected">Chip</Chip>
 </DemoContainer>
+
+使用 `size` 匹配单行字段或 Button 的尺寸（`extra-small`、`small` 或 `medium`）。Chip 默认使用 `extra-small`；compact 预设会将其继承尺寸设为 `small`。可通过应用级 `chipSize` 选项，或 provide `chipSizeContextKey` 为子树设置尺寸。提供 ref 时会保持响应性。Chip 显式设置的 `size` 属性优先；未显式设置且没有继承尺寸时，Chip 使用 `extra-small`。
+
+```vue
+<script setup lang="ts">
+import { provide, ref } from 'vue';
+import { chipSizeContextKey } from '@chillet/m3-vue';
+
+const size = ref<'extra-small' | 'small' | 'medium'>('small');
+provide(chipSizeContextKey, size);
+</script>
+```
 
 ## 示例
 

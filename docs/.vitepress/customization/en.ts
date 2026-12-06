@@ -49,6 +49,7 @@ export const en = {
   rowSize: 'Row size',
   buttonSize: 'Button size',
   switchSize: 'Switch size',
+  chipSize: 'Chip size',
   iconButtonSize: 'Icon button size',
   listSize: 'List row size',
   listAppearance: 'List appearance',

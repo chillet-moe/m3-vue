@@ -10,6 +10,7 @@ export const optionPaths = {
   fieldSize: ['fieldSize'],
   fieldLabelBehavior: ['fieldLabelBehavior'],
   buttonSize: ['buttonDefaults', 'size'],
+  chipSize: ['chipSize'],
   iconButtonSize: ['iconButtonSize'],
   switchSize: ['switchSize'],
   listSize: ['listItemDefaults', 'size'],
