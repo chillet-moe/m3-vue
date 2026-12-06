@@ -36,6 +36,8 @@ const selected = ref(false);
 
 Chips cover assist, suggestion, filter, and input patterns with shared selection, icon, and avatar support.
 
+Use `size` to match a single-line field or Button (`extra-small`, `small` or `medium`). Chip defaults to `extra-small`.
+
 <DemoContainer :viewport="false">
   <Chip v-bind="props" v-model="selected">Chip</Chip>
 </DemoContainer>

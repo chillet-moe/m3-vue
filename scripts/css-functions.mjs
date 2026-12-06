@@ -22,20 +22,28 @@ export const cssFunctions = {
   '--density-graphic': densityGraphic,
   '--density-icon': (base, role, reference) =>
     `calc(${densityGraphic(base, role, reference, Math.max(16, Number(base) - 4))} * clamp(0.5, var(--md-icon-scale, 1), 2))`,
-  // Buttons and connected groups share typography and geometry for each size.
-  '--action-height': (base) => {
-    const [role, content, fontSize] = {
-      32: ['label-large', 20, 14],
-      40: ['label-large', 20, 14],
-      56: ['title-medium', 24, 16],
-      96: ['headline-small', 32, 24],
-      136: ['headline-large', 40, 32],
+  // The visible surfaces in a control row share one height, including room for field text and actions.
+  '--control-height': (base) => {
+    const [roles, content, fontSize, standaloneIcon] = {
+      32: [['label-large', 'body-medium'], 20, 14, 20],
+      40: [['label-large', 'body-medium'], 20, 14, 24],
+      56: [['title-medium', 'body-large'], 24, 16, 24],
+      96: [['headline-small'], 32, 24, 32],
+      136: [['headline-large'], 40, 32, 40],
     }[base];
-    return densityHeight(
-      base,
-      `max(var(--md-sys-typescale-${role}-line-height), var(--_button-icon-size, --density-icon(${content}, ${role}, ${fontSize})))`,
-      content,
-    );
+    const metrics = roles.flatMap((name) => [
+      `var(--md-sys-typescale-${name}-line-height)`,
+      `--density-icon(${content}, ${name}, ${fontSize})`,
+    ]);
+    const height = densityHeight(base, `max(${metrics.join(', ')})`, content, '4');
+    const floors = [height, `calc(--density-icon(${standaloneIcon}) + 0.25rem)`];
+    // Chips keep label-large typography and can contain a 24dp avatar at all three field sizes.
+    if (Number(base) <= 56) {
+      floors.push(
+        'calc(max(1.5rem, var(--md-sys-typescale-label-large-line-height), --density-icon(18, label-large, 14)) + 0.25rem)',
+      );
+    }
+    return `max(${floors.join(', ')})`;
   },
   // Preserve the input color channels and replace its opacity.
   '--translucent': (color, opacity) => `rgba(from ${color} r g b / ${opacity})`,

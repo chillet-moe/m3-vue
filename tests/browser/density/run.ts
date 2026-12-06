@@ -80,27 +80,17 @@ try {
     actions.forEach((height, index) =>
       assert.equal(
         Number.parseFloat(height),
-        Math.max(24, Number.parseFloat(initialPickerActions[index]!) + density * 4) + Math.max(0, Math.min(4, density)),
+        Math.max(28, Number.parseFloat(initialPickerActions[index]!) + density * 4) + Math.max(0, Math.min(4, density)),
       ),
     );
     const delta = density * 4;
     const iconDelta = Math.max(-4, Math.min(4, density));
-    const contentDelta = [
-      Math.max(0, iconDelta),
-      iconDelta,
-      Math.max(0, Math.min(4, density) - 2),
-      0,
-      0,
-      0,
-      Math.max(0, iconDelta),
-    ];
-    const floors = [24, 28, 24, 32, 28, 32, 24];
+    const floors = [28, 28, 28, 32, 28, 32, 28];
     current.forEach((value, index) => {
+      const sharedControl = [0, 1, 2, 6].includes(index);
       assert.equal(
         value.height,
-        index === 1
-          ? Math.max(32 + iconDelta, 40 + density * 2)
-          : Math.max(floors[index]!, initial[index]!.height + delta) + contentDelta[index]!,
+        Math.max(floors[index]!, initial[index]!.height + delta) + (sharedControl ? Math.max(0, iconDelta) : 0),
         `height ${index} at ${density}`,
       );
       assert.equal(value.font, initial[index]!.font);
@@ -126,7 +116,7 @@ try {
       assert(contained, `Field icons and their buttons must stay inside the outline: ${direction}, density ${density}`);
     }
     const auditValues = await audit();
-    const auditFloors = [28, 32, 36, 28, 24, 28, 28, 56, 32];
+    const auditFloors = [28, 32, 36, 28, 28, 28, 28, 56, 32];
     auditValues.forEach((value, index) => {
       assert.equal(
         value.height,
@@ -258,7 +248,7 @@ try {
   });
   assert.equal(
     await dialog.getByRole('button', { name: 'Close dialog' }).evaluate((el) => el.getBoundingClientRect().height),
-    24,
+    await page.getByTestId('button').evaluate((el) => el.getBoundingClientRect().height),
   );
   const field = page.getByTestId('field');
   const fieldHeight = () =>

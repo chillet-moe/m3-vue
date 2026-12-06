@@ -4,7 +4,9 @@ import { useData } from 'vitepress';
 import {
   Button,
   IconButton,
-  Icon,
+  Chip,
+  SliderField,
+  type TextFieldSize,
   Combobox,
   Radio,
   Switch,
@@ -33,7 +35,16 @@ const externalLabels = computed(
 const enabled = ref(true);
 const dimensions = ref(true);
 const name = ref('Assembly');
-const search = ref('');
+const comparisonSize = ref<TextFieldSize>('extra-small');
+const sizeOptions = ['extra-small', 'small', 'medium'].map((value) => ({ value, label: value }));
+const densityOptions = computed(() => [
+  { value: 'preset', label: isChinese.value ? '跟随预设' : 'Preset default' },
+  ...[-4, -3, -2, -1, 0, 1, 2].map((value) => ({ value, label: String(value) })),
+]);
+const comparisonUnit = ref('mm');
+const comparisonOptions = ['mm', 'cm', 'in'].map((value) => ({ value, label: value }));
+const comparisonValue = ref(42);
+const comparisonText = ref('TextField');
 const units = ref('mm');
 const fileName = ref('Assembly.step');
 const dialogOpen = ref(false);
@@ -55,21 +66,64 @@ const progress = ref(64);
       >
     </div>
     <Card class="preset-preview-scene" color="outlined">
-      <h2 class="preset-preview-title">{{ isChinese ? '筛选与操作' : 'Filters and actions' }}</h2>
+      <h2 class="preset-preview-title">{{ isChinese ? '同档控件高度' : 'Control heights' }}</h2>
+      <div class="comparison-settings">
+        <div class="preset-preview-labeled-field">
+          <label v-if="externalLabels" :for="`${prefix}-size`">{{ isChinese ? '尺寸' : 'Size' }}</label>
+          <Select
+            :id="`${prefix}-size`"
+            v-model="comparisonSize"
+            :options="sizeOptions"
+            :label="isChinese ? '尺寸' : 'Size'"
+            size="small"
+          />
+        </div>
+        <div class="preset-preview-labeled-field">
+          <label v-if="externalLabels" :for="`${prefix}-density`">{{ isChinese ? '密度' : 'Density' }}</label>
+          <Select
+            :id="`${prefix}-density`"
+            :model-value="state.theme.density ?? 'preset'"
+            :options="densityOptions"
+            :label="isChinese ? '密度' : 'Density'"
+            size="small"
+            @update:model-value="state.theme.density = typeof $event === 'number' ? $event : undefined"
+          />
+        </div>
+      </div>
       <div class="preset-preview-filter-row">
-        <TextField
-          v-model="search"
-          :aria-label="isChinese ? '搜索零件' : 'Search parts'"
-          :placeholder="isChinese ? '搜索零件…' : 'Search parts…'"
-        >
-          <template #leading><Icon name="search" /></template>
-        </TextField>
-        <Combobox
-          v-model="units"
-          :aria-label="isChinese ? '单位' : 'Units'"
-          :options="['mm', 'cm', 'in'].map((value) => ({ value, label: value }))"
+        <TextField class="comparison-field" v-model="comparisonText" :size="comparisonSize" aria-label="TextField" />
+        <Select
+          class="comparison-field"
+          v-model="comparisonUnit"
+          :options="comparisonOptions"
+          :size="comparisonSize"
+          clearable
+          aria-label="Select"
         />
-        <Button variant="outlined" leading-icon="search">{{ isChinese ? '搜索' : 'Search' }}</Button>
+        <Combobox
+          class="comparison-field"
+          v-model="units"
+          :options="comparisonOptions"
+          :size="comparisonSize"
+          aria-label="Combobox"
+        />
+        <SliderField
+          class="comparison-field"
+          v-model:value="comparisonValue"
+          :size="comparisonSize"
+          aria-label="SliderField"
+        />
+        <Button variant="outlined" :size="comparisonSize" @click="comparisonUnit = 'mm'">{{
+          isChinese ? '重设单位' : 'Reset unit'
+        }}</Button>
+        <IconButton
+          variant="outlined"
+          icon="refresh"
+          :size="comparisonSize"
+          :aria-label="isChinese ? '重设数值' : 'Reset value'"
+          @click="comparisonValue = 42"
+        />
+        <Chip :size="comparisonSize">Chip</Chip>
       </div>
     </Card>
     <Card class="preset-preview-scene" color="outlined">
@@ -219,11 +273,19 @@ const progress = ref(64);
 </template>
 
 <style scoped>
+.comparison-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 10rem));
+  gap: var(--md-field-column-gap);
+}
+.comparison-field {
+  inline-size: 7rem;
+}
 .preset-preview-filter-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--md-field-column-gap);
+  gap: 0.75rem;
 }
 
 .preset-preview-labeled-field {

@@ -268,11 +268,6 @@
 
 @layer components {
   .m3-text-field {
-    --_field-content-height: max(
-      var(--_outlined-text-field-input-text-line-height),
-      var(--_outlined-text-field-leading-icon-size),
-      var(--_outlined-text-field-trailing-icon-size)
-    );
     --_outline-color: var(--_outlined-text-field-outline-color);
     --_outline-width: var(--_outlined-text-field-outline-width);
     --_label-color: var(--_outlined-text-field-label-text-color);
@@ -304,7 +299,7 @@
     --_slot-action-space: max(0px, calc(var(--_base-horizontal-padding) - 0.25rem));
     --_slot-edge-space: var(--_slot-action-space);
     --_slot-action-margin-block: -0.75rem;
-    --_trailing-action-size: 2rem;
+    --_trailing-action-size: min(2rem, var(--_container-height));
     --_trailing-action-margin-block: -0.25rem;
 
     display: grid;
@@ -341,7 +336,7 @@
     );
     --_slot-action-margin-block: -0.25rem;
     --_trailing-action-size: 1.5rem;
-    --_trailing-action-margin-block: 0;
+    --_trailing-action-margin-block: -0.25rem;
   }
 
   .m3-text-field[data-size='small'] {

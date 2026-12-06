@@ -115,31 +115,31 @@
   }
 
   .m3-button-group[data-type='standard'][data-size='extra-small'] {
-    --_button-group-size-height: var(--md-button-group-standard-xsmall-container-height, --action-height(32));
+    --_button-group-size-height: var(--md-button-group-standard-xsmall-container-height, --control-height(32));
     --_button-group-size-gap: var(--md-button-group-standard-xsmall-between-space, 1.125rem);
   }
 
   .m3-button-group[data-type='standard'][data-size='small'] {
-    --_button-group-size-height: var(--md-button-group-standard-small-container-height, --action-height(40));
+    --_button-group-size-height: var(--md-button-group-standard-small-container-height, --control-height(40));
     --_button-group-size-gap: var(--md-button-group-standard-small-between-space, 0.75rem);
   }
 
   .m3-button-group[data-type='standard'][data-size='medium'] {
-    --_button-group-size-height: var(--md-button-group-standard-medium-container-height, --action-height(56));
+    --_button-group-size-height: var(--md-button-group-standard-medium-container-height, --control-height(56));
   }
 
   .m3-button-group[data-type='standard'][data-size='large'] {
-    --_button-group-size-height: var(--md-button-group-standard-large-container-height, --action-height(96));
+    --_button-group-size-height: var(--md-button-group-standard-large-container-height, --control-height(96));
     --_button-group-size-gap: var(--md-button-group-standard-large-between-space, 0.5rem);
   }
 
   .m3-button-group[data-type='standard'][data-size='extra-large'] {
-    --_button-group-size-height: var(--md-button-group-standard-xlarge-container-height, --action-height(136));
+    --_button-group-size-height: var(--md-button-group-standard-xlarge-container-height, --control-height(136));
     --_button-group-size-gap: var(--md-button-group-standard-xlarge-between-space, 0.5rem);
   }
 
   .m3-button-group[data-type='connected'][data-size='extra-small'] {
-    --_button-group-size-height: var(--md-button-group-connected-xsmall-container-height, --action-height(32));
+    --_button-group-size-height: var(--md-button-group-connected-xsmall-container-height, --control-height(32));
     --_button-group-size-gap: var(--md-button-group-connected-xsmall-between-space, 0.125rem);
     --_button-group-size-outer-corner: var(--md-button-group-connected-xsmall-container-shape, var(--md-shape-action));
     --_button-group-size-inner-corner: var(
@@ -157,7 +157,7 @@
   }
 
   .m3-button-group[data-type='connected'][data-size='small'] {
-    --_button-group-size-height: var(--md-button-group-connected-small-container-height, --action-height(40));
+    --_button-group-size-height: var(--md-button-group-connected-small-container-height, --control-height(40));
     --_button-group-size-gap: var(--md-button-group-connected-small-between-space, 0.125rem);
     --_button-group-size-outer-corner: var(--md-button-group-connected-small-container-shape, var(--md-shape-action));
     --_button-group-size-inner-corner: var(
@@ -175,12 +175,12 @@
   }
 
   .m3-button-group[data-type='connected'][data-size='medium'] {
-    --_button-group-size-height: var(--md-button-group-connected-medium-container-height, --action-height(56));
+    --_button-group-size-height: var(--md-button-group-connected-medium-container-height, --control-height(56));
     --_button-group-size-gap: var(--md-button-group-connected-medium-between-space, 0.125rem);
   }
 
   .m3-button-group[data-type='connected'][data-size='large'] {
-    --_button-group-size-height: var(--md-button-group-connected-large-container-height, --action-height(96));
+    --_button-group-size-height: var(--md-button-group-connected-large-container-height, --control-height(96));
     --_button-group-size-gap: var(--md-button-group-connected-large-between-space, 0.125rem);
     --_button-group-size-outer-corner: var(--md-button-group-connected-large-container-shape, var(--md-shape-action));
     --_button-group-size-inner-corner: var(
@@ -198,7 +198,7 @@
   }
 
   .m3-button-group[data-type='connected'][data-size='extra-large'] {
-    --_button-group-size-height: var(--md-button-group-connected-xlarge-container-height, --action-height(136));
+    --_button-group-size-height: var(--md-button-group-connected-xlarge-container-height, --control-height(136));
     --_button-group-size-gap: var(--md-button-group-connected-xlarge-between-space, 0.125rem);
     --_button-group-size-outer-corner: var(--md-button-group-connected-xlarge-container-shape, var(--md-shape-action));
     --_button-group-size-inner-corner: var(

@@ -9,7 +9,11 @@ import { Icon } from '@/components/Icon';
 import type { SelectionGroupValue } from '@/components/SelectionGroup/SelectionGroupContext';
 import { useSelectionGroupItem } from '@/components/SelectionGroup/useSelectionGroupItem';
 
+import type { TextFieldSize } from '@/components/TextField';
+
 export type ChipProps = {
+  /** Height shared with single-line fields and buttons. */
+  size?: TextFieldSize;
   /** Corner style; inherits the shared shape default. */
   shape?: M3Shape;
   /** Material 3 chip variant. */
@@ -44,6 +48,7 @@ export type ChipProps = {
 };
 
 const props = withDefaults(defineProps<ChipProps>(), {
+  size: 'extra-small',
   variant: 'filter',
   elevated: false,
   leadingIcon: undefined,
@@ -105,6 +110,7 @@ const shape = useShape(() => props.shape);
     data-part="root"
     data-m3-shape
     :data-shape="shape"
+    :data-size="size"
     :data-variant="variant"
     :data-selected="isSelected ? 'true' : 'false'"
     :data-elevated="elevated ? 'true' : 'false'"

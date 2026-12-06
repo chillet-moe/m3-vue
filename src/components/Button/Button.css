@@ -530,7 +530,7 @@
   .m3-button[data-size='extra-small'] {
     @apply label-large;
 
-    --_button-height: --action-height(32);
+    --_button-height: --control-height(32);
     --_button-padding-inline: --dp(12);
 
     --_button-reserved-outline-width: var(
@@ -568,7 +568,7 @@
   .m3-button[data-size='small'] {
     @apply label-large;
 
-    --_button-height: --action-height(40);
+    --_button-height: --control-height(40);
     --_button-padding-inline: --dp(16);
 
     --_button-reserved-outline-width: var(
@@ -603,7 +603,7 @@
   .m3-button[data-size='medium'] {
     @apply title-medium;
 
-    --_button-height: --action-height(56);
+    --_button-height: --control-height(56);
     --_button-padding-inline: --dp(24);
 
     --_button-reserved-outline-width: var(
@@ -641,7 +641,7 @@
   .m3-button[data-size='large'] {
     @apply headline-small;
 
-    --_button-height: --action-height(96);
+    --_button-height: --control-height(96);
     --_button-padding-inline: --dp(48);
 
     --_button-reserved-outline-width: var(--md-button-large-outlined-outline-width, 0.125rem);
@@ -673,7 +673,7 @@
   .m3-button[data-size='extra-large'] {
     @apply headline-large;
 
-    --_button-height: --action-height(136);
+    --_button-height: --control-height(136);
     --_button-padding-inline: --dp(64);
 
     --_button-reserved-outline-width: var(--md-button-xlarge-outlined-outline-width, 0.1875rem);

@@ -301,6 +301,7 @@
     margin: 0;
     padding-inline-start: var(--_chip-leading-space);
     padding-inline-end: var(--_chip-trailing-space);
+    --_chip-size-height: --control-height(32);
     block-size: var(--_chip-container-height);
     min-block-size: calc(max(1lh, var(--_chip-avatar-size, 0px), var(--_chip-icon-size)) + 0.25rem);
 
@@ -320,10 +321,7 @@
     border-end-end-radius: var(--_chip-container-shape);
     border-end-start-radius: var(--_chip-container-shape);
 
-    --_chip-container-height: var(
-      --md-chip-container-height,
-      --density-height(32, max(var(--md-sys-typescale-label-large-line-height), var(--_chip-icon-size)), 20)
-    );
+    --_chip-container-height: var(--md-chip-container-height, var(--_chip-size-height));
     --_chip-container-shape: var(--md-chip-container-shape, var(--_shape-radius, var(--md-shape-chip)));
     --_chip-flat-container-elevation: var(--md-chip-flat-container-elevation, var(--md-sys-elevation-level0));
     --_chip-elevated-container-elevation: var(--md-chip-elevated-container-elevation, var(--md-sys-elevation-level1));
@@ -455,6 +453,13 @@
     --md-state-layer-color: var(--_chip-hover-state-layer-color);
   }
 
+  .m3-chip[data-size='small'] {
+    --_chip-size-height: --control-height(40);
+  }
+  .m3-chip[data-size='medium'] {
+    --_chip-size-height: --control-height(56);
+  }
+
   .m3-chip[data-variant='assist'] {
     --_assist-chip-with-icon-icon-color: var(--md-assist-chip-with-icon-icon-color, var(--md-sys-color-primary));
     --_assist-chip-with-icon-disabled-icon-color: var(
@@ -476,10 +481,7 @@
 
     --_chip-container-height: var(
       --md-chip-container-height,
-      var(
-        --md-assist-chip-container-height,
-        --density-height(32, max(var(--md-sys-typescale-label-large-line-height), var(--_chip-icon-size)), 20)
-      )
+      var(--md-assist-chip-container-height, var(--_chip-size-height))
     );
     --_chip-container-shape: var(
       --md-chip-container-shape,
@@ -621,10 +623,7 @@
   .m3-chip[data-variant='filter'] {
     --_chip-container-height: var(
       --md-chip-container-height,
-      var(
-        --md-filter-chip-container-height,
-        --density-height(32, max(var(--md-sys-typescale-label-large-line-height), var(--_chip-icon-size)), 20)
-      )
+      var(--md-filter-chip-container-height, var(--_chip-size-height))
     );
     --_chip-container-shape: var(
       --md-chip-container-shape,
@@ -924,10 +923,7 @@
 
     --_chip-container-height: var(
       --md-chip-container-height,
-      var(
-        --md-input-chip-container-height,
-        --density-height(32, max(var(--md-sys-typescale-label-large-line-height), var(--_chip-icon-size)), 20)
-      )
+      var(--md-input-chip-container-height, var(--_chip-size-height))
     );
     --_chip-container-shape: var(
       --md-chip-container-shape,
@@ -1218,10 +1214,7 @@
 
     --_chip-container-height: var(
       --md-chip-container-height,
-      var(
-        --md-suggestion-chip-container-height,
-        --density-height(32, max(var(--md-sys-typescale-label-large-line-height), var(--_chip-icon-size)), 20)
-      )
+      var(--md-suggestion-chip-container-height, var(--_chip-size-height))
     );
     --_chip-container-shape: var(
       --md-chip-container-shape,

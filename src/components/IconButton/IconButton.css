@@ -277,7 +277,7 @@
     --_icon-button-selected-icon-color: var(--md-icon-button-selected-icon-color, var(--md-sys-color-on-primary));
     --_icon-button-container-height: var(
       --md-icon-button-container-height,
-      max(calc(var(--_icon-button-icon-size) + --dp(8)), --density-space(40, 0, 2))
+      max(--control-height(40), calc(var(--_icon-button-icon-size) + 0.25rem))
     );
     --_icon-button-icon-size: var(--md-icon-button-icon-size, --density-icon(24));
     --md-icon-size: var(--_icon-button-icon-size);
@@ -648,7 +648,7 @@
       --md-icon-button-container-height,
       var(
         --md-icon-button-xsmall-container-height,
-        max(calc(var(--_icon-button-icon-size) + --dp(8)), --density-space(32, 0, 2))
+        max(--control-height(32), calc(var(--_icon-button-icon-size) + 0.25rem))
       )
     );
 
@@ -708,7 +708,7 @@
       --md-icon-button-container-height,
       var(
         --md-icon-button-small-container-height,
-        max(calc(var(--_icon-button-icon-size) + --dp(8)), --density-space(40, 0, 2))
+        max(--control-height(40), calc(var(--_icon-button-icon-size) + 0.25rem))
       )
     );
 
@@ -768,7 +768,7 @@
       --md-icon-button-container-height,
       var(
         --md-icon-button-medium-container-height,
-        max(calc(var(--_icon-button-icon-size) + --dp(8)), --density-space(56, 0, 2))
+        max(--control-height(56), calc(var(--_icon-button-icon-size) + 0.25rem))
       )
     );
 
@@ -828,7 +828,7 @@
       --md-icon-button-container-height,
       var(
         --md-icon-button-large-container-height,
-        max(calc(var(--_icon-button-icon-size) + --dp(8)), --density-space(96, 0, 2))
+        max(--control-height(96), calc(var(--_icon-button-icon-size) + 0.25rem))
       )
     );
 
@@ -888,7 +888,7 @@
       --md-icon-button-container-height,
       var(
         --md-icon-button-xlarge-container-height,
-        max(calc(var(--_icon-button-icon-size) + --dp(8)), --density-space(136, 0, 2))
+        max(--control-height(136), calc(var(--_icon-button-icon-size) + 0.25rem))
       )
     );
 

@@ -79,8 +79,8 @@ try {
         assert.equal(metric.size, expected, JSON.stringify({ key, density, scale, metric }));
         assert(metric.host >= metric.size, `Content fits ${key}`);
         if (key.startsWith('icon-')) {
-          const baseHeight = [32, 40, 56, 96, 136][sizes.indexOf(key.slice(5))]!;
-          assert.equal(metric.host, Math.max(expected + 8, baseHeight + density * 2));
+          const button = page.locator(`[data-test="button-${key.slice(5)}"]`);
+          assert.equal(metric.host, await button.evaluate((el) => el.getBoundingClientRect().height));
         }
         assert(metric.variations.includes('opsz'), 'Variable font optical sizing remains enabled');
       }

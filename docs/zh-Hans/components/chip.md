@@ -36,6 +36,8 @@ const selected = ref(false);
 
 Chip 支持辅助、建议、筛选和输入等场景，并统一提供选择、图标和头像功能。
 
+使用 `size` 匹配单行字段或 Button 的尺寸（`extra-small`、`small` 或 `medium`）。Chip 默认使用 `extra-small`。
+
 <DemoContainer :viewport="false">
   <Chip v-bind="props" v-model="selected">Chip</Chip>
 </DemoContainer>

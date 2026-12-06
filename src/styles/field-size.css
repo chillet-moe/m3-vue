@@ -7,8 +7,7 @@
     --_field-text-weight: var(--md-sys-typescale-body-large-weight);
     --_field-text-tracking: var(--md-sys-typescale-body-large-tracking);
     --_field-icon-size: --density-icon(24, body-large, 16);
-    --_field-content-height: max(var(--_field-text-line-height), var(--_field-icon-size));
-    --_field-height: --density-height(56, var(--_field-content-height), 24, 4);
+    --_field-height: --control-height(56);
     --_field-padding-inline: --density-space(16, 8, 2);
     --_field-padding-block: --density-space(8, 4, 2);
   }
@@ -23,13 +22,13 @@
   }
 
   .m3-field-size[data-size='extra-small'] {
-    --_field-height: --density-height(32, var(--_field-content-height), 20, 4);
+    --_field-height: --control-height(32);
     --_field-padding-inline: --density-space(8, 8, 2);
     --_field-padding-block: --density-space(4, 4, 2);
   }
 
   .m3-field-size[data-size='small'] {
-    --_field-height: --density-height(40, var(--_field-content-height), 20, 4);
+    --_field-height: --control-height(40);
     --_field-padding-inline: --density-space(12, 8, 2);
   }
 }

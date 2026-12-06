@@ -31,24 +31,50 @@ try {
       for (const { size, slider, text } of fieldSizes) {
         assert.deepEqual(slider, text, `SliderField and TextField must align: ${preset}, ${density}, ${size}`);
       }
-      const metrics = await page.locator('section[data-size="small"]').evaluate((root) => ({
-        button: root.querySelector('[data-scope="button"][data-part="root"]')!.getBoundingClientRect().height,
-        fields: [...root.querySelectorAll('[data-scope="text-field"] [data-part="container"]')].map((el) => {
-          const input = el.querySelector('input')!;
-          const rect = el.getBoundingClientRect();
-          return {
-            height: rect.height,
-            contentFits: input.getBoundingClientRect().height <= rect.height,
-          };
-        }),
-      }));
-      for (const field of metrics.fields) {
-        assert(field.contentFits);
-        if (density >= -2)
-          assert(Math.abs(field.height - metrics.button) < 0.1, 'Small fields and Button align at ordinary densities');
+      for (const row of await page.locator('section[data-size]').all()) {
+        const surfaces = row.locator(
+          '[data-part="root"]:is([data-scope="button"], [data-scope="icon-button"], [data-scope="chip"], [data-scope="slider-field"]), [data-scope="text-field"] [data-part="container"]',
+        );
+        const heights = () => surfaces.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height));
+        const before = await heights();
+        assert.equal(before.length, 7);
+        const size = await row.getAttribute('data-size');
+        for (const height of before) {
+          assert(Math.abs(height - before[0]!) < 0.1, JSON.stringify({ preset, density, size, before }));
+        }
+        await row.locator('[data-scope="chip"][data-part="root"]').click();
+        const select = row.locator('[data-scope="select"][data-part="root"]').first();
+        await select.locator('[data-part="clear-button"]').click();
+        assert.equal(await select.locator('[data-part="clear-button"]').count(), 0);
+        assert.deepEqual(await heights(), before);
+        await select.getByRole('combobox').click();
+        await page.getByRole('option', { name: 'mm', exact: true }).click();
+        assert.deepEqual(await heights(), before);
+        assert(
+          await row
+            .locator('[data-scope="text-field"] [data-part="container"]')
+            .evaluateAll((items) =>
+              items.every(
+                (item) =>
+                  item.querySelector('input')!.getBoundingClientRect().height <= item.getBoundingClientRect().height,
+              ),
+            ),
+        );
       }
     }
   }
+  // A custom label role can exceed the medium field's body and title roles.
+  await page
+    .locator('main')
+    .evaluate((el) => el.style.setProperty('--md-sys-typescale-label-large-line-height', '64px'));
+  const medium = page.locator('section[data-size="medium"]');
+  const chipHeight = await medium.locator('[data-scope="chip"]').evaluate((el) => el.getBoundingClientRect().height);
+  const fieldHeight = await medium
+    .locator('[data-scope="text-field"] [data-part="container"]')
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().height);
+  assert(chipHeight >= 64);
+  assert.equal(chipHeight, fieldHeight);
   console.log('Field sizing: typography roles, shared action heights and content floors passed');
 } finally {
   await browser.close();
