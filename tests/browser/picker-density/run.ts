@@ -12,6 +12,25 @@ try {
   await page.addInitScript('window.__name = (fn) => fn');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openFixture(page, new URL('/tests/browser/density/', server.resolvedUrls!.local[0]).href);
+
+  await page.getByTestId('open-time').click();
+  const timePicker = page.locator('[data-scope="time-picker"][data-part="root"]').last();
+  const clockFace = timePicker.locator('[data-part="clock-face"]');
+  const clockOption = timePicker.locator('[data-part="clock-option"]').first();
+  const clockFaceCursor = () =>
+    clockFace.evaluate((face) => {
+      const box = face.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width * 0.64, box.y + box.height * 0.58);
+      return hit === face ? getComputedStyle(hit).cursor : null;
+    });
+  assert.equal(await clockFaceCursor(), 'pointer');
+  await timePicker.evaluate((root: HTMLElement) => root.style.setProperty('--md-cursor-action', 'wait'));
+  assert.equal(await clockFaceCursor(), 'wait');
+  assert.equal(await clockOption.evaluate((option) => getComputedStyle(option).cursor), 'wait');
+  await timePicker.evaluate((root: HTMLElement) => root.style.removeProperty('--md-cursor-action'));
+  await page.keyboard.press('Escape');
+  await timePicker.waitFor({ state: 'hidden' });
+
   mkdirSync('.tmp/picker-density', { recursive: true });
   for (const width of [1280, 360]) {
     await page.setViewportSize({ width, height: 900 });

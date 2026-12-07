@@ -157,7 +157,7 @@ function getSectionContentId(name: string) {
 }
 
 .source-api-signature summary {
-  cursor: pointer;
+  cursor: var(--md-cursor-action);
 }
 
 .source-api-signature[open] summary {

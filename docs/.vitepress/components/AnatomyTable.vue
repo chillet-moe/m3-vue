@@ -335,7 +335,7 @@ const headingId = computed(() => {
 
 .anatomy-part-selector {
   color: var(--vp-c-text-3);
-  cursor: pointer;
+  cursor: var(--md-cursor-action);
 }
 </style>
 

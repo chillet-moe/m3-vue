@@ -248,7 +248,7 @@ body {
 .vp-doc .custom-block.details summary:not(:where(.vp-raw, .vp-raw *)) {
   font-weight: 600;
   font-size: 0.875rem;
-  cursor: pointer;
+  cursor: var(--md-cursor-action);
 }
 
 /* VitePress owns copying and its transient .copied state; style the generated button here. */
