@@ -94,7 +94,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "remove-unused-vars": "tsx scripts/remove-unused-vars/index.ts",
-    "check": "pnpm run fmt:check && pnpm run lint && pnpm run typecheck && pnpm run docs:check",
+    "check": "pnpm run fmt:check && pnpm run lint && pnpm run typecheck && vitest run src/styles/cursor-tokens.test.ts && pnpm run docs:check",
     "docs:check": "node scripts/check-docs.mjs",
     "themes:generate": "node --import tsx scripts/generate-themes.ts && oxfmt src/styles/color-roles.css",
     "test:package": "pnpm run build && tsx tests/browser/preset-package/run.ts"

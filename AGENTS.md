@@ -18,5 +18,6 @@
   - `--md-color-container`: 容器的颜色
   - `--md-color-on-container`: 容器上内容的颜色
   - `--md-state-layer-color`: State layer（水波纹）颜色
+  - `--md-cursor-action` 用于普通操作，`--md-cursor-link` 用于有效链接。交互区域和验证方式见[组件开发指南](engineering/add-component.instructions.md)。
 
-  当用户需要对组件进行定制时，优先使用这些通用 Token 来覆盖样式，而不是直接修改组件的 CSS。这是为了在组件嵌套时，这些颜色能够被父级组件所使用。
+  定制组件时优先覆盖相应的通用 Token。颜色 Token 让嵌套组件共享语义色。

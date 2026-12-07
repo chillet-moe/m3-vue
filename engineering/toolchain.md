@@ -21,7 +21,7 @@ pnpm run test:browser
 pnpm run test:package
 ```
 
-`pnpm run check` combines formatting, lint, type checking, and documentation translation-pair/local-link checks. Use `pnpm exec vitest run <file>` for focused tests. Run `pnpm run check` before publishing or submitting changes.
+`pnpm run check` combines formatting, lint, type checking, the semantic cursor checks for component and documentation site styles, and documentation translation-pair/local-link checks. Use `pnpm exec vitest run <file>` for focused tests. Run `pnpm run check` before publishing or submitting changes.
 
 The repository has no ordinary Vite application entry. Use `pnpm run docs:dev` for the documentation site. The browser fixtures and benchmarks have their own run instructions.
 

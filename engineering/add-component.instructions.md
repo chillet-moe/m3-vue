@@ -45,6 +45,7 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 
 - 在组件根元素（以及多根/条件根的各顶层根元素）上标记 kebab-case 的 `data-scope`，并在根元素及需要暴露的内部部件（包括条件渲染部件）上标记表达角色的 `data-part`（内部元素不再重复 `data-scope`）。根部件为 `root`。使用稳定的 `data-size`、`data-variant` 等属性表达适用的状态。
 - 组件样式沿用同类组件的独立 CSS 和 `@layer`。优先使用 CSS 逻辑属性、现有排版、尺寸、`--md-shape-*` 和密度规则。父子组件之间传递语义色使用 `--md-color-container`、`--md-color-on-container` 和 `--md-state-layer-color`。按压、悬停等反馈优先使用现有[状态层](../docs/zh-Hans/utilities/state-layer.md)。
+- 普通操作区域使用 `cursor: var(--md-cursor-action)`，有效链接使用 `cursor: var(--md-cursor-link)`。复用已有组件时沿用其光标行为。自绘交互区域要覆盖实际可操作的范围，包括图标、展开箭头或可点选的空白。保留禁用态和文本编辑、拖动、调整尺寸等专用光标。[交互光标](../docs/zh-Hans/guides/styling.md#interaction-cursors)
 - 有稳定定制需求的部件或状态才暴露 `--md-<component>-*`。在 `@layer tokens` 的 `:where(:root)` 中用 `initial` 声明公开 token，在组件私有 `--_*` 变量的 fallback 中给出默认值。可参考 [CheckBox 的 token 定义](../src/components/CheckBox/CheckBox.css)。
 - scoped 样式中的正向标签选择器只用于本 SFC 声明的原生元素。纯 class 或属性选择器仍可能命中子组件根。调整子组件根布局时，在调用处传入语义 class。定制内部部件时优先用公开 token，必要时用该实例的 class 限定 `:deep([data-part='…'])` 的范围。
 
@@ -64,4 +65,5 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 
 - **交互和可访问性**。从实际入口操作组件，检查模型和事件、键盘和焦点，以及禁用行为。已有同类测试时优先补上会漏掉的行为。涉及布局、指针捕获、原生文本选择或弹层层级时，使用相应的[浏览器 fixture](../tests/browser)或在文档 demo 上验证。
 - **默认值和覆盖**。让真实组件消费配置，检查最终尺寸、外观或行为。按接入路径覆盖无配置、compact、应用覆盖、子树覆盖和实例 prop。已有共享字段测试时，将新消费者纳入原来的用例。新增可响应的偏好时，再检查修改 ref 以及撤去显式覆盖后的结果。可参考[字段继承测试](../src/components/TextField/FieldContext.test.ts)和[预设安装测试](../src/presets/presets.test.ts)。
+- **交互光标**。新增或修改自绘操作区域时，在现有浏览器用例中覆盖祖先的光标 token，检查指针命中元素的计算值，并核对适用的禁用态或专用光标。静态检查可以发现写死的 `pointer` 和未知 token，浏览器用例可以发现整个操作区域漏接的情况。[TreeView 浏览器用例](../tests/browser/tree-view/run.ts) · [光标静态检查](../src/styles/cursor-tokens.test.ts)
 - **发布和文档入口**。运行相关 Vitest 用例、`pnpm run check`、`pnpm run build` 和 `pnpm run docs:build`。打开组件页核对导航、示例、API 控件和样式预览。检查命令和浏览器运行方式见[工具链](toolchain.md)。

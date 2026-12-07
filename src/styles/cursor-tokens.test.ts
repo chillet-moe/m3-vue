@@ -5,22 +5,34 @@ import { describe, expect, it } from 'vitest';
 const componentsDirectory = 'src/components';
 const tokenStyles = readFileSync('src/styles/themes/default.css', 'utf8');
 
-function collectCssFiles(directory: string): string[] {
+function collectStyleFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
 
     if (entry.isDirectory()) {
-      return collectCssFiles(path);
+      return collectStyleFiles(path);
     }
 
-    return entry.isFile() && entry.name.endsWith('.css') ? [path] : [];
+    return entry.isFile() && /\.(?:css|vue)$/.test(entry.name) ? [path] : [];
   });
 }
 
-const componentStyles = collectCssFiles(componentsDirectory).map((path) => ({
-  path,
-  styles: readFileSync(path, 'utf8'),
-}));
+function readStyles(directory: string) {
+  return collectStyleFiles(directory).map((path) => {
+    const source = readFileSync(path, 'utf8');
+    const styles = path.endsWith('.css')
+      ? source
+      : Array.from(source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi), (match) => match[1]).join('\n');
+    return { path, styles };
+  });
+}
+
+const componentStyles = readStyles(componentsDirectory);
+const projectStyles = [
+  ...componentStyles,
+  ...readStyles('docs/.vitepress/components'),
+  ...readStyles('docs/.vitepress/theme'),
+];
 
 describe('semantic cursor tokens', () => {
   it('keeps the backward-compatible action and link defaults', () => {
@@ -28,12 +40,23 @@ describe('semantic cursor tokens', () => {
     expect(tokenStyles).toContain('--md-cursor-link: pointer;');
   });
 
-  it('does not allow component styles to bypass the public pointer policy', () => {
-    const filesWithBarePointer = componentStyles
-      .filter(({ styles }) => /cursor\s*:\s*pointer\b/.test(styles))
+  it('rejects hard-coded pointer cursors in component and documentation site styles', () => {
+    const filesWithBarePointer = projectStyles
+      .filter(({ styles }) => /(?:^|[;{\n])\s*cursor\s*:\s*pointer\b/.test(styles))
       .map(({ path }) => path);
 
     expect(filesWithBarePointer).toEqual([]);
+  });
+
+  it('rejects references to unknown cursor tokens', () => {
+    const publicTokens = new Set(['--md-cursor-action', '--md-cursor-link']);
+    const unknownReferences = projectStyles.flatMap(({ path, styles }) =>
+      Array.from(styles.matchAll(/\bvar\(\s*(--md-cursor-[\w-]+)/g), (match) => match[1]!)
+        .filter((token) => !publicTokens.has(token))
+        .map((token) => `${path}: ${token}`),
+    );
+
+    expect(unknownReferences).toEqual([]);
   });
 
   it('routes real component links through the link cursor token', () => {
