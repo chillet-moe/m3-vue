@@ -594,7 +594,7 @@ describe('fallback position', () => {
   });
 
   it('returns the flipped placement when space is insufficient', () => {
-    const anchor = document.createElement('div');
+    const anchor = document.body.appendChild(document.createElement('div'));
     const tip = document.createElement('div');
 
     Object.defineProperty(anchor, 'getBoundingClientRect', {
@@ -607,6 +607,10 @@ describe('fallback position', () => {
     });
 
     expect(readFallbackPosition(tip, anchor, 'top')).toEqual({ x: 112, y: 46, placement: 'bottom' });
+    expect(readFallbackPosition(tip, anchor, 'top', true)).toEqual({ x: 120, y: 46, placement: 'bottom' });
+    anchor.style.direction = 'rtl';
+    expect(readFallbackPosition(tip, anchor, 'top', true)).toEqual({ x: 104, y: 46, placement: 'bottom' });
+    anchor.remove();
   });
 });
 

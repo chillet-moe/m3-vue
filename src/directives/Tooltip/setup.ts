@@ -14,7 +14,11 @@ import { acquireAnchorName } from '@/internal/anchorName';
 import { registerSharedViewportChange } from '@/internal/sharedViewportChange';
 import type { Placement, State, TooltipBindingValue, TooltipTriggerAriaMode } from './types';
 
-function placementToArea(p: Placement) {
+function placementToArea(p: Placement, anchor: HTMLElement) {
+  if (p === 'top-start') {
+    const rtl = anchor.ownerDocument.defaultView!.getComputedStyle(anchor).direction === 'rtl';
+    return rtl ? 'top span-left' : 'top span-right';
+  }
   if (p === 'top') return 'block-start';
   if (p === 'bottom') return 'block-end';
   if (p === 'left' || p === 'start') return 'inline-start';
@@ -132,7 +136,7 @@ function bindTooltip(
 
   function applyAnchorCSS() {
     tip.style.setProperty('position', 'fixed');
-    tip.style.setProperty('position-area', placementToArea(opts.placement));
+    tip.style.setProperty('position-area', placementToArea(opts.placement, anchor));
     tip.style.setProperty('position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline');
     tip.style.removeProperty('left');
     tip.style.removeProperty('top');
@@ -230,7 +234,12 @@ function bindTooltip(
   const measureFallbackPosition = () => {
     if (!isOpen) return;
 
-    const { x, y, placement } = readFallbackPosition(tip, anchor, getFallbackPlacement());
+    const { x, y, placement } = readFallbackPosition(
+      tip,
+      anchor,
+      getFallbackPlacement(),
+      opts.placement === 'top-start',
+    );
     return () => {
       tip.style.position = 'fixed';
       tip.style.left = `${x}px`;
@@ -257,6 +266,11 @@ function bindTooltip(
 
   const syncOpenPosition = () => {
     if (canAnchor) {
+      if (opts.placement === 'top-start') {
+        tip.style.setProperty('position-area', placementToArea(opts.placement, anchor));
+        updatePositionIfNeeded();
+        return;
+      }
       applyOffsetCSS(opts.placement);
       return;
     }
@@ -539,7 +553,7 @@ function bindTooltip(
     }
 
     if (canAnchor) {
-      tip.style.setProperty('position-area', placementToArea(opts.placement));
+      tip.style.setProperty('position-area', placementToArea(opts.placement, anchor));
     }
 
     if (isOpen) {

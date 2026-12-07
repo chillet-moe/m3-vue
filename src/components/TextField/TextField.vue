@@ -218,7 +218,7 @@ const labelTooltip = computed<TooltipConfig | undefined>(() => {
 
   const ariaLabel = attrs['aria-label'];
   const content = props.label?.trim() || (typeof ariaLabel === 'string' ? ariaLabel.trim() : '');
-  return content ? { content, interactive: false, triggerAria: 'none' } : undefined;
+  return content ? { content, placement: 'top-start', interactive: false, triggerAria: 'none' } : undefined;
 });
 
 const normalizedInputType = computed(() => props.type.toLowerCase());

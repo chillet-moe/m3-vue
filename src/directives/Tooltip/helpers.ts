@@ -62,7 +62,7 @@ export function placementToTranslate(placement: Placement, offset: string) {
     return '';
   }
 
-  if (placement === 'top') {
+  if (placement === 'top' || placement === 'top-start') {
     return `0 calc(-1 * ${offset})`;
   }
 
@@ -104,6 +104,7 @@ export function clamp(n: number, min: number, max: number) {
 }
 
 export function resolveFallbackPlacement(anchor: HTMLElement, placement: Placement): PhysicalPlacement {
+  if (placement === 'top-start') return 'top';
   if (placement === 'left' || placement === 'right') {
     return placement;
   }
@@ -177,10 +178,18 @@ export function resolveRenderedPlacement(
   placement: Placement,
   fallbackPlacement = resolveFallbackPlacement(anchor, placement),
 ): PhysicalPlacement {
-  return inferPlacementFromRects(tip.getBoundingClientRect(), anchor.getBoundingClientRect(), fallbackPlacement);
+  const tipRect = tip.getBoundingClientRect();
+  const anchorRect = anchor.getBoundingClientRect();
+  if (placement === 'top-start') return tipRect.top >= anchorRect.bottom ? 'bottom' : 'top';
+  return inferPlacementFromRects(tipRect, anchorRect, fallbackPlacement);
 }
 
-export function readFallbackPosition(tip: HTMLElement, anchor: HTMLElement, resolvedPlacement: PhysicalPlacement) {
+export function readFallbackPosition(
+  tip: HTMLElement,
+  anchor: HTMLElement,
+  resolvedPlacement: PhysicalPlacement,
+  alignStart = false,
+) {
   const gap = 10;
   const pad = 8;
 
@@ -190,15 +199,21 @@ export function readFallbackPosition(tip: HTMLElement, anchor: HTMLElement, reso
   const vw = anchor.ownerDocument.defaultView!.innerWidth;
   const vh = anchor.ownerDocument.defaultView!.innerHeight;
 
+  const alignedX = alignStart
+    ? anchor.ownerDocument.defaultView!.getComputedStyle(anchor).direction === 'rtl'
+      ? r.right - tr.width
+      : r.left
+    : r.left + (r.width - tr.width) / 2;
+
   const tryPlace = (p: PhysicalPlacement) => {
     let x = 0;
     let y = 0;
 
     if (p === 'top') {
-      x = r.left + r.width / 2 - tr.width / 2;
+      x = alignedX;
       y = r.top - tr.height - gap;
     } else if (p === 'bottom') {
-      x = r.left + r.width / 2 - tr.width / 2;
+      x = alignedX;
       y = r.bottom + gap;
     } else if (p === 'left') {
       x = r.left - tr.width - gap;

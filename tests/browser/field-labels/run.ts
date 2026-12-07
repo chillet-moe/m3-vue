@@ -95,6 +95,21 @@ try {
   assert.equal(await tip.count(), 0);
   await page.keyboard.press('Tab');
   await expectTooltip('Local unit');
+  const localField = page.getByRole('textbox', { name: 'Local unit' });
+  const container = localField.locator('xpath=ancestor::*[@data-part="container"]');
+  for (const dir of ['ltr', 'rtl']) {
+    await localField.press('Escape');
+    await tip.waitFor({ state: 'detached' });
+    await localField.blur();
+    await container.evaluate((el, dir) => el.setAttribute('dir', dir), dir);
+    await localField.focus();
+    await expectTooltip('Local unit');
+    const fieldBounds = await container.boundingBox();
+    const tipBounds = await tip.boundingBox();
+    assert(fieldBounds && tipBounds);
+    const edge = (box: typeof fieldBounds) => (dir === 'rtl' ? box.x + box.width : box.x);
+    assert(Math.abs(edge(fieldBounds) - edge(tipBounds)) < 1, `Label tooltip aligns with the ${dir} start edge`);
+  }
   await page.getByRole('button', { name: 'Toggle toolbar tooltips' }).click();
   await page.keyboard.press('Tab');
   await expectTooltip('Toolbar unit');

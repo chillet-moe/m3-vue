@@ -1,6 +1,6 @@
 import type { ObjectDirective } from 'vue';
 
-export type Placement = 'top' | 'bottom' | 'left' | 'right' | 'start' | 'end';
+export type Placement = 'top' | 'top-start' | 'bottom' | 'left' | 'right' | 'start' | 'end';
 export type TooltipTriggerAriaMode = 'controls' | 'describedby' | 'none';
 
 export type TooltipConfig = {
@@ -14,7 +14,7 @@ export type TooltipConfig = {
    */
   variant?: 'plain' | 'rich';
   /**
-   * Logical placement around the trigger.
+   * Placement around the trigger. Use top-start to align the horizontal start edges above the trigger.
    * @default top
    */
   placement?: Placement;
