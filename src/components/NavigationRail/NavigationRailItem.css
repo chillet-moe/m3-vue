@@ -70,8 +70,14 @@
       --md-navigation-rail-item-expanded-indicator-height,
       max(var(--_row-height), var(--_navigation-rail-item-expanded-content-height))
     );
-    --_navigation-rail-item-expanded-leading-space: var(--md-navigation-rail-item-expanded-leading-space, --dp(16));
-    --_navigation-rail-item-expanded-trailing-space: var(--md-navigation-rail-item-expanded-trailing-space, --dp(24));
+    --_navigation-rail-item-expanded-leading-space: var(
+      --md-navigation-rail-item-expanded-leading-space,
+      --density-space(16, 4, 2)
+    );
+    --_navigation-rail-item-expanded-trailing-space: var(
+      --md-navigation-rail-item-expanded-trailing-space,
+      --density-space(24, 4, 2)
+    );
     --_navigation-rail-item-expanded-icon-label-space: var(
       --md-navigation-rail-item-expanded-icon-label-space,
       --dp(8)

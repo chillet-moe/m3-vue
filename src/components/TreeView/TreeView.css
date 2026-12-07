@@ -15,7 +15,7 @@
   }
   .m3-tree {
     --_tree-indent: var(--md-tree-indent, --dp(16));
-    --_tree-padding: var(--md-tree-padding-inline, --dp(8));
+    --_tree-padding: var(--md-tree-padding-inline, --density-space(8, 4, 2));
     --_tree-gap: var(--md-tree-gap, --dp(6));
     --_tree-container: var(--md-tree-container-color, var(--md-color-container, transparent));
     --_tree-label: var(--md-tree-label-color, var(--md-color-on-container, var(--md-sys-color-on-surface)));

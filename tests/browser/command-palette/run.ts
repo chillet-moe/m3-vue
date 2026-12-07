@@ -24,6 +24,15 @@ try {
 
   await trigger.click();
   assert(await focused(search));
+  for (const density of [-2, -99, 2, 0]) {
+    await palette.evaluate(
+      (el, value) => (el as HTMLElement).style.setProperty('--md-density', String(value)),
+      density,
+    );
+    const padding = (el: Element) => getComputedStyle(el).paddingInline;
+    assert.equal(await palette.locator('[data-part="search"]').evaluate(padding), `${Math.max(4, 16 + density * 2)}px`);
+    assert.equal(await active.evaluate(padding), `${Math.max(4, 12 + density * 2)}px`);
+  }
   assert.equal(await active.textContent(), 'SaveFile');
   assert(await list.getByRole('option', { name: 'Delete' }).isDisabled());
   await search.press('ArrowDown');

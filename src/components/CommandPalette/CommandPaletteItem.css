@@ -9,7 +9,7 @@
     align-items: center;
     gap: 0.75rem;
     min-block-size: var(--_row-height);
-    padding: var(--_row-padding) 0.75rem;
+    padding: var(--_row-padding) --density-space(12, 4, 2);
     border-radius: var(--md-shape-popover-item);
     cursor: var(--md-cursor-action);
     --md-state-layer-color: currentColor;

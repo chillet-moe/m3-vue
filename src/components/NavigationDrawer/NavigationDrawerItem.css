@@ -27,7 +27,10 @@
   .m3-navigation-drawer-item,
   .m3-navigation-drawer-section-trigger {
     --_navigation-drawer-item-height: var(--md-navigation-drawer-item-height, var(--_row-height));
-    --_navigation-drawer-item-padding-inline: var(--md-navigation-drawer-item-padding-inline, --dp(16));
+    --_navigation-drawer-item-padding-inline: var(
+      --md-navigation-drawer-item-padding-inline,
+      --density-space(16, 4, 2)
+    );
     --_navigation-drawer-item-gap: var(--md-navigation-drawer-item-gap, --dp(12));
     --_navigation-drawer-item-icon-size: var(
       --md-navigation-drawer-item-icon-size,

@@ -37,7 +37,7 @@
     flex: none;
     align-items: center;
     gap: 0.75rem;
-    padding: --density-space(16, 8, 2) 1rem;
+    padding: --density-space(16, 8, 2) --density-space(16, 4, 2);
     border-block-end: 1px solid var(--md-overlay-border-color);
   }
 

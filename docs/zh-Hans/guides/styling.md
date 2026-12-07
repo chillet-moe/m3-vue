@@ -145,7 +145,7 @@ provideRowSize('extra-small');
 
 排版、组件尺寸和密度可独立于预设进行覆盖。与文本关联的图标以及复选框、单选按钮和开关的几何尺寸会根据其排版角色确定默认比例，因此自定义字号无需针对预设编写 CSS 覆盖。密度随后调整几何尺寸和留白。独立 IconButton 和 FAB 的尺寸仍由尺寸选项决定；显式组件尺寸会覆盖自动计算值。
 
-密度适用于 Button、ButtonGroup、IconButton、Chip、复选框、单选按钮和开关、字段、InputOtp、ListItem、TreeView、Tabs、菜单行（包括 Select/Combobox 菜单）、Breadcrumb、Pagination，以及 NavigationDrawer/NavigationRail 条目。密度主要调整垂直留白。TextField、Select 和 Combobox 的水平内边距也会按每级调整 2px，最低为 8px，使字段图标与周围留白协调。菜单行和 ListItem（Item）的左右内边距则按每级调整 2dp，最低为 4dp；默认密度保留各自的默认间距，图标与文字之间的间距不变。显式设置的内边距 token 优先。OTP 单元格宽度、导航宽度和字体保持不变。默认操作图标和行图标会随每级密度调整 1px，并限制在一定尺寸范围内。折叠状态的 NavigationRail 条目会保留图标交互目标和堆叠标签所需的空间，因此会更早达到密度下限。多行内容可能增高。对话框和面板会继承密度。Snackbar 会将密度重置为 0。日期和时间选择器会继承密度：日历单元格和列表、时间输入及操作会随密度调整，而时间选择器钟面的几何尺寸保持不变。密度不会调整页面间距，也不会随断点自动变化。为触屏选择紧凑布局时，请保留足够大的交互目标。
+密度适用于 Button、ButtonGroup、IconButton、Chip、复选框、单选按钮和开关、字段、InputOtp、ListItem、TreeView、Tabs、菜单行（包括 Select/Combobox 菜单）、Breadcrumb、Pagination，以及 NavigationDrawer/NavigationRail 条目。密度主要调整垂直留白。TextField、Select 和 Combobox 的水平内边距也会按每级调整 2px，最低为 8px，使字段图标与周围留白协调。菜单行和 ListItem（Item）的左右内边距则按每级调整 2dp，最低为 4dp；默认密度保留各自的默认间距，图标与文字之间的间距不变。CommandPalette 搜索行和结果行、NavigationDrawer 行、展开状态的 NavigationRail 行及 TreeView 行两侧内边距也采用相同的 2dp 步进和 4dp 下限。显式设置的内边距 token 优先。OTP 单元格宽度、TreeView 缩进、导航容器宽度和字体保持不变。默认操作图标和行图标会随每级密度调整 1px，并限制在一定尺寸范围内。折叠状态的 NavigationRail 条目会保留图标交互目标和堆叠标签所需的空间，因此会更早达到密度下限。多行内容可能增高。对话框和面板会继承密度。Snackbar 会将密度重置为 0。日期和时间选择器会继承密度：日历单元格和列表、时间输入及操作会随密度调整，而时间选择器钟面的几何尺寸保持不变。密度不会调整页面间距，也不会随断点自动变化。为触屏选择紧凑布局时，请保留足够大的交互目标。
 
 ## 排版
 

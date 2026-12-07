@@ -62,6 +62,9 @@ try {
       });
     });
   const initialAudit = await audit();
+  const expandedRail = page.locator('[data-scope="navigation-rail"][data-part="root"][data-state="expanded"]');
+  const expandedRailWidth = () => expandedRail.evaluate((el) => el.getBoundingClientRect().width);
+  const initialRailWidth = await expandedRailWidth();
   const pickerActions = () =>
     page
       .locator(
@@ -98,7 +101,7 @@ try {
       const basePadding = initial[index]!.padding;
       assert.equal(
         value.padding,
-        index === 3 ? `${Math.max(4, Number.parseFloat(basePadding) + density * 2)}px` : basePadding,
+        index === 3 || index === 4 ? `${Math.max(4, Number.parseFloat(basePadding) + density * 2)}px` : basePadding,
       );
     });
     for (const direction of ['ltr', 'rtl']) {
@@ -119,6 +122,19 @@ try {
         );
       assert(contained, `Field icons and their buttons must stay inside the outline: ${direction}, density ${density}`);
     }
+    const rowPadding = (base: number) => `${Math.max(4, base + density * 2)}px`;
+    for (const selector of ['[data-testid="drawer-item"]', '[data-testid="drawer-section"] [data-part="trigger"]']) {
+      assert.equal(await page.locator(selector).evaluate((el) => getComputedStyle(el).paddingInline), rowPadding(16));
+    }
+    const railPadding = await page
+      .getByTestId('rail-expanded')
+      .locator('[data-part="indicator"]')
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.paddingInlineStart, style.paddingInlineEnd];
+      });
+    assert.deepEqual(railPadding, [rowPadding(16), rowPadding(24)]);
+    assert.equal(await expandedRailWidth(), initialRailWidth);
     const auditValues = await audit();
     const auditFloors = [28, 32, 36, 28, 28, 28, 28, 56, 32];
     auditValues.forEach((value, index) => {
@@ -128,7 +144,8 @@ try {
           ([4, 5, 6].includes(index) ? Math.max(0, iconDelta) : 0),
         `audit ${index} at ${density}`,
       );
-      if (index !== 4) assert.equal(value.width, initialAudit[index]!.width, `width ${index} at ${density}`);
+      if (index !== 4 && index !== 8)
+        assert.equal(value.width, initialAudit[index]!.width, `width ${index} at ${density}`);
       assert.equal(value.font, initialAudit[index]!.font);
     });
     assert.equal(
