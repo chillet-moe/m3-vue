@@ -44,7 +44,7 @@
     padding-inline: calc(var(--_tree-padding) + (var(--_tree-level) - 1) * var(--_tree-indent)) var(--_tree-padding);
     border-radius: var(--md-tree-shape, var(--_shape-radius, var(--md-shape-compact)));
     color: var(--_tree-label);
-    cursor: var(--md-cursor-button, pointer);
+    cursor: var(--md-cursor-action);
     --md-state-layer-color: var(--_tree-label);
   }
   .m3-tree-item[data-selected='true'] > .m3-tree-row {

@@ -18,7 +18,17 @@ try {
   const project = page.getByRole('tree', { name: 'Project files' });
   const overview = project.getByRole('treeitem', { name: 'Overview', exact: true, includeHidden: true });
   const documents = project.getByRole('treeitem', { name: 'Documents', exact: true });
+  const disabled = project.getByRole('treeitem', { name: 'Archived project', exact: true });
   await overview.waitFor();
+  const overviewRow = overview.locator(':scope > [data-part="row"]');
+  const documentsDisclosure = documents.locator('[data-part="disclosure"]');
+  const disabledRow = disabled.locator(':scope > [data-part="row"]');
+  assert.equal(await overviewRow.evaluate((element) => getComputedStyle(element).cursor), 'pointer');
+  await project.evaluate((element) => element.style.setProperty('--md-cursor-action', 'crosshair'));
+  assert.equal(await overviewRow.evaluate((element) => getComputedStyle(element).cursor), 'crosshair');
+  assert.equal(await documentsDisclosure.evaluate((element) => getComputedStyle(element).cursor), 'crosshair');
+  assert.equal(await disabledRow.evaluate((element) => getComputedStyle(element).cursor), 'default');
+  await project.evaluate((element) => element.style.removeProperty('--md-cursor-action'));
   await page.locator('#before').focus();
   await page.keyboard.press('Tab');
   assert.equal(await overview.evaluate((element) => element === document.activeElement), true);
@@ -115,7 +125,6 @@ try {
   await clearRipples();
   await notes.press('ArrowUp');
   assert.equal(await project.locator('.ripple').count(), 0);
-  const disabled = project.getByRole('treeitem', { name: 'Archived project', exact: true });
   await disabled.focus();
   await disabled.press('Enter');
   await disabled.press('Space');
