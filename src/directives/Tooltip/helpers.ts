@@ -62,15 +62,15 @@ export function placementToTranslate(placement: Placement, offset: string) {
     return '';
   }
 
-  if (placement === 'top' || placement === 'top-start') {
+  if (placement.startsWith('top')) {
     return `0 calc(-1 * ${offset})`;
   }
 
-  if (placement === 'bottom') {
+  if (placement.startsWith('bottom')) {
     return `0 ${offset}`;
   }
 
-  if (placement === 'left' || placement === 'start') {
+  if (placement === 'left' || placement.startsWith('start')) {
     return `calc(-1 * ${offset}) 0`;
   }
 
@@ -103,92 +103,34 @@ export function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
 
-export function resolveFallbackPlacement(anchor: HTMLElement, placement: Placement): PhysicalPlacement {
-  if (placement === 'top-start') return 'top';
-  if (placement === 'left' || placement === 'right') {
-    return placement;
-  }
+export const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
 
+type ResolvedPlacement = { side: PhysicalPlacement; align?: PhysicalPlacement };
+
+export function resolvePlacement(anchor: HTMLElement, placement: Placement): ResolvedPlacement {
+  if (placement === 'left' || placement === 'right') return { side: placement };
   const { direction, writingMode } = anchor.ownerDocument.defaultView!.getComputedStyle(anchor);
-  const isVertical = writingMode.startsWith('vertical') || writingMode.startsWith('sideways');
+  const vertical = writingMode.startsWith('vertical') || writingMode.startsWith('sideways');
+  const blockStart = vertical ? (writingMode.endsWith('-lr') ? 'left' : 'right') : 'top';
+  let inlineStart: PhysicalPlacement = vertical ? 'top' : 'left';
+  if ((direction === 'rtl') !== (writingMode === 'sideways-lr')) inlineStart = opposite[inlineStart];
 
-  if (!isVertical) {
-    const inlineStart = direction === 'rtl' ? 'right' : 'left';
-    const inlineEnd = direction === 'rtl' ? 'left' : 'right';
-
-    if (placement === 'start') return inlineStart;
-    if (placement === 'end') return inlineEnd;
-    if (placement === 'bottom') return 'bottom';
-    return 'top';
-  }
-
-  let blockStart: PhysicalPlacement = writingMode.endsWith('-lr') ? 'left' : 'right';
-  let blockEnd: PhysicalPlacement = writingMode.endsWith('-lr') ? 'right' : 'left';
-
-  if (direction === 'rtl') {
-    [blockStart, blockEnd] = [blockEnd, blockStart];
-  }
-
-  if (placement === 'start') return 'top';
-  if (placement === 'end') return 'bottom';
-  if (placement === 'bottom') return blockEnd;
-  return blockStart;
-}
-
-export function inferPlacementFromRects(
-  tipRect: DOMRect,
-  anchorRect: DOMRect,
-  fallbackPlacement: PhysicalPlacement,
-): PhysicalPlacement {
-  if (tipRect.width === 0 && tipRect.height === 0) {
-    return fallbackPlacement;
-  }
-
-  const anchorCenterX = anchorRect.left + anchorRect.width / 2;
-  const anchorCenterY = anchorRect.top + anchorRect.height / 2;
-  const tipCenterX = tipRect.left + tipRect.width / 2;
-  const tipCenterY = tipRect.top + tipRect.height / 2;
-  const dx = tipCenterX - anchorCenterX;
-  const dy = tipCenterY - anchorCenterY;
-  const absDx = Math.abs(dx);
-  const absDy = Math.abs(dy);
-
-  if (absDx < 0.5 && absDy < 0.5) {
-    return fallbackPlacement;
-  }
-
-  if (absDy > absDx) {
-    return dy < 0 ? 'top' : 'bottom';
-  }
-
-  if (absDx > absDy) {
-    return dx < 0 ? 'left' : 'right';
-  }
-
-  if (fallbackPlacement === 'top' || fallbackPlacement === 'bottom') {
-    return dy <= 0 ? 'top' : 'bottom';
-  }
-
-  return dx <= 0 ? 'left' : 'right';
-}
-
-export function resolveRenderedPlacement(
-  tip: HTMLElement,
-  anchor: HTMLElement,
-  placement: Placement,
-  fallbackPlacement = resolveFallbackPlacement(anchor, placement),
-): PhysicalPlacement {
-  const tipRect = tip.getBoundingClientRect();
-  const anchorRect = anchor.getBoundingClientRect();
-  if (placement === 'top-start') return tipRect.top >= anchorRect.bottom ? 'bottom' : 'top';
-  return inferPlacementFromRects(tipRect, anchorRect, fallbackPlacement);
+  const edges = {
+    top: blockStart,
+    bottom: opposite[blockStart],
+    start: inlineStart,
+    end: opposite[inlineStart],
+  } as const;
+  const [side, alignment] = placement.split('-') as (keyof typeof edges)[];
+  // Popover's lateral placements span toward the named block edge.
+  const align = alignment && (side === 'start' || side === 'end' ? opposite[edges[alignment]] : edges[alignment]);
+  return { side: edges[side], align };
 }
 
 export function readFallbackPosition(
   tip: HTMLElement,
   anchor: HTMLElement,
-  resolvedPlacement: PhysicalPlacement,
-  alignStart = false,
+  { side: resolvedPlacement, align }: ResolvedPlacement,
 ) {
   const gap = 10;
   const pad = 8;
@@ -199,11 +141,10 @@ export function readFallbackPosition(
   const vw = anchor.ownerDocument.defaultView!.innerWidth;
   const vh = anchor.ownerDocument.defaultView!.innerHeight;
 
-  const alignedX = alignStart
-    ? anchor.ownerDocument.defaultView!.getComputedStyle(anchor).direction === 'rtl'
-      ? r.right - tr.width
-      : r.left
-    : r.left + (r.width - tr.width) / 2;
+  const alignedX =
+    align === 'left' ? r.left : align === 'right' ? r.right - tr.width : r.left + (r.width - tr.width) / 2;
+  const alignedY =
+    align === 'top' ? r.top : align === 'bottom' ? r.bottom - tr.height : r.top + (r.height - tr.height) / 2;
 
   const tryPlace = (p: PhysicalPlacement) => {
     let x = 0;
@@ -217,10 +158,10 @@ export function readFallbackPosition(
       y = r.bottom + gap;
     } else if (p === 'left') {
       x = r.left - tr.width - gap;
-      y = r.top + r.height / 2 - tr.height / 2;
+      y = alignedY;
     } else {
       x = r.right + gap;
-      y = r.top + r.height / 2 - tr.height / 2;
+      y = alignedY;
     }
 
     return {

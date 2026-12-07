@@ -1,18 +1,29 @@
 import '@/styles/theme.css';
 import '@/styles/themes/default.css';
 import { Tooltip } from '@/components/Tooltip';
-import vTooltip from '@/directives/Tooltip/vTooltip';
+import vTooltip, { type Placement } from '@/directives/Tooltip/vTooltip';
 import { createApp, defineComponent, h, ref, withDirectives } from 'vue';
 import { useDelegatedTooltip } from '@/composables/useDelegatedTooltip';
 
-const standard = {
-  render: () =>
-    h('div', { style: { margin: '160px', '--md-duration-fast': '250ms' } }, [
-      withDirectives(h('button', { id: 'trigger' }, 'Target'), [[vTooltip, '#tip']]),
-      h(Tooltip, { id: 'tip' }, () => 'Tooltip content'),
-      h(Tooltip, { id: 'closed-tip' }, () => 'Unopened tooltip'),
-    ]),
-};
+const standard = defineComponent({
+  setup() {
+    const placement = ref<Placement>('top');
+    return () =>
+      h('div', { style: { margin: '160px', '--md-duration-fast': '250ms' } }, [
+        h('input', {
+          id: 'placement',
+          onInput: (event: Event) => {
+            placement.value = (event.target as HTMLInputElement).value as Placement;
+          },
+        }),
+        withDirectives(h('button', { id: 'trigger' }, 'Target'), [
+          [vTooltip, { target: '#tip', placement: placement.value }],
+        ]),
+        h(Tooltip, { id: 'tip' }, () => 'Tooltip content'),
+        h(Tooltip, { id: 'closed-tip' }, () => 'Unopened tooltip'),
+      ]);
+  },
+});
 
 const Delegated = defineComponent({
   setup() {

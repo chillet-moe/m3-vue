@@ -1,6 +1,7 @@
+import type { PopoverPlacement } from '@/components/Popover';
 import type { ObjectDirective } from 'vue';
 
-export type Placement = 'top' | 'top-start' | 'bottom' | 'left' | 'right' | 'start' | 'end';
+export type Placement = PopoverPlacement | 'left' | 'right';
 export type TooltipTriggerAriaMode = 'controls' | 'describedby' | 'none';
 
 export type TooltipConfig = {
@@ -14,7 +15,7 @@ export type TooltipConfig = {
    */
   variant?: 'plain' | 'rich';
   /**
-   * Placement around the trigger. Use top-start to align the horizontal start edges above the trigger.
+   * Popover placement relative to the trigger, or a physical left or right side.
    * @default top
    */
   placement?: Placement;

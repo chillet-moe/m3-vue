@@ -5,26 +5,14 @@ import {
   normalizeBinding,
   placementToTranslate,
   readFallbackPosition,
-  resolveFallbackPlacement,
-  resolveRenderedPlacement,
+  resolvePlacement,
+  opposite,
   supportsAnchorPositioning,
   supportsPopover,
 } from './helpers';
 import { acquireAnchorName } from '@/internal/anchorName';
 import { registerSharedViewportChange } from '@/internal/sharedViewportChange';
 import type { Placement, State, TooltipBindingValue, TooltipTriggerAriaMode } from './types';
-
-function placementToArea(p: Placement, anchor: HTMLElement) {
-  if (p === 'top-start') {
-    const rtl = anchor.ownerDocument.defaultView!.getComputedStyle(anchor).direction === 'rtl';
-    return rtl ? 'top span-left' : 'top span-right';
-  }
-  if (p === 'top') return 'block-start';
-  if (p === 'bottom') return 'block-end';
-  if (p === 'left' || p === 'start') return 'inline-start';
-  if (p === 'right' || p === 'end') return 'inline-end';
-  return 'block-start';
-}
 
 type TooltipSetupOptions = {
   anchor?: HTMLElement;
@@ -63,9 +51,7 @@ function bindTooltip(
   const releaseAnchorName = acquireAnchorName(anchor, anchorName);
   const animMs = opts.animDuration;
   type DeferredOffsetHandle = { kind: 'idle'; id: number } | { kind: 'timeout'; id: number } | null;
-  let fallbackPlacement: ReturnType<typeof resolveFallbackPlacement> | undefined;
-  const getFallbackPlacement = () => (fallbackPlacement ??= resolveFallbackPlacement(anchor, opts.placement));
-  const applyOffsetCSS = (placement: Placement | ReturnType<typeof resolveFallbackPlacement> = opts.placement) => {
+  const applyOffsetCSS = (placement: Placement) => {
     const translate = placementToTranslate(placement, opts.offset);
 
     if (translate) {
@@ -96,7 +82,7 @@ function bindTooltip(
   };
   const scheduleDeferredOffset = () => {
     cancelDeferredOffset();
-    if (isOpen) {
+    if (isOpen || canAnchor) {
       return;
     }
 
@@ -136,7 +122,6 @@ function bindTooltip(
 
   function applyAnchorCSS() {
     tip.style.setProperty('position', 'fixed');
-    tip.style.setProperty('position-area', placementToArea(opts.placement, anchor));
     tip.style.setProperty('position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline');
     tip.style.removeProperty('left');
     tip.style.removeProperty('top');
@@ -234,12 +219,7 @@ function bindTooltip(
   const measureFallbackPosition = () => {
     if (!isOpen) return;
 
-    const { x, y, placement } = readFallbackPosition(
-      tip,
-      anchor,
-      getFallbackPlacement(),
-      opts.placement === 'top-start',
-    );
+    const { x, y, placement } = readFallbackPosition(tip, anchor, resolvePlacement(anchor, opts.placement));
     return () => {
       tip.style.position = 'fixed';
       tip.style.left = `${x}px`;
@@ -253,29 +233,30 @@ function bindTooltip(
     measureFallbackPosition()?.();
   };
 
-  const updatePositionIfNeeded = () => {
-    if (!isOpen) return;
+  const applyAnchorPlacement = () => {
+    const { side, align } = resolvePlacement(anchor, opts.placement);
+    tip.style.setProperty('position-area', align ? `${side} span-${opposite[align]}` : `${side} center`);
+    return side;
+  };
+
+  const syncOpenPosition = () => {
     if (!canAnchor) {
       repositionFallback();
       return;
     }
-
+    const side = applyAnchorPlacement();
     tip.style.removeProperty('translate');
-    applyOffsetCSS(resolveRenderedPlacement(tip, anchor, opts.placement, getFallbackPlacement()));
-  };
-
-  const syncOpenPosition = () => {
-    if (canAnchor) {
-      if (opts.placement === 'top-start') {
-        tip.style.setProperty('position-area', placementToArea(opts.placement, anchor));
-        updatePositionIfNeeded();
-        return;
-      }
-      applyOffsetCSS(opts.placement);
-      return;
+    const box = tip.getBoundingClientRect();
+    const target = anchor.getBoundingClientRect();
+    // A corner placement can be far from the anchor center on the alignment axis.
+    // Only the preferred side's axis can determine whether position-try flipped it.
+    if (side === 'top' || side === 'bottom') {
+      const above = box.top + box.height / 2 < target.top + target.height / 2;
+      applyOffsetCSS(above ? 'top' : 'bottom');
+    } else {
+      const left = box.left + box.width / 2 < target.left + target.width / 2;
+      applyOffsetCSS(left ? 'left' : 'right');
     }
-
-    repositionFallback();
   };
 
   const openNow = () => {
@@ -428,6 +409,7 @@ function bindTooltip(
     }
 
     if (toggleEvent.newState === 'open') {
+      if (canAnchor && !isOpen) applyOffsetCSS(applyAnchorPlacement());
       syncOpenPopoverState();
     }
   };
@@ -523,7 +505,6 @@ function bindTooltip(
     const targetChanged = opts.target !== nextOpts.target;
     const triggerAriaChanged = triggerAria !== nextTriggerAria;
     opts = nextOpts;
-    fallbackPlacement = undefined;
 
     if (targetChanged || triggerAriaChanged) {
       cleanup();
@@ -552,10 +533,6 @@ function bindTooltip(
       tip.textContent = opts.content ?? '';
     }
 
-    if (canAnchor) {
-      tip.style.setProperty('position-area', placementToArea(opts.placement, anchor));
-    }
-
     if (isOpen) {
       syncOpenPosition();
       return;
@@ -571,7 +548,9 @@ function bindTooltip(
     update,
     show: openNow,
     hide: closeNow,
-    reposition: updatePositionIfNeeded,
+    reposition: () => {
+      if (isOpen) syncOpenPosition();
+    },
   };
   const state = existingState ? Object.assign(existingState, bindingState) : bindingState;
   return state;

@@ -2,12 +2,7 @@
 import { installPopoverPolyfill } from '../../../tests/unit/popover';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import vTooltip, { normalizeBinding } from './vTooltip';
-import {
-  inferPlacementFromRects,
-  placementToTranslate,
-  readFallbackPosition,
-  resolveFallbackPlacement,
-} from './helpers';
+import { placementToTranslate, readFallbackPosition, resolvePlacement } from './helpers';
 import { setupTooltip } from './setup';
 
 const hoveredElements = new WeakSet<HTMLElement>();
@@ -561,8 +556,8 @@ describe('fallback position', () => {
     anchor.style.direction = 'rtl';
     document.body.append(anchor);
 
-    expect(resolveFallbackPlacement(anchor, 'start')).toBe('right');
-    expect(resolveFallbackPlacement(anchor, 'end')).toBe('left');
+    expect(resolvePlacement(anchor, 'start').side).toBe('right');
+    expect(resolvePlacement(anchor, 'end').side).toBe('left');
   });
 
   it('resolves logical placements against vertical writing mode', () => {
@@ -581,12 +576,12 @@ describe('fallback position', () => {
       value: () => createRect({ width: 48, height: 24 }),
     });
 
-    expect(resolveFallbackPlacement(anchor, 'top')).toBe('right');
-    expect(resolveFallbackPlacement(anchor, 'bottom')).toBe('left');
-    expect(resolveFallbackPlacement(anchor, 'start')).toBe('top');
-    expect(resolveFallbackPlacement(anchor, 'end')).toBe('bottom');
+    expect(resolvePlacement(anchor, 'top').side).toBe('right');
+    expect(resolvePlacement(anchor, 'bottom').side).toBe('left');
+    expect(resolvePlacement(anchor, 'start').side).toBe('top');
+    expect(resolvePlacement(anchor, 'end').side).toBe('bottom');
 
-    expect(readFallbackPosition(tip, anchor, resolveFallbackPlacement(anchor, 'end'))).toEqual({
+    expect(readFallbackPosition(tip, anchor, resolvePlacement(anchor, 'end'))).toEqual({
       x: 152,
       y: 82,
       placement: 'bottom',
@@ -606,27 +601,23 @@ describe('fallback position', () => {
       value: () => createRect({ width: 48, height: 24 }),
     });
 
-    expect(readFallbackPosition(tip, anchor, 'top')).toEqual({ x: 112, y: 46, placement: 'bottom' });
-    expect(readFallbackPosition(tip, anchor, 'top', true)).toEqual({ x: 120, y: 46, placement: 'bottom' });
+    expect(readFallbackPosition(tip, anchor, resolvePlacement(anchor, 'top'))).toEqual({
+      x: 112,
+      y: 46,
+      placement: 'bottom',
+    });
+    expect(readFallbackPosition(tip, anchor, resolvePlacement(anchor, 'top-start'))).toEqual({
+      x: 120,
+      y: 46,
+      placement: 'bottom',
+    });
     anchor.style.direction = 'rtl';
-    expect(readFallbackPosition(tip, anchor, 'top', true)).toEqual({ x: 104, y: 46, placement: 'bottom' });
+    expect(readFallbackPosition(tip, anchor, resolvePlacement(anchor, 'top-start'))).toEqual({
+      x: 104,
+      y: 46,
+      placement: 'bottom',
+    });
     anchor.remove();
-  });
-});
-
-describe('inferPlacementFromRects', () => {
-  it('infers the rendered side from actual geometry', () => {
-    const anchorRect = createRect({ top: 40, bottom: 72, left: 100, right: 132, width: 32, height: 32 });
-    const tipRect = createRect({ top: 82, bottom: 106, left: 92, right: 140, width: 48, height: 24 });
-
-    expect(inferPlacementFromRects(tipRect, anchorRect, 'top')).toBe('bottom');
-  });
-
-  it('falls back when the tooltip rect cannot reveal a direction yet', () => {
-    const anchorRect = createRect({ top: 40, bottom: 72, left: 100, right: 132, width: 32, height: 32 });
-    const tipRect = createRect();
-
-    expect(inferPlacementFromRects(tipRect, anchorRect, 'left')).toBe('left');
   });
 });
 

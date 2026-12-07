@@ -69,6 +69,70 @@ try {
     if (cssAnchor) {
       assert(observed.centered && observed.aboveTrigger, 'Expected the tooltip above the trigger and centered on it.');
     }
+    const trigger = page.locator('#trigger');
+    await page.addStyleTag({
+      content:
+        '#tip { transition: none; transform: none } #trigger { position: fixed; left: 400px; top: 200px; width: 180px; height: 60px }',
+    });
+    for (const rtl of [false, true]) {
+      await trigger.evaluate((el, rtl) => (el.dir = rtl ? 'rtl' : 'ltr'), rtl);
+      const start = rtl ? 'right' : 'left';
+      const end = rtl ? 'left' : 'right';
+      const cases = [
+        ['top', 'top', 'center'],
+        ['top-start', 'top', start],
+        ['top-end', 'top', end],
+        ['bottom', 'bottom', 'center'],
+        ['bottom-start', 'bottom', start],
+        ['bottom-end', 'bottom', end],
+        ['start', start, 'center'],
+        ['start-top', start, 'bottom'],
+        ['start-bottom', start, 'top'],
+        ['end', end, 'center'],
+        ['end-top', end, 'bottom'],
+        ['end-bottom', end, 'top'],
+        ['left', 'left', 'center'],
+        ['right', 'right', 'center'],
+      ] as const;
+      for (const [placement, side, align] of cases) {
+        await page.locator('#placement').fill(placement);
+        await trigger.focus();
+        await tip.waitFor({ state: 'visible' });
+        const box = await tip.boundingBox();
+        const anchor = await trigger.boundingBox();
+        assert(box && anchor);
+        const vertical = side === 'top' || side === 'bottom';
+        const gap = {
+          top: anchor.y - box.y - box.height,
+          bottom: box.y - anchor.y - anchor.height,
+          left: anchor.x - box.x - box.width,
+          right: box.x - anchor.x - anchor.width,
+        }[side];
+        const delta = {
+          left: box.x - anchor.x,
+          right: box.x + box.width - anchor.x - anchor.width,
+          top: box.y - anchor.y,
+          bottom: box.y + box.height - anchor.y - anchor.height,
+          center: vertical
+            ? box.x + box.width / 2 - anchor.x - anchor.width / 2
+            : box.y + box.height / 2 - anchor.y - anchor.height / 2,
+        }[align];
+        const label = `${placement}, rtl=${rtl}, cssAnchor=${cssAnchor}`;
+        assert(Math.abs(delta) < 1, `${label}: alignment differs by ${delta}px`);
+        assert(Math.abs(gap - (cssAnchor ? 4 : 14)) < 1, `${label}: unexpected gap ${gap}px`);
+      }
+    }
+    await trigger.evaluate((el) => (el.style.top = '1px'));
+    await page.locator('#placement').fill('top-end');
+    await trigger.focus();
+    await tip.waitFor({ state: 'visible' });
+    const flipped = await tip.boundingBox();
+    const anchor = await trigger.boundingBox();
+    assert(flipped && anchor);
+    assert(
+      Math.abs(flipped.y - anchor.y - anchor.height - (cssAnchor ? 4 : 14)) < 1,
+      'Flipped tooltip keeps its offset',
+    );
   }
 
   // Exercise the hidden-attribute lifecycle in browsers without the Popover API.
