@@ -20,6 +20,13 @@ provideSelectDefaults({ showSelectedIcon });
     <Combobox label="Find coffee" :options="coffeeOptions" />
     <SelectVirtual />
     <Select label="Long list" :options="longOptions" />
+    <Select
+      class="unit-select"
+      model-value="mil"
+      label="Coordinate unit"
+      :options="['mm', 'mil', 'inch'].map((value) => ({ value, label: value }))"
+      label-tooltip
+    />
     <label><input id="show-checks" v-model="showSelectedIcon" type="checkbox" />Show selection marks</label>
     <output id="closed">{{ closed }}</output>
   </main>
@@ -30,5 +37,9 @@ main {
   gap: 1rem;
   width: 24rem;
   padding: 2rem;
+}
+.unit-select {
+  width: 68px;
+  --md-density: -2;
 }
 </style>

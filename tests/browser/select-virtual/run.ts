@@ -163,6 +163,14 @@ try {
   await page.screenshot({ path: `${output}/select.png` });
   await coffee.press('Escape');
   await page.locator('#show-checks').uncheck();
+  const unit = page.getByRole('combobox', { name: 'Coordinate unit' });
+  await unit.click();
+  const unitLabels = page.getByRole('listbox', { name: 'Coordinate unit' }).locator('[data-part="content"]');
+  assert.deepEqual(await unitLabels.allTextContents(), ['mm', 'mil', 'inch']);
+  for (const label of await unitLabels.all()) {
+    assert(await label.evaluate((el) => el.scrollWidth <= el.clientWidth), 'Short unit labels fit the narrow menu');
+  }
+  await unit.press('Escape');
   await coffee.click();
   assert.equal(await listbox.locator('[data-part="option-check"]').count(), 0);
   const leading = rows.nth(1).locator('[data-part="option-icon"]');
