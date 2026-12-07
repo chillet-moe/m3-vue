@@ -158,7 +158,7 @@ Presentation CheckBox 和 Radio 仅占用可见的方框或圆圈。独立控件
 
 ### 密度
 
-菜单行会继承 `--md-density`，包括嵌套菜单以及 Select/Combobox 选项。每级密度会调整 4dp 的垂直留白；上下内边距最低为 4dp。标签、图标和多行内容保持原有尺寸。若要保留菜单的默认间距，可在菜单上设置 `--md-density: 0`。显式设置 `--md-menus-menu-item-height`、`--md-menus-menu-item-top-space` 和 `--md-menus-menu-item-bottom-space` 时，对应值会覆盖密度规则。
+菜单行会继承 `--md-density`，包括嵌套菜单以及 Select/Combobox 选项。每级密度会调整 4dp 的垂直留白；上下内边距最低为 4dp。左右内边距也会按每级调整 2dp，最低为 4dp；默认密度下每侧内边距为 12dp，图标与标签之间的间距保持不变。若要保留菜单的默认间距，可在菜单上设置 `--md-density: 0`。显式设置 `--md-menus-menu-item-height`、`--md-menus-menu-item-top-space`、`--md-menus-menu-item-bottom-space`、`--md-menus-menu-item-leading-space` 或 `--md-menus-menu-item-trailing-space` 时，对应值会覆盖密度规则。
 
 ### 浮动表面
 

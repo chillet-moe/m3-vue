@@ -92,7 +92,7 @@ const options = [
     <Menu ref="menu" :items="menuItems" />
     <Select label="分类 Category" :options="options" />
     <Combobox label="搜索 Search" :options="options" />
-    <ListItem data-testid="item" title="常规 General" leading-icon="settings" />
+    <ListItem :size="rowSize" data-testid="item" title="常规 General" leading-icon="settings" />
     <ListItem
       data-testid="multiline"
       title="多行内容 Multiline"

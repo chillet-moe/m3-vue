@@ -166,9 +166,10 @@ Standard menus use `tertiary-container` for the selected row and `on-tertiary-co
 ### Density
 
 Menu rows inherit `--md-density`, including nested menus and Select/Combobox options. Each step adjusts vertical
-whitespace by 4dp; top and bottom padding stop at 4dp each. Labels, icons and multiline content retain their size.
+whitespace by 4dp; top and bottom padding stop at 4dp each. Horizontal padding starts at 12dp per side and changes by 2dp per step down to 4dp. The icon-to-label gap stays fixed.
 Set `--md-density: 0` on a menu to keep its default spacing. Explicit `--md-menus-menu-item-height`,
-`--md-menus-menu-item-top-space` and `--md-menus-menu-item-bottom-space` values override the corresponding density rules.
+`--md-menus-menu-item-top-space`, `--md-menus-menu-item-bottom-space`, `--md-menus-menu-item-leading-space` and
+`--md-menus-menu-item-trailing-space` values override the corresponding density rules.
 
 ### Floating surface
 

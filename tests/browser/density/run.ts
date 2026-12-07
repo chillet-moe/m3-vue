@@ -35,7 +35,7 @@ try {
           height: el.getBoundingClientRect().height,
           font: style.fontSize,
           line: style.lineHeight,
-          padding: style.paddingInlineStart,
+          padding: style.paddingInline,
         };
       });
     });
@@ -95,7 +95,11 @@ try {
       );
       assert.equal(value.font, initial[index]!.font);
       assert.equal(value.line, initial[index]!.line);
-      assert.equal(value.padding, initial[index]!.padding);
+      const basePadding = initial[index]!.padding;
+      assert.equal(
+        value.padding,
+        index === 3 ? `${Math.max(4, Number.parseFloat(basePadding) + density * 2)}px` : basePadding,
+      );
     });
     for (const direction of ['ltr', 'rtl']) {
       const fields = page.locator('.field-icon-probes');
@@ -148,12 +152,12 @@ try {
     assert(await page.getByTestId('multiline').evaluate((el) => el.scrollHeight <= el.clientHeight));
     if (density === 0 || density === -4) await page.screenshot({ path: `.tmp/density/${density}.png`, fullPage: true });
   }
-  for (const [size, baseHeight] of [
-    ['extra-small', 32],
-    ['small', 40],
-    ['medium', 48],
-    ['large', 56],
-    ['extra-large', 64],
+  for (const [size, baseHeight, itemPadding] of [
+    ['extra-small', 32, 12],
+    ['small', 40, 16],
+    ['medium', 48, 16],
+    ['large', 56, 22],
+    ['extra-large', 64, 24],
   ] as const) {
     await page.getByTestId('row-size').selectOption(size);
     for (const density of [0, -2]) {
@@ -161,6 +165,10 @@ try {
         .locator('.workspace')
         .evaluate((el, value) => (el as HTMLElement).style.setProperty('--md-density', String(value)), density);
       const rows = await audit();
+      assert.equal(
+        await page.getByTestId('item').evaluate((el) => getComputedStyle(el).paddingInline),
+        `${itemPadding + density * 2}px`,
+      );
       assert.equal((await measure())[4]!.height, Math.max(28, baseHeight + density * 4), `tree ${size}`);
       for (const index of [5, 6, 8])
         assert.equal(
@@ -209,6 +217,8 @@ try {
     await row.waitFor();
     const height = await row.evaluate((el) => (el as HTMLElement).offsetHeight);
     assert.equal(height, Math.max(28, 48 + density * 4));
+    const padding = await row.evaluate((el) => getComputedStyle(el).paddingInline);
+    assert.equal(padding, `${Math.max(4, 12 + density * 2)}px`);
     const details = page.getByRole('menuitem').filter({ hasText: 'Supporting text remains readable' });
     assert(await details.evaluate((el) => el.scrollHeight <= el.clientHeight));
     assert(await details.evaluate((el, minimum) => (el as HTMLElement).offsetHeight > minimum, height));
@@ -225,13 +235,22 @@ try {
       const root = row.locator('xpath=ancestor::*[@data-scope="menu" and @data-part="root"]');
       await root.evaluate((el) => {
         const style = (el as HTMLElement).style;
+        style.setProperty('--md-menus-menu-item-leading-space', '2px');
+        style.setProperty('--md-menus-menu-item-trailing-space', '9px');
         style.setProperty('--md-menus-menu-item-height', '60px');
         style.setProperty('--md-menus-menu-item-top-space', '10px');
         style.setProperty('--md-menus-menu-item-bottom-space', '10px');
       });
+      assert.equal(await row.evaluate((el) => getComputedStyle(el).paddingInline), '2px 9px');
       assert.equal(await row.evaluate((el) => (el as HTMLElement).offsetHeight), 60);
+      const item = page.getByTestId('item');
+      await item.evaluate((el) => (el as HTMLElement).style.setProperty('--md-item-padding-inline', '2px'));
+      assert.equal(await item.evaluate((el) => getComputedStyle(el).paddingInline), '2px');
+      await item.evaluate((el) => (el as HTMLElement).style.removeProperty('--md-item-padding-inline'));
       await root.evaluate((el) => {
         const style = (el as HTMLElement).style;
+        style.removeProperty('--md-menus-menu-item-leading-space');
+        style.removeProperty('--md-menus-menu-item-trailing-space');
         style.removeProperty('--md-menus-menu-item-height');
         style.removeProperty('--md-menus-menu-item-top-space');
         style.removeProperty('--md-menus-menu-item-bottom-space');
