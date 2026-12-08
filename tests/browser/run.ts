@@ -32,6 +32,7 @@ await import('./shapes/run');
 await import('./select-virtual/run');
 
 await import('./select-validation/run');
+await import('./select-filter/run');
 
 await import('./icon-sizing/run');
 

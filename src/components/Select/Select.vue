@@ -237,6 +237,32 @@ const hasLeading = computed(() => {
 
 const isDisabled = () => props.disabled || textFieldRef.value?.el?.matches(':disabled') === true;
 
+// An empty query can also be an intentional edit (for example, deleting the selected label).
+const hasEditedFilter = ref(false);
+const closingFilter = ref<string>();
+const queryFromClosingMenu = computed(() => closingFilter.value !== undefined && query.value === closingFilter.value);
+const filterQuery = computed({
+  get() {
+    // Navigation reads synchronously on open. A controlled query may still contain
+    // the previous edit until the parent processes update:query.
+    return queryFromClosingMenu.value && open.value ? '' : query.value;
+  },
+  set(value: string) {
+    query.value = value;
+  },
+});
+
+watch([open, queryFromClosingMenu], ([isOpen, hasClosingQuery], [wasOpen]) => {
+  if (wasOpen && !isOpen) {
+    closingFilter.value = !props.multiple && hasEditedFilter.value ? query.value : undefined;
+    hasEditedFilter.value = false;
+  } else if (!hasClosingQuery) {
+    closingFilter.value = undefined;
+  } else if (isOpen && !wasOpen) {
+    query.value = '';
+  }
+});
+
 const select = useSelect({
   options: () => props.options,
   multiple: () => props.multiple,
@@ -248,7 +274,7 @@ const select = useSelect({
   open,
   onChange: (value) => emit('change', value),
   onClosed: () => emit('closed'),
-  query,
+  query: filterQuery,
   scrollElement: () => containerRef.value?.scrollElement ?? undefined,
   id: () => menuId.value,
   filterMode: () => props.filterMode ?? 'local',
@@ -284,22 +310,28 @@ const textFieldPlaceholder = computed(() => {
   return props.placeholder;
 });
 
-const textFieldValue = computed({
-  get() {
-    if (props.filterable && open.value) {
-      return select.filterQuery.value;
-    }
+function handleMenuClosed() {
+  closingFilter.value = undefined;
+  select.handleMenuClosed();
+}
 
-    return select.displayText.value;
-  },
-  set(nextValue: string) {
-    if (!props.filterable) {
-      return;
-    }
-
-    select.filterQuery.value = nextValue;
-  },
+const textFieldValue = computed(() => {
+  if (props.filterable && open.value && (props.multiple || hasEditedFilter.value || filterQuery.value)) {
+    return filterQuery.value;
+  }
+  return select.displayText.value;
 });
+
+function handleFieldInput(event: Event) {
+  if (!props.filterable) return;
+  // A native edit can replace the selected label with identical text and still start a search.
+  if (!(event as InputEvent).isComposing) {
+    closingFilter.value = undefined;
+    hasEditedFilter.value = true;
+    query.value = (event.target as HTMLInputElement).value;
+  }
+  select.handleFieldInput();
+}
 
 const filterAriaLabel = computed(() => {
   return messages.value.select.filterOptions(props.label);
@@ -336,7 +368,20 @@ function handleBlur(event: FocusEvent) {
 }
 
 function handleTriggerPointerDown(event: PointerEvent) {
-  if (isDisabled() || props.filterable || (event.target as Element).closest('[data-part="clear-button"]')) {
+  if (isDisabled() || (event.target as Element).closest('[data-part="clear-button"]')) return;
+  if (props.filterable) {
+    // Release a previous selection before the browser starts its new pointer selection.
+    const input = textFieldRef.value?.el;
+    if (
+      !open.value &&
+      !props.multiple &&
+      event.button === 0 &&
+      input &&
+      event.target === input &&
+      input.selectionStart !== input.selectionEnd
+    ) {
+      input.selectionStart = input.selectionEnd;
+    }
     return;
   }
 
@@ -366,7 +411,11 @@ function handleFieldClick() {
     return;
   }
 
-  select.handleFieldClick();
+  if (open.value || isDisabled()) return;
+  select.openMenu();
+  if (props.filterable && !props.multiple && select.hasValue.value) {
+    void nextTick(() => textFieldRef.value?.select());
+  }
 }
 
 watch(
@@ -427,7 +476,7 @@ provideShape(() => props.shape);
         :id="triggerId"
         ref="textFieldRef"
         :shape="props.shape"
-        v-model="textFieldValue"
+        :model-value="textFieldValue"
         class="m3-select-field"
         :label="props.label"
         :label-behavior="labelBehavior"
@@ -449,7 +498,7 @@ provideShape(() => props.shape);
         :aria-invalid="invalid ? 'true' : undefined"
         :aria-required="props.required ? 'true' : undefined"
         v-bind="controlAttrs"
-        @input="select.handleFieldInput"
+        @input="handleFieldInput"
         @focus="handleFocus"
         @blur="handleBlur"
         @keydown="select.handleFilterKeydown"
@@ -519,7 +568,7 @@ provideShape(() => props.shape);
       :aria-label="props.label ?? attrs['aria-label'] ?? filterAriaLabel"
       :aria-multiselectable="props.multiple || undefined"
       @keydown="!isDisabled() && select.handleFilterKeydown($event)"
-      @closed="select.handleMenuClosed"
+      @closed="handleMenuClosed"
     >
       <MenuContainer ref="containerRef" scrollable>
         <slot name="list" v-bind="select.list.value">
@@ -527,7 +576,7 @@ provideShape(() => props.shape);
           <TransitionGroup
             v-memo="[
               select.filteredOptionEntries.value,
-              props.filterable && props.filterMode !== 'external' ? query : undefined,
+              props.filterable && props.filterMode !== 'external' ? filterQuery : undefined,
               select.selectedOptions.value,
               props.filterable,
               filterNoResultsText,
