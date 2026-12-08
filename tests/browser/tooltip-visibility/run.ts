@@ -72,7 +72,7 @@ try {
     const trigger = page.locator('#trigger');
     await page.addStyleTag({
       content:
-        '#tip { transition: none; transform: none } #trigger { position: fixed; left: 400px; top: 200px; width: 180px; height: 60px }',
+        '#tip { transition: none; transform: none } #trigger { position: fixed; left: 400px; top: 200px; width: 24px; height: 24px }',
     });
     for (const rtl of [false, true]) {
       await trigger.evaluate((el, rtl) => (el.dir = rtl ? 'rtl' : 'ltr'), rtl);
@@ -118,6 +118,12 @@ try {
             : box.y + box.height / 2 - anchor.y - anchor.height / 2,
         }[align];
         const label = `${placement}, rtl=${rtl}, cssAnchor=${cssAnchor}`;
+        const lines = await tip.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getClientRects().length;
+        });
+        assert.equal(lines, 1, `${label}: tooltip text should fit on one line beside a narrow anchor`);
         assert(Math.abs(delta) < 1, `${label}: alignment differs by ${delta}px`);
         assert(Math.abs(gap - (cssAnchor ? 4 : 14)) < 1, `${label}: unexpected gap ${gap}px`);
       }

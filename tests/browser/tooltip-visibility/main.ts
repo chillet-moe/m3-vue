@@ -19,7 +19,7 @@ const standard = defineComponent({
         withDirectives(h('button', { id: 'trigger' }, 'Target'), [
           [vTooltip, { target: '#tip', placement: placement.value }],
         ]),
-        h(Tooltip, { id: 'tip' }, () => 'Tooltip content'),
+        h(Tooltip, { id: 'tip' }, () => 'Show keyboard lighting settings'),
         h(Tooltip, { id: 'closed-tip' }, () => 'Unopened tooltip'),
       ]);
   },

@@ -235,7 +235,8 @@ function bindTooltip(
 
   const applyAnchorPlacement = () => {
     const { side, align } = resolvePlacement(anchor, opts.placement);
-    tip.style.setProperty('position-area', align ? `${side} span-${opposite[align]}` : `${side} center`);
+    // An explicit center confines the available cross-axis space to the anchor's size.
+    tip.style.setProperty('position-area', align ? `${side} span-${opposite[align]}` : side);
     return side;
   };
 
