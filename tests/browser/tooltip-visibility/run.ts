@@ -19,6 +19,7 @@ try {
   const url = new URL('/tests/browser/tooltip-visibility/', server.resolvedUrls!.local[0]).href;
 
   for (const cssAnchor of [true, false]) {
+    await page.setViewportSize({ width: 1280, height: 720 });
     if (!cssAnchor) {
       await page.addInitScript(() => {
         const supports = CSS.supports.bind(CSS);
@@ -128,6 +129,42 @@ try {
         assert(Math.abs(gap - (cssAnchor ? 4 : 14)) < 1, `${label}: unexpected gap ${gap}px`);
       }
     }
+    await page.setViewportSize({ width: 480, height: 400 });
+    await trigger.evaluate((el) => {
+      el.dir = 'ltr';
+      el.style.left = '356px';
+    });
+    for (const placement of ['top-start', 'right']) {
+      await page.locator('#placement').fill(placement);
+      await trigger.focus();
+      await tip.waitFor({ state: 'visible' });
+      const box = await tip.boundingBox();
+      const anchor = await trigger.boundingBox();
+      assert(box && anchor);
+      const lines = await tip.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      });
+      assert.equal(lines, 1, `${placement}: keep the natural width near the viewport edge`);
+      if (placement === 'right') assert(box.x + box.width <= anchor.x, 'Flip to the side that fits');
+      else {
+        assert(box.y + box.height <= anchor.y, 'Keep the tooltip above the anchor');
+        assert(Math.abs(box.x + box.width - 472) < 1, 'Slide only as far as the viewport inset');
+      }
+    }
+    await page.setViewportSize({ width: 320, height: 400 });
+    await trigger.evaluate((el) => (el.style.left = '148px'));
+    await trigger.press('Escape');
+    await page.locator('#placement').focus();
+    await trigger.focus();
+    await tip.waitFor({ state: 'visible' });
+    const wrapped = await tip.boundingBox();
+    assert(
+      wrapped && wrapped.x >= 172 && wrapped.x + wrapped.width <= 320,
+      'Wrap on the preferred side when neither side fits',
+    );
+
     await trigger.evaluate((el) => (el.style.top = '1px'));
     await page.locator('#placement').fill('top-end');
     await trigger.focus();

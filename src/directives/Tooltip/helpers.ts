@@ -131,15 +131,34 @@ export function readFallbackPosition(
   tip: HTMLElement,
   anchor: HTMLElement,
   { side: resolvedPlacement, align }: ResolvedPlacement,
+  offset = '0px',
 ) {
   const gap = 10;
   const pad = 8;
 
   const r = anchor.getBoundingClientRect();
-  const tr = tip.getBoundingClientRect();
+  let tr = tip.getBoundingClientRect();
 
   const vw = anchor.ownerDocument.defaultView!.innerWidth;
   const vh = anchor.ownerDocument.defaultView!.innerHeight;
+
+  let nextPlacement = resolvedPlacement;
+  if (resolvedPlacement === 'left' || resolvedPlacement === 'right') {
+    const left = r.left - gap - pad;
+    const right = vw - r.right - gap - pad;
+    const available = resolvedPlacement === 'left' ? left : right;
+    if (tr.width > available) {
+      const widerSide = left === right ? resolvedPlacement : left > right ? 'left' : 'right';
+      nextPlacement = widerSide;
+      const width = Math.max(left, right);
+      if (tr.width > width) {
+        // Reflow before aligning the multiline box on the cross axis.
+        tip.style.setProperty('--_vtt-width', `max(0px, calc(${width}px - ${offset}))`);
+        tr = tip.getBoundingClientRect();
+      }
+    }
+  } else if (nextPlacement === 'top' && r.top - tr.height - gap < pad) nextPlacement = 'bottom';
+  else if (nextPlacement === 'bottom' && r.bottom + tr.height + gap > vh - pad) nextPlacement = 'top';
 
   const alignedX =
     align === 'left' ? r.left : align === 'right' ? r.right - tr.width : r.left + (r.width - tr.width) / 2;
@@ -169,12 +188,6 @@ export function readFallbackPosition(
       y: clamp(y, pad, vh - tr.height - pad),
     };
   };
-
-  let nextPlacement = resolvedPlacement;
-  if (nextPlacement === 'top' && r.top - tr.height - gap < pad) nextPlacement = 'bottom';
-  else if (nextPlacement === 'bottom' && r.bottom + tr.height + gap > vh - pad) nextPlacement = 'top';
-  else if (nextPlacement === 'left' && r.left - tr.width - gap < pad) nextPlacement = 'right';
-  else if (nextPlacement === 'right' && r.right + tr.width + gap > vw - pad) nextPlacement = 'left';
 
   const { x, y } = tryPlace(nextPlacement);
 

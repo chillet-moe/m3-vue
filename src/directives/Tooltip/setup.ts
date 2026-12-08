@@ -122,7 +122,6 @@ function bindTooltip(
 
   function applyAnchorCSS() {
     tip.style.setProperty('position', 'fixed');
-    tip.style.setProperty('position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline');
     tip.style.removeProperty('left');
     tip.style.removeProperty('top');
     tip.dataset.vttFallback = '0';
@@ -158,7 +157,9 @@ function bindTooltip(
     // can affect the geometry of other triggers, so keep their position in the update order.
     removeFallbackPositionListener = registerSharedViewportChange(
       trigger.ownerDocument,
-      created && canPopover ? { prepare: clearFallbackOffset, measure: measureFallbackPosition } : repositionFallback,
+      created && canPopover
+        ? { prepare: prepareFallbackMeasurement, measure: measureFallbackPosition }
+        : repositionFallback,
     );
   };
 
@@ -212,14 +213,21 @@ function bindTooltip(
     return trigger.matches(':hover') || tip.matches(':hover') || hasKeyboardFocus() || tipHasFocus();
   };
 
-  const clearFallbackOffset = () => {
-    if (isOpen) tip.style.removeProperty('translate');
+  const prepareFallbackMeasurement = () => {
+    if (!isOpen) return;
+    tip.style.removeProperty('translate');
+    tip.style.removeProperty('--_vtt-width');
   };
 
   const measureFallbackPosition = () => {
     if (!isOpen) return;
 
-    const { x, y, placement } = readFallbackPosition(tip, anchor, resolvePlacement(anchor, opts.placement));
+    const { x, y, placement } = readFallbackPosition(
+      tip,
+      anchor,
+      resolvePlacement(anchor, opts.placement),
+      opts.offset,
+    );
     return () => {
       tip.style.position = 'fixed';
       tip.style.left = `${x}px`;
@@ -229,7 +237,7 @@ function bindTooltip(
   };
 
   const repositionFallback = () => {
-    clearFallbackOffset();
+    prepareFallbackMeasurement();
     measureFallbackPosition()?.();
   };
 
@@ -237,6 +245,14 @@ function bindTooltip(
     const { side, align } = resolvePlacement(anchor, opts.placement);
     // An explicit center confines the available cross-axis space to the anchor's size.
     tip.style.setProperty('position-area', align ? `${side} span-${opposite[align]}` : side);
+    const flips = 'flip-block, flip-inline, flip-block flip-inline';
+    if ((side === 'top' || side === 'bottom') && align) {
+      // Keep the preferred side and slide just far enough to clear the viewport edge.
+      const shift = `--vtt-${side}-${opposite[align]}`;
+      tip.style.setProperty('position-try-fallbacks', `${shift}, ${flips}, ${shift} flip-block`);
+    } else {
+      tip.style.setProperty('position-try-fallbacks', `${flips}, --vtt-wrap, --vtt-wrap flip-inline`);
+    }
     return side;
   };
 
@@ -483,6 +499,7 @@ function bindTooltip(
     cleanupTriggerAttributes();
     releaseAnchorName();
 
+    tip.style.removeProperty('--_vtt-width');
     tip.style.removeProperty('position-anchor');
     tip.style.removeProperty('position-area');
     tip.style.removeProperty('position-try-fallbacks');

@@ -5,6 +5,39 @@
 }
 
 @layer components {
+  .vtt-popover[data-vtt-fallback] {
+    width: var(--_vtt-width, max-content);
+  }
+
+  @position-try --vtt-wrap {
+    width: fit-content;
+    margin-inline: 8px;
+  }
+
+  @position-try --vtt-top-left {
+    position-area: top;
+    left: 8px;
+    justify-self: left;
+  }
+
+  @position-try --vtt-top-right {
+    position-area: top;
+    right: 8px;
+    justify-self: right;
+  }
+
+  @position-try --vtt-bottom-left {
+    position-area: bottom;
+    left: 8px;
+    justify-self: left;
+  }
+
+  @position-try --vtt-bottom-right {
+    position-area: bottom;
+    right: 8px;
+    justify-self: right;
+  }
+
   .vtt-popover[data-vtt-fallback='0'] {
     position-visibility: anchor-visible;
   }
