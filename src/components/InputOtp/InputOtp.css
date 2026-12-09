@@ -64,7 +64,7 @@
 
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: --density-space(8, 2, 2);
     flex-shrink: 0;
     min-inline-size: 0;
   }

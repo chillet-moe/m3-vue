@@ -2,7 +2,8 @@
 
 Density usually adjusts vertical spacing in 4dp steps. Standalone selection targets
 use 2dp steps to preserve hover feedback. Fields and content rows also adjust horizontal padding
-as described below; Switch width follows its track proportions. Other horizontal geometry remains independent. Typography
+as described below. Switch width follows its track proportions. Gaps between grouped controls
+follow the rules below. Other horizontal geometry remains independent. Typography
 and component size are independent; default icons use the bounded scaling described below. A theme preset selects typography
 and a density together; it does not change component props.
 
@@ -38,6 +39,12 @@ negative steps when its remaining whitespace reaches its floor. Positive values
 add whitespace. The floors are library decisions, not universal Material sizes.
 Explicit component dimension tokens retain precedence; consumers supplying them
 own their geometry.
+
+ChipGroup, InputOtp and standard ButtonGroup adjust item gaps by 2dp per density
+step down to 2dp. Breadcrumb and Pagination adjust item gaps by 1dp per step
+down to 2dp. ColorPicker adjusts gaps by 1dp per step down to 4dp. These rules
+apply to both rows and columns. Connected ButtonGroup spacing and icon-to-label
+gaps stay fixed. Explicit gap tokens win.
 
 ## Theme ownership
 

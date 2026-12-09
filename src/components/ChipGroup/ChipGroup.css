@@ -2,6 +2,6 @@
   .m3-chip-group {
     display: flex;
     flex-wrap: wrap;
-    gap: --dp(8);
+    gap: --density-space(8, 2, 2);
   }
 }

@@ -156,13 +156,15 @@ and an extra-small button can reach their content floors at different density va
 
 Typography, component size and density can be overridden independently of the preset. Text-associated icons and Checkbox, Radio and Switch geometry derive their default proportions from their typography role, so custom font sizes work without a preset-specific CSS override. Density then adjusts geometry and whitespace. Standalone IconButton and FAB sizes remain size-driven; explicit component dimensions override automatic sizing.
 
-Density applies to Button, ButtonGroup, IconButton, Chip, Checkbox, Radio, Switch, fields, InputOtp, ListItem, TreeView, Tabs,
+Density applies to Button, ButtonGroup, IconButton, Chip, ChipGroup, ColorPicker, Checkbox, Radio, Switch, fields, InputOtp, ListItem, TreeView, Tabs,
 menu rows (including Select/Combobox menus), Breadcrumb, Pagination and navigation drawer/rail items.
 Density primarily adjusts vertical whitespace. TextField, Select and Combobox adjust field horizontal padding by 2dp per step down to 8dp. Menu rows (including Select and Combobox options) and ListItem adjust horizontal padding by 2dp per step down to 4dp, keeping their default baselines and icon-to-label gaps. CommandPalette search and result rows, NavigationDrawer rows, expanded NavigationRail rows and TreeView row edges use the same 2dp step and 4dp minimum. Tree indentation and navigation container widths stay fixed. Explicit padding tokens override the corresponding defaults. OTP cell widths and fonts stay unchanged. Default action and row icons adjust by 1px per density step within bounded sizes.
 Collapsed rail items retain room for the icon target and stacked label, so they reach their density floor sooner.
 Multiline content can grow taller. Dialogs and sheets inherit density. Snackbar resets it to zero. Date and time pickers inherit density: calendar cells and lists, time inputs and actions adapt, while the time-picker clock keeps its geometry.
 Density does not adjust page gaps or automatically change at breakpoints. Preserve adequate interaction targets
 when choosing a dense layout for touch input.
+
+Density adjusts the gaps between items in ChipGroup, InputOtp, Breadcrumb, Pagination and standard ButtonGroup, as well as the spacing between controls in ColorPicker. Connected ButtonGroup spacing stays fixed.
 
 ## Typography
 

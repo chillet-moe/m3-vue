@@ -13,7 +13,7 @@
   }
 
   .m3-pagination {
-    --_pagination-item-space: var(--md-pagination-item-space, --dp(4));
+    --_pagination-item-space: var(--md-pagination-item-space, --density-space(4, 2, 1));
     --_pagination-link-min-width: var(--md-pagination-link-min-width, --dp(40));
     --_pagination-link-padding-inline: var(--md-pagination-link-padding-inline, --dp(12));
     --_pagination-nav-inline-space: var(--md-pagination-nav-inline-space, --dp(4));

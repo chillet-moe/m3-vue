@@ -14,6 +14,8 @@ import {
   ListItem,
   TreeView,
   Chip,
+  ChipGroup,
+  ColorPicker,
   Tabs,
   TabList,
   Tab,
@@ -103,6 +105,9 @@ const options = [
       ><TabList><Tab value="one">设置 Settings</Tab><Tab value="two">属性 Properties</Tab></TabList></Tabs
     >
     <div class="audit-probes">
+      <ChipGroup data-testid="chips"><Chip>First</Chip><Chip>Second</Chip></ChipGroup>
+      <ButtonGroup data-testid="standard" size="medium"><Button>First</Button><Button>Second</Button></ButtonGroup>
+      <ColorPicker data-testid="color" :value="{ r: 1, g: 0, b: 0, a: 1 }" />
       <InputOtp
         v-for="size in ['small', 'medium', 'large'] as const"
         :key="size"

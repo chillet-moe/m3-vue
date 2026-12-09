@@ -78,7 +78,7 @@
 
   .m3-button-group[data-type='standard'] {
     --_button-group-size-height: initial;
-    --_button-group-size-gap: var(--md-button-group-standard-medium-between-space, 0.5rem);
+    --_button-group-size-gap: var(--md-button-group-standard-medium-between-space, --density-space(8, 2, 2));
   }
 
   .m3-button-group[data-type='connected'] {
@@ -116,12 +116,12 @@
 
   .m3-button-group[data-type='standard'][data-size='extra-small'] {
     --_button-group-size-height: var(--md-button-group-standard-xsmall-container-height, --control-height(32));
-    --_button-group-size-gap: var(--md-button-group-standard-xsmall-between-space, 1.125rem);
+    --_button-group-size-gap: var(--md-button-group-standard-xsmall-between-space, --density-space(18, 2, 2));
   }
 
   .m3-button-group[data-type='standard'][data-size='small'] {
     --_button-group-size-height: var(--md-button-group-standard-small-container-height, --control-height(40));
-    --_button-group-size-gap: var(--md-button-group-standard-small-between-space, 0.75rem);
+    --_button-group-size-gap: var(--md-button-group-standard-small-between-space, --density-space(12, 2, 2));
   }
 
   .m3-button-group[data-type='standard'][data-size='medium'] {
@@ -130,12 +130,12 @@
 
   .m3-button-group[data-type='standard'][data-size='large'] {
     --_button-group-size-height: var(--md-button-group-standard-large-container-height, --control-height(96));
-    --_button-group-size-gap: var(--md-button-group-standard-large-between-space, 0.5rem);
+    --_button-group-size-gap: var(--md-button-group-standard-large-between-space, --density-space(8, 2, 2));
   }
 
   .m3-button-group[data-type='standard'][data-size='extra-large'] {
     --_button-group-size-height: var(--md-button-group-standard-xlarge-container-height, --control-height(136));
-    --_button-group-size-gap: var(--md-button-group-standard-xlarge-between-space, 0.5rem);
+    --_button-group-size-gap: var(--md-button-group-standard-xlarge-between-space, --density-space(8, 2, 2));
   }
 
   .m3-button-group[data-type='connected'][data-size='extra-small'] {
