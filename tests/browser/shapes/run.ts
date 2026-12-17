@@ -22,6 +22,8 @@ try {
     ['[data-testid="group"] [data-scope="button"]', '3px'],
     ['[data-testid="field"] [data-part="container"]', '3px'],
     ['[data-testid="otp"] [data-part="input"]', '3px'],
+    ['[data-scope="tabs"] [role="tablist"]', '3px'],
+    ['[data-scope="tabs"] [role="tab"]', '2px'],
     ['[data-testid="card"]', '4px'],
     ['[data-testid="chip"]', '3px'],
     ['[data-testid="fab"]', '4px'],

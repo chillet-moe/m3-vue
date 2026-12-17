@@ -32,7 +32,7 @@ try {
         if (!el) throw new Error(`Missing density probe: ${selector}`);
         const style = getComputedStyle(el);
         return {
-          height: el.getBoundingClientRect().height,
+          height: (el.closest('[role="tablist"]') ?? el).getBoundingClientRect().height,
           font: style.fontSize,
           line: style.lineHeight,
           padding: style.paddingInline,
@@ -88,9 +88,9 @@ try {
     );
     const delta = density * 4;
     const iconDelta = Math.max(-4, Math.min(4, density));
-    const floors = [28, 28, 28, 32, 28, 32, 28];
+    const floors = [28, 28, 28, 32, 28, 28, 28];
     current.forEach((value, index) => {
-      const sharedControl = [0, 1, 2, 6].includes(index);
+      const sharedControl = [0, 1, 2, 5, 6].includes(index);
       assert.equal(
         value.height,
         Math.max(floors[index]!, initial[index]!.height + delta) + (sharedControl ? Math.max(0, iconDelta) : 0),
@@ -343,13 +343,45 @@ try {
       }),
     );
   }
-  const stackedTab = page.locator('.size-probes [role="tab"]');
+
+  const stackedTab = page.locator('.size-probes [data-variant="line"] [role="tab"]');
   assert(
     await stackedTab.evaluate((el) => {
       const content = el.querySelector('[data-part="trigger-content"]')!;
       return el.getBoundingClientRect().height >= content.getBoundingClientRect().height + 8;
     }),
   );
+
+  for (const density of [0, -1, -3, 2, -99]) {
+    await page.locator('.size-probes').evaluate((el, value) => {
+      (el as HTMLElement).style.setProperty('--md-density', String(value));
+    }, density);
+
+    for (const row of await page.locator('[data-size-probe]:has([role="tablist"])').all()) {
+      const { size, action, tabs, inset, fits } = await row.evaluate((el) => {
+        const list = el.querySelector('[role="tablist"]')!;
+        const tab = list.querySelector('[role="tab"]')!;
+        const content = tab.querySelector('[data-part="trigger-content"]')!;
+        const outer = list.getBoundingClientRect();
+        const inner = tab.getBoundingClientRect();
+
+        return {
+          size: el.getAttribute('data-size-probe'),
+          action: el.querySelector('[data-scope="icon-button"][data-part="root"]')!.getBoundingClientRect().height,
+          tabs: outer.height,
+          inset:
+            inner.top > outer.top &&
+            inner.bottom < outer.bottom &&
+            inner.left > outer.left &&
+            inner.right < outer.right,
+          fits: inner.height >= content.getBoundingClientRect().height,
+        };
+      });
+      assert.equal(tabs, action, `Tabs ${size} at density ${density}`);
+      assert(inset, `Missing Tabs inset for ${size} at density ${density}`);
+      assert(fits, `Clipped Tabs ${size} at density ${density}`);
+    }
+  }
 
   // The standalone compact theme includes its typography and density.
   await page.locator('.workspace').evaluate((el) => (el as HTMLElement).style.removeProperty('--md-density'));

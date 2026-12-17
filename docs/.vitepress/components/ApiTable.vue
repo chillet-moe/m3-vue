@@ -15,6 +15,7 @@ const props = withDefaults(
     component: string;
     modelValue?: Record<string, unknown>;
     exclude?: string[];
+    controlOptions?: Record<string, string[]>;
   }>(),
   {
     modelValue: undefined,
@@ -202,7 +203,7 @@ function getSectionContentId(key: string) {
                     <div class="api-table-control">
                       <ControlItem
                         v-if="isControlVisible(prop)"
-                        :prop="prop"
+                        :prop="controlOptions?.[prop.name] ? { ...prop, options: controlOptions[prop.name] } : prop"
                         :model-value="modelValue?.[prop.name]"
                         @update:model-value="updatePropValue(prop.name, $event)"
                       />

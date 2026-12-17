@@ -159,6 +159,13 @@ const options = [
         ><Button variant="outlined" leading-icon="add">Action</Button></ButtonGroup
       >
       <IconButton :size="size" icon="add" aria-label="Add" />
+      <Tabs v-if="size !== 'large' && size !== 'extra-large'" :size="size" model-value="one">
+        <TabList>
+          <Tab value="one"
+            ><template #icon><Icon name="settings" /></template>Settings</Tab
+          >
+        </TabList>
+      </Tabs>
     </div>
     <Tabs variant="line" size="extra-small" model-value="one"
       ><TabList

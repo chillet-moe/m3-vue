@@ -3,7 +3,7 @@ title: Tabs
 ---
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Tabs, TabList, Tab, TabPanel } from '@/components/Tabs';
 
 import TabsDefault from '../../demos/tabs/TabsDefault.vue';
@@ -23,8 +23,12 @@ const props = ref({
   variant: 'navigation',
   divider: false,
   dividerFullWidth: false,
-  size: 'medium',
+  size: 'small',
   mode: 'auto',
+});
+
+watch(() => props.value.variant, (variant) => {
+  props.value.size = variant === 'line' ? 'medium' : 'small';
 });
 
 const value = ref('overview');
@@ -35,6 +39,8 @@ const value = ref('overview');
 Tabs 将内容组织为多个独立视图，同一时间只显示一个视图。每个标签页都会触发其对应的面板。
 
 默认的 `navigation` 变体面向桌面导航，包含外框和选中容器。若需更轻量、紧凑的标签栏，可使用透明的 `line` 变体，其下划线宽度与文本相同。添加 `divider` 可显示底部分隔线；与 `divider-full-width` 配合使用时，分隔线会延伸至整个 Tabs 根元素。
+
+`navigation` 变体支持 `extra-small`、`small`（默认）和 `medium`。`line` 变体还支持 `large` 和 `extra-large`，默认值为 `medium`。
 
 Tabs 默认根据内容确定宽度。仅当标签页需要平分并填满可用宽度时使用 `mode="fixed"`；如果每个标签页需要保留最小触控区域并允许水平溢出，则使用 `mode="scrollable"`。
 
@@ -115,7 +121,7 @@ const tabs = useTabs({ value: active, onValueChange: (id) => (active.value = id)
 
 <AnatomyTable scope="tabs" />
 
-<ApiTable component="Tabs" v-model="props" />
+<ApiTable component="Tabs" v-model="props" :control-options="props.variant === 'line' ? undefined : { size: ['extra-small', 'small', 'medium'] }" />
 
 <StyleTokenTable component="Tabs" />
 

@@ -111,7 +111,7 @@ try {
       ['list', (24 * 12) / 16 + density],
       ['tree', Math.max((16 * 12) / 14, (18 * 12) / 14 + density)],
       ['icon-small', 24 + density],
-      ['tabs', (24 * 14) / 16 + density],
+      ['tabs', (24 * 12) / 14 + density],
       ['override', 30],
     ] as const) {
       const actual = await page

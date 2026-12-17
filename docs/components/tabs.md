@@ -3,7 +3,7 @@ title: Tabs
 ---
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Tabs, TabList, Tab, TabPanel } from '@/components/Tabs';
 
 import TabsDefault from '../demos/tabs/TabsDefault.vue';
@@ -23,8 +23,12 @@ const props = ref({
   variant: 'navigation',
   divider: false,
   dividerFullWidth: false,
-  size: 'medium',
+  size: 'small',
   mode: 'auto',
+});
+
+watch(() => props.value.variant, (variant) => {
+  props.value.size = variant === 'line' ? 'medium' : 'small';
 });
 
 const value = ref('overview');
@@ -35,6 +39,8 @@ const value = ref('overview');
 Tabs organize content into separate views where only one view is visible at a time. Each tab acts as a trigger for its associated panel.
 
 The default `navigation` variant is a desktop-oriented navigation treatment with a contained shell and selected container. Use the transparent `line` variant for a lighter, compact tab bar with a text-width underline. Add `divider` to show a bottom divider, and combine it with `divider-full-width` to extend the divider across the Tabs root.
+
+The `navigation` variant supports `extra-small`, `small` (default), and `medium`. The `line` variant also supports `large` and `extra-large` and defaults to `medium`.
 
 Tabs use content width by default. Use `mode="fixed"` only when tabs should divide and fill the available width, or `mode="scrollable"` when each tab should keep a minimum touch target and overflow horizontally.
 
@@ -115,7 +121,7 @@ Default tab icons follow the size-specific typography role and density. `--md-ta
 
 <AnatomyTable scope="tabs" />
 
-<ApiTable component="Tabs" v-model="props" />
+<ApiTable component="Tabs" v-model="props" :control-options="props.variant === 'line' ? undefined : { size: ['extra-small', 'small', 'medium'] }" />
 
 <StyleTokenTable component="Tabs" />
 

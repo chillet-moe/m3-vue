@@ -326,11 +326,14 @@ describe('Tab', () => {
     app.mount(container);
     await nextTick();
 
+    const root = container.querySelector<HTMLElement>('[data-scope="tabs"][data-part="root"]')!;
+    expect(root.dataset.size).toBe('small');
     expect(ResizeObserver).not.toHaveBeenCalled();
     expect(addWindowEventListener.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(0);
 
     variant.value = 'line';
     await nextTick();
+    expect(root.dataset.size).toBe('medium');
     expect(ResizeObserver).toHaveBeenCalledTimes(1);
     expect(observe).toHaveBeenCalledTimes(4);
     expect(addWindowEventListener.mock.calls.filter(([type]) => type === 'resize')).toHaveLength(0);
