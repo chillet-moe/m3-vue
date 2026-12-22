@@ -39,6 +39,9 @@ export type SliderProps = {
   /** The maximum value of the slider. */
   max: number;
 
+  /** Update the model during a drag (input) or on release (change). */
+  updateOn?: 'input' | 'change';
+
   /** The step value of the slider. */
   step: number;
 
@@ -83,6 +86,7 @@ const {
   appearance: appearanceProp,
   min,
   max,
+  updateOn = 'change',
   step,
   disabled = false,
   lowerLimit,
@@ -165,6 +169,9 @@ const onInput = (event: Event) => {
   const inputValue = target.valueAsNumber;
   const snappedValue = snapSliderValue(inputValue, limits.value.minimum, limits.value.maximum, step);
 
+  if (updateOn === 'input' && snappedValue !== valueCurrent.value) {
+    value.value = snappedValue;
+  }
   valueCurrent.value = snappedValue;
   if (isValueDragging.value) {
     syncValueDisplayedToTarget();
@@ -177,7 +184,7 @@ const onInput = (event: Event) => {
 };
 
 const onChange = () => {
-  value.value = valueCurrent.value;
+  if (updateOn === 'change') value.value = valueCurrent.value;
 };
 
 const onWheel = (event: WheelEvent) => {

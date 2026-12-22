@@ -14,7 +14,9 @@ const props = ref({ min: 0, max: 100, step: 1 });
 
 # SliderField
 
-在紧凑的参数面板中，左右拖动字段即可调节数值。背景填充表示当前值在 `min` 到 `max` 范围内的位置。按下时保留当前值。拖动相当于字段宽度四分之一的距离，数值会按范围的四分之一变化，并吸附到最近的步进值或端点；拖动时会实时更新 `v-model:value`。
+在紧凑的参数面板中，左右拖动字段即可调节数值。背景填充表示当前值在 `min` 到 `max` 范围内的位置。按下时保留当前值。拖动相当于字段宽度四分之一的距离，数值会按范围的四分之一变化，并吸附到最近的步进值或端点。
+
+默认情况下，SliderField 会在拖动时更新 `v-model:value`（`update-on="input"`）。设置 `update-on="change"` 后，拖动时会预览数值和填充位置，仅在松开时更新模型。取消拖动会丢弃预览。
 
 <DemoContainer>
   <SliderField v-bind="props" v-model:value="value" aria-label="数值" />

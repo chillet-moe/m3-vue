@@ -300,47 +300,45 @@ describe('Slider', () => {
     app.unmount();
   });
 
-  it('syncs the displayed percent immediately while pointer dragging', async () => {
+  it.each([undefined, 'input'] as const)('tracks the drag immediately with updateOn=%s', async (updateOn) => {
     const raf = mockAnimationFrame();
     const container = document.createElement('div');
     document.body.appendChild(container);
 
-    const currentValue = ref(0);
-    const app = createApp({
-      setup() {
-        return () =>
-          h(Slider, {
-            min: 0,
-            max: 5000,
-            step: 1,
-            value: currentValue.value,
-            'onUpdate:value': (nextValue: number) => {
-              currentValue.value = nextValue;
-            },
-          });
-      },
-    });
-
+    const updates: number[] = [];
+    const app = createApp(() =>
+      h(Slider, {
+        min: 0,
+        max: 100,
+        step: 10,
+        updateOn,
+        value: 0,
+        'onUpdate:value': (next: number) => updates.push(next),
+      }),
+    );
     app.mount(container);
     await nextTick();
 
-    const slider = container.firstElementChild as HTMLDivElement | null;
-    const input = container.querySelector('input') as HTMLInputElement | null;
-    expect(slider).not.toBeNull();
-    expect(input).not.toBeNull();
+    const slider = container.firstElementChild!;
+    const input = container.querySelector('input')!;
+    input.dispatchEvent(createPointerEvent('pointerdown', { bubbles: true, clientX: 100 }));
+    window.dispatchEvent(createPointerEvent('pointermove', { clientX: 110 }));
+    await setSliderInputValue(input, 48);
+    await setSliderInputValue(input, 51);
 
-    input!.dispatchEvent(
-      createPointerEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 120, pointerId: 7 }),
-    );
-    window.dispatchEvent(createPointerEvent('pointermove', { clientX: 110, clientY: 120, pointerId: 7 }));
-    await setSliderInputValue(input!, 2500);
-
-    expect(getDisplayedPercent(slider!)).toBe('0.5');
+    expect(getDisplayedPercent(slider)).toBe('0.5');
+    expect(input.getAttribute('aria-valuenow')).toBe('50');
+    expect(slider.querySelector('[data-part="value-indicator-text"]')?.textContent).toBe('50');
+    expect(updates).toEqual(updateOn === 'input' ? [50] : []);
 
     raf.flush(16);
     await nextTick();
+    expect(getDisplayedPercent(slider)).toBe('0.5');
 
-    expect(getDisplayedPercent(slider!)).toBe('0.5');
+    await setSliderInputValue(input, 62);
+    window.dispatchEvent(createPointerEvent('pointerup'));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(updates).toEqual(updateOn === 'input' ? [50, 60] : [60]);
 
     app.unmount();
   });

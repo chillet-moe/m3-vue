@@ -15,6 +15,8 @@ export type SliderFieldProps = {
   lowerLimit?: number;
   /** Highest selectable value, even when it is between steps. Defaults to max. */
   upperLimit?: number;
+  /** Update the model during a drag (input) or on release (change). */
+  updateOn?: 'input' | 'change';
   /** Increment for dragging and arrow keys. */
   step?: number;
   /** Format the resting field. Text editing uses the full numeric value. */
@@ -33,6 +35,7 @@ const {
   max = 100,
   lowerLimit,
   upperLimit,
+  updateOn = 'input',
   step = 1,
   size,
   shape,
@@ -46,9 +49,7 @@ const value = defineModel<number>('value', { required: true });
 const input = useTemplateRef('input');
 const draft = ref<string>();
 const editing = computed(() => draft.value !== undefined);
-const displayValue = computed(() => draft.value ?? formatValue?.(value.value) ?? String(value.value));
 const limits = computed(() => getSliderLimits(min, max, lowerLimit, upperLimit));
-const fill = computed(() => (max > min ? Math.max(0, Math.min(1, (value.value - min) / (max - min))) : 0));
 
 const dragThreshold = 4;
 const gesture = ref<{
@@ -57,10 +58,13 @@ const gesture = ref<{
   startY: number;
   startValue: number;
   width: number;
-  dragged: boolean;
+  preview?: number;
 }>();
 // Updating a focused text input’s value forces layout. Paint drag previews through its placeholder.
-const dragging = computed(() => gesture.value?.dragged);
+const dragging = computed(() => gesture.value?.preview !== undefined);
+const currentValue = computed(() => (updateOn === 'change' ? (gesture.value?.preview ?? value.value) : value.value));
+const displayValue = computed(() => draft.value ?? formatValue?.(currentValue.value) ?? String(currentValue.value));
+const fill = computed(() => (max > min ? Math.max(0, Math.min(1, (currentValue.value - min) / (max - min))) : 0));
 const isDisabled = () => disabled || input.value?.matches(':disabled') === true;
 
 async function beginEdit() {
@@ -137,7 +141,6 @@ function onPointerDown(event: PointerEvent) {
     startY: event.clientY,
     startValue: value.value,
     width: field.getBoundingClientRect().width,
-    dragged: false,
   };
 }
 
@@ -146,22 +149,28 @@ function onPointerMove(event: PointerEvent) {
   if (!current || event.pointerId !== current.id) return;
   if (isDisabled()) return;
   const deltaX = event.clientX - current.startX;
-  if (!current.dragged) {
+  if (current.preview === undefined) {
     const deltaY = event.clientY - current.startY;
     if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < dragThreshold) return;
-    current.dragged = true;
+    current.preview = current.startValue;
   }
   if (current.width <= 0) return;
   const target = current.startValue + (deltaX / current.width) * (max - min);
-  if (target !== value.value) value.value = snapSliderValue(target, limits.value.minimum, limits.value.maximum, step);
+  if (target === current.preview) return;
+  const next = snapSliderValue(target, limits.value.minimum, limits.value.maximum, step);
+  if (next === current.preview) return;
+
+  current.preview = next;
+  if (updateOn === 'input') value.value = next;
 }
 
 function onPointerUp(event: PointerEvent) {
   if (gesture.value?.id !== event.pointerId) return;
   onPointerMove(event);
-  const { dragged } = gesture.value;
+  const { preview } = gesture.value;
   gesture.value = undefined;
-  if (!dragged) beginEdit();
+  if (preview === undefined) beginEdit();
+  else if (updateOn === 'change' && !isDisabled()) value.value = preview;
 }
 
 function cancelPointer(event: PointerEvent) {
@@ -187,7 +196,7 @@ watch([value, () => disabled], () => {
     type="text"
     inputmode="decimal"
     :role="editing ? undefined : 'spinbutton'"
-    :aria-valuenow="editing ? undefined : value"
+    :aria-valuenow="editing ? undefined : currentValue"
     :aria-valuemin="editing ? undefined : limits.minimum"
     :aria-valuemax="editing ? undefined : limits.maximum"
     :readonly="!editing"

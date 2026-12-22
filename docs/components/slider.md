@@ -64,6 +64,8 @@ Slider handles horizontal and vertical range input, inset icons, value indicator
 
 The value indicator is rendered as a manual popover so it stays in the browser top layer instead of being clipped by parent overflow. Its animated position is driven by Slider CSS variables and transform-style movement; avoid overriding the animated `--percent` path from app code.
 
+By default, Slider updates `v-model:value` when you release the handle (`update-on="change"`). Set `update-on="input"` to update the model as you drag. The handle and value indicator follow the drag in both modes. Keyboard and wheel adjustments always update the model immediately.
+
 ## Value quantization
 
 Slider preserves externally supplied `value` values as-is, including values between step marks. This allows a Slider to display a more precise value entered through a paired text or number input without silently changing it.

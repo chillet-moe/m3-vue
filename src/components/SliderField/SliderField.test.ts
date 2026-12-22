@@ -72,6 +72,52 @@ describe('SliderField', () => {
     expect(value.value).toBe(35);
   });
 
+  it('displays the value accepted by the parent during live updates', async () => {
+    const { input, value, pointer } = mountField(90, { max: 200 });
+    await pointer('pointerdown', 50);
+    await pointer('pointermove', 100);
+    expect(value.value).toBe(140);
+
+    value.value = 100;
+    await nextTick();
+    expect(input.getAttribute('aria-valuenow')).toBe('100');
+    expect(input.style.getPropertyValue('--_fill')).toBe('50%');
+    await pointer('pointerup', 100);
+    expect(value.value).toBe(100);
+  });
+
+  it('previews a deferred drag and commits the release position only if completed', async () => {
+    const { input, value, pointer, key, type } = mountField(10, {
+      updateOn: 'change',
+      step: 5,
+      formatValue: (value) => value + '%',
+    });
+
+    await pointer('pointerdown', 50);
+    await pointer('pointermove', 83);
+    expect(value.value).toBe(10);
+    expect(input.getAttribute('aria-valuenow')).toBe('25');
+    expect(input.getAttribute('aria-valuetext')).toBe('25%');
+    expect(input.style.getPropertyValue('--_fill')).toBe('25%');
+    await pointer('pointercancel', 83);
+    expect(value.value).toBe(10);
+    expect(input.value).toBe('10%');
+    expect(input.style.getPropertyValue('--_fill')).toBe('10%');
+
+    await pointer('pointerdown', 50);
+    await pointer('pointermove', 83);
+    await pointer('pointerup', 100);
+    expect(value.value).toBe(35);
+    expect(input.value).toBe('35%');
+
+    await key('ArrowUp');
+    expect(value.value).toBe(40);
+    await key('Enter');
+    await type('42.125');
+    await key('Enter');
+    expect(value.value).toBe(42.125);
+  });
+
   it('selects the value on click and leaves subsequent pointer and cursor movements to the editor', async () => {
     const { input, pointer, key, type, value } = mountField(12.5);
     await pointer('pointerdown', 50);

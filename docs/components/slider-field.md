@@ -14,7 +14,9 @@ const props = ref({ min: 0, max: 100, step: 1 });
 
 # SliderField
 
-Drag horizontally to adjust a number in a compact parameter panel. The fill shows the current value between `min` and `max`. Pressing the field keeps its current value. Dragging a quarter of the field width changes the value by a quarter of the range, snapped to the nearest step or endpoint. The field updates `v-model:value` as you drag.
+Drag horizontally to adjust a number in a compact parameter panel. The fill shows the current value between `min` and `max`. Pressing the field keeps its current value. Dragging a quarter of the field width changes the value by a quarter of the range, snapped to the nearest step or endpoint.
+
+By default, SliderField updates `v-model:value` as you drag (`update-on="input"`). Set `update-on="change"` to preview the number and fill while dragging and update the model only on release. Canceling the drag discards the preview.
 
 <DemoContainer>
   <SliderField v-bind="props" v-model:value="value" aria-label="Amount" />
