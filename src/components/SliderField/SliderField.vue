@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import type { TextFieldSize } from '@/components/TextField/TextField.vue';
 import type { M3Shape } from '@/styles/shape';
 import { useFieldShape, useFieldSize } from '@/components/TextField/FieldContext';
@@ -46,25 +46,27 @@ const value = defineModel<number>('value', { required: true });
 const input = useTemplateRef('input');
 const draft = ref<string>();
 const editing = computed(() => draft.value !== undefined);
+const displayValue = computed(() => draft.value ?? formatValue?.(value.value) ?? String(value.value));
 const limits = computed(() => getSliderLimits(min, max, lowerLimit, upperLimit));
 const fill = computed(() => (max > min ? Math.max(0, Math.min(1, (value.value - min) / (max - min))) : 0));
 
 const dragThreshold = 4;
-let gesture:
-  | {
-      id: number;
-      startX: number;
-      startY: number;
-      startValue: number;
-      width: number;
-      dragged: boolean;
-    }
-  | undefined;
+const gesture = ref<{
+  id: number;
+  startX: number;
+  startY: number;
+  startValue: number;
+  width: number;
+  dragged: boolean;
+}>();
+// Updating a focused text input’s value forces layout. Paint drag previews through its placeholder.
+const dragging = computed(() => gesture.value?.dragged);
 const isDisabled = () => disabled || input.value?.matches(':disabled') === true;
 
-function beginEdit() {
-  if (isDisabled() || editing.value || gesture) return;
+async function beginEdit() {
+  if (isDisabled() || editing.value || gesture.value) return;
   draft.value = String(value.value);
+  await nextTick();
   input.value?.focus();
   input.value?.select();
 }
@@ -84,7 +86,7 @@ function commit() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (isDisabled() || event.isComposing || gesture) return;
+  if (isDisabled() || event.isComposing || gesture.value) return;
   if (editing.value) {
     if (event.key === 'Escape') {
       event.stopPropagation();
@@ -124,12 +126,12 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function onPointerDown(event: PointerEvent) {
-  if (isDisabled() || editing.value || gesture || event.button !== 0 || !event.isPrimary) return;
+  if (isDisabled() || editing.value || gesture.value || event.button !== 0 || !event.isPrimary) return;
   event.preventDefault();
   const field = event.currentTarget as HTMLInputElement;
   field.focus();
   field.setPointerCapture(event.pointerId);
-  gesture = {
+  gesture.value = {
     id: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
@@ -140,35 +142,36 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onPointerMove(event: PointerEvent) {
-  if (!gesture || event.pointerId !== gesture.id) return;
+  const current = gesture.value;
+  if (!current || event.pointerId !== current.id) return;
   if (isDisabled()) return;
-  const deltaX = event.clientX - gesture.startX;
-  if (!gesture.dragged) {
-    const deltaY = event.clientY - gesture.startY;
+  const deltaX = event.clientX - current.startX;
+  if (!current.dragged) {
+    const deltaY = event.clientY - current.startY;
     if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < dragThreshold) return;
-    gesture.dragged = true;
+    current.dragged = true;
   }
-  if (gesture.width <= 0) return;
-  const target = gesture.startValue + (deltaX / gesture.width) * (max - min);
+  if (current.width <= 0) return;
+  const target = current.startValue + (deltaX / current.width) * (max - min);
   if (target !== value.value) value.value = snapSliderValue(target, limits.value.minimum, limits.value.maximum, step);
 }
 
 function onPointerUp(event: PointerEvent) {
-  if (!gesture || event.pointerId !== gesture.id) return;
+  if (gesture.value?.id !== event.pointerId) return;
   onPointerMove(event);
-  const { dragged } = gesture;
-  gesture = undefined;
+  const { dragged } = gesture.value;
+  gesture.value = undefined;
   if (!dragged) beginEdit();
 }
 
 function cancelPointer(event: PointerEvent) {
-  if (gesture?.id === event.pointerId) gesture = undefined;
+  if (gesture.value?.id === event.pointerId) gesture.value = undefined;
 }
 
 // Parent updates supersede an in-progress draft; disabling also ends the pointer gesture.
 watch([value, () => disabled], () => {
   draft.value = undefined;
-  if (disabled) gesture = undefined;
+  if (disabled) gesture.value = undefined;
 });
 </script>
 
@@ -189,7 +192,9 @@ watch([value, () => disabled], () => {
     :aria-valuemax="editing ? undefined : limits.maximum"
     :readonly="!editing"
     :disabled="disabled"
-    :value="draft ?? formatValue?.(value) ?? String(value)"
+    :aria-valuetext="dragging ? displayValue : undefined"
+    :placeholder="dragging ? displayValue : undefined"
+    :value="dragging ? '' : displayValue"
     :style="{ '--_fill': fill * 100 + '%' }"
     @input="onInput"
     @blur="

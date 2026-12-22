@@ -92,6 +92,30 @@ describe('SliderField', () => {
     expect(value.value).toBe(42);
   });
 
+  it('selects the precise value behind a formatted display and discards drafts on external updates', async () => {
+    const { input, value, key, type, pointer } = mountField(12.125, {
+      formatValue: (value) => Math.round(value) + '%',
+    });
+    expect(input.value).toBe('12%');
+    input.focus();
+    await key('Enter');
+    expect(input.value).toBe('12.125');
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
+
+    await type('25');
+    value.value = 31;
+    await nextTick();
+    expect(input.value).toBe('31%');
+    expect(input.readOnly).toBe(true);
+
+    await pointer('pointerdown', 50);
+    await pointer('pointermove', 70);
+    expect(input.getAttribute('aria-valuenow')).toBe('41');
+    expect(document.activeElement).toBe(input);
+    await pointer('pointercancel', 70);
+    expect(input.value).toBe('41%');
+  });
+
   it('supports keyboard-only editing, Escape, blur and incomplete drafts', async () => {
     const { input, value, key, type } = mountField(18);
     input.focus();

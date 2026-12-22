@@ -38,6 +38,11 @@
     touch-action: pan-y;
   }
 
+  .m3-slider-field:read-only::placeholder {
+    color: inherit;
+    opacity: 1;
+  }
+
   .m3-slider-field:focus-visible,
   .m3-slider-field:read-write {
     outline: --dp(2) solid var(--md-sys-color-primary);
