@@ -180,7 +180,7 @@ const shape = useShape(() => shapeProp);
     :aria-disabled="link.ariaDisabled"
     :tabindex="link.tabIndex"
     :type="link.type"
-    v-activation-motion="[slotProps.selected, selectionValue]"
+    v-activation-motion:m3-menu-item-select="[slotProps.selected, selectionValue]"
     :data-selected="slotProps.selected ? 'true' : undefined"
     :data-menu-owner="menuItemOwner?.id"
     :data-close-on-select="closeOnSelect ? undefined : 'false'"

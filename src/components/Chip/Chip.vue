@@ -115,7 +115,7 @@ const shape = useShape(() => props.shape);
     :data-shape="shape"
     :data-size="size"
     :data-variant="variant"
-    v-activation-motion="[isSelected, props.value]"
+    v-activation-motion:m3-chip-select="[isSelected, props.value]"
     :data-selected="isSelected ? 'true' : 'false'"
     :data-elevated="elevated ? 'true' : 'false'"
     :data-with-trailing="hasTrailing ? 'true' : 'false'"

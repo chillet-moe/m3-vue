@@ -124,7 +124,7 @@ const shape = useShape(() => props.shape);
 
       <span
         v-if="props.label || slots.default"
-        v-activation-motion="[isExpanded, props.value]"
+        v-activation-motion:m3-navigation-rail-item-expanded-label-in="[isExpanded, props.value]"
         class="m3-navigation-rail-item-label m3-navigation-rail-item-label-expanded m3-text-morph"
         data-part="label"
         :aria-hidden="isExpanded ? undefined : 'true'"

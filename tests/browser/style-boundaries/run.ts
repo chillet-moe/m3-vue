@@ -54,6 +54,27 @@ try {
   assert.equal(hiddenDisplay, 'none');
   assert.deepEqual(await chipMotion(), ['none', 'none', 'none']);
 
+  const extraMotion = await page.addStyleTag({
+    content: `
+      @keyframes ambient { to { outline-offset: 1px; } }
+      [data-testid="selected-chip"] { animation: ambient 1s infinite; }
+      [data-testid="selected-chip"][data-selected="true"][data-activating] {
+        animation: ambient 1s infinite, m3-chip-select 280ms;
+      }
+    `,
+  });
+  await chip.click();
+  await chip.press('Space');
+  await chip.evaluate(async (el) => {
+    const selection = el
+      .getAnimations()
+      .find((a) => a instanceof CSSAnimation && a.animationName === 'm3-chip-select')!;
+    selection.finish();
+    await new Promise(requestAnimationFrame);
+  });
+  assert.deepEqual(await chipMotion(), ['ambient', 'none', 'none']);
+  await extraMotion.evaluate((el) => el.remove());
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await chip.click();
   await chip.press('Space');

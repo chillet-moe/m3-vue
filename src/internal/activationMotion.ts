@@ -4,7 +4,7 @@ type Activation = readonly [active: boolean, identity: unknown];
 
 // An already active item can mount or replace a recycled row without being activated.
 export const vActivationMotion: ObjectDirective<HTMLElement, Activation> = {
-  updated(el, { value: [active, id], oldValue }) {
+  updated(el, { arg: animationName, value: [active, id], oldValue }) {
     if (!oldValue) return;
     const [wasActive, previousId] = oldValue;
     if (!active || id !== previousId) {
@@ -19,7 +19,12 @@ export const vActivationMotion: ObjectDirective<HTMLElement, Activation> = {
       // Subtree queries include ::before. Ignore transitions and animations owned by children.
       const motion = el
         .getAnimations?.({ subtree: true })
-        .find((animation) => 'animationName' in animation && (animation.effect as KeyframeEffect).target === el);
+        .find(
+          (animation) =>
+            'animationName' in animation &&
+            animation.animationName === animationName &&
+            (animation.effect as KeyframeEffect).target === el,
+        );
       if (motion) await Promise.allSettled([motion.finished]);
       el.removeAttribute('data-activating');
     });
