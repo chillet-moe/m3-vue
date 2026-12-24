@@ -201,7 +201,7 @@
   .m3-menu-item-content:not(.m3-menu-item-label) {
     display: grid;
     align-content: center;
-    row-gap: var(--_menus-menu-item-supporting-gap, 0.125rem);
+    row-gap: 0.125rem;
   }
 
   .m3-menu-item-label,

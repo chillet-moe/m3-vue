@@ -29,7 +29,7 @@ describe('Select checkmark defaults', () => {
               h(Combobox, { open: true, options, modelValue: 'a', showSelectedIcon: instance.value }),
               h(
                 Select,
-                { open: true, options, modelValue: 'a', showSelectedIcon: instance.value },
+                { open: true, options, modelValue: 'a', showSelectedIcon: instance.value, virtual: true },
                 {
                   list: (list: SelectListSlot) =>
                     list.entries.map(({ option }, index) => h(SelectItem, { key: option.value, option, index })),

@@ -22,6 +22,7 @@ import Icon from '@/components/Icon/Icon.vue';
 import Menu, { type MenuColor } from '@/components/Menu/Menu.vue';
 import MenuContainer from '@/components/Menu/MenuContainer.vue';
 import SelectItem from './SelectItem.vue';
+import SelectVirtualList from './SelectVirtualList.vue';
 import { selectContextKey } from './SelectContext';
 import { selectItemContextKey } from './SelectItemContext';
 import type { SelectListSlot, UseSelectOptionValue } from '@/composables/selectTypes';
@@ -78,6 +79,9 @@ export type SelectProps = {
 
   /** Selectable options rendered in the menu. */
   options: SelectOption[];
+
+  /** Force windowed or full rendering. By default long lists are virtualized. A list slot takes precedence. */
+  virtual?: boolean;
 
   /** Consumer-owned search results bypass local filtering. */
   filterMode?: 'local' | 'external';
@@ -158,6 +162,7 @@ const generatedId = useId();
 
 const props = withDefaults(defineProps<SelectProps>(), {
   label: undefined,
+  virtual: undefined,
   labelTooltip: undefined,
   id: undefined,
   supportingText: undefined,
@@ -242,6 +247,9 @@ const hasEditedFilter = ref(false);
 const closingFilter = ref<string>();
 // Keep the current results mounted until the popover finishes its exit.
 const renderList = ref(open.value);
+// Base the cutoff on the input so local filtering keeps the same renderer.
+const virtual = computed(() => props.virtual ?? props.options.length > 32);
+
 const queryFromClosingMenu = computed(() => closingFilter.value !== undefined && query.value === closingFilter.value);
 const filterQuery = computed({
   get() {
@@ -298,37 +306,7 @@ watch(missingSelection, (missing) => {
   if (!missing) validationMessage.value = '';
 });
 
-// A custom virtualizer already decides which rows to mount and measure.
-const externalWindow = ref(false);
-const setScrollToIndex: SelectListSlot['setScrollToIndex'] = (callback) => {
-  externalWindow.value = !!callback;
-  select.list.value.setScrollToIndex(callback);
-};
-
-const pendingRows = new Map<Element, () => void>();
-let observer: IntersectionObserver | undefined;
-
 provide(selectItemContextKey, {
-  externalWindow,
-  activeIndex: select.activeIndex,
-  reveal: {
-    mounted(row, { value }) {
-      observer ??= new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) pendingRows.get(entry.target)?.();
-          }
-        },
-        { root: containerRef.value?.scrollElement, rootMargin: '384px 0px' },
-      );
-      pendingRows.set(row, value);
-      observer.observe(row);
-    },
-    beforeUnmount(row) {
-      observer?.unobserve(row);
-      pendingRows.delete(row);
-    },
-  },
   showSelectedIcon,
   useOptionProps: select.useOptionProps,
   isOptionSelected: select.isOptionSelected,
@@ -468,7 +446,6 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  observer?.disconnect();
   releaseAnchorName?.();
   cleanupPressDrag?.();
 });
@@ -605,9 +582,18 @@ provideShape(() => props.shape);
       @closed="handleMenuClosed"
     >
       <MenuContainer ref="containerRef" scrollable>
-        <slot v-if="renderList" name="list" v-bind="select.list.value" :setScrollToIndex="setScrollToIndex">
+        <slot v-if="renderList" name="list" v-bind="select.list.value">
+          <SelectVirtualList v-if="virtual && select.hasFilteredOptions.value" :list="select.list.value">
+            <template v-if="slots.optionLeading" #leading="slotProps">
+              <slot name="optionLeading" v-bind="slotProps" />
+            </template>
+            <template v-if="slots.optionTrailing" #trailing="slotProps">
+              <slot name="optionTrailing" v-bind="slotProps" />
+            </template>
+          </SelectVirtualList>
           <!-- Local edits still update the transition group when the results are equivalent. -->
           <TransitionGroup
+            v-else
             v-memo="[
               select.filteredOptionEntries.value,
               props.filterable && props.filterMode !== 'external' ? filterQuery : undefined,

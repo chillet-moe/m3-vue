@@ -2,13 +2,13 @@
 import { computed, watch } from 'vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 import type { SelectListSlot } from '@/composables/selectTypes';
-import type { SelectOption } from '@/components/Select/Select.vue';
-import SelectItem from '@/components/Select/SelectItem.vue';
+import type { SelectOption } from './Select.vue';
+import SelectItem from './SelectItem.vue';
 
 const { list } = defineProps<{ list: SelectListSlot }>();
 const slots = defineSlots<{
-  optionLeading(props: { option: SelectOption; selected: boolean }): any;
-  optionTrailing(props: { option: SelectOption; selected: boolean }): any;
+  leading(props: { option: SelectOption; selected: boolean }): any;
+  trailing(props: { option: SelectOption; selected: boolean }): any;
 }>();
 
 const entries = computed(() => list.entries);
@@ -24,7 +24,8 @@ const virtualizer = useVirtualizer(
       count: options.length,
       getScrollElement: () => scrollElement.value ?? null,
       scrollMargin: scrollMargin.value,
-      estimateSize: (index: number) => (options[index]!.option.supportingText ? 64 : 48),
+      // Approximate medium rows until TanStack measures the actual content and density.
+      estimateSize: (index: number) => (options[index]!.option.supportingText ? 62 : 48),
       getItemKey: (index: number) => options[index]!.option.value,
       overscan: 5,
     };
@@ -50,7 +51,8 @@ const vMeasure = {
 </script>
 
 <template>
-  <div class="spacer" :style="{ height: virtualizer.getTotalSize() + 'px' }" role="presentation">
+  <div class="spacer" data-part="options" :style="{ height: virtualizer.getTotalSize() + 'px' }" role="presentation">
+    <!-- Move the contiguous window as a unit so actual row heights determine their spacing. -->
     <div
       v-if="rows.length"
       class="window"
@@ -65,11 +67,11 @@ const vMeasure = {
         role="presentation"
       >
         <SelectItem :index="row.index" :option="entries[row.index]!.option">
-          <template v-if="slots.optionLeading" #leading="slotProps">
-            <slot name="optionLeading" v-bind="slotProps" />
+          <template v-if="slots.leading" #leading="slotProps">
+            <slot name="leading" v-bind="slotProps" />
           </template>
-          <template v-if="slots.optionTrailing" #trailing="slotProps">
-            <slot name="optionTrailing" v-bind="slotProps" />
+          <template v-if="slots.trailing" #trailing="slotProps">
+            <slot name="trailing" v-bind="slotProps" />
           </template>
         </SelectItem>
       </div>

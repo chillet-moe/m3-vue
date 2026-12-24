@@ -29,6 +29,11 @@ provideM3Defaults({ selectDefaults: { showSelectedIcon } });
       label-tooltip
     />
     <label><input id="show-checks" v-model="showSelectedIcon" type="checkbox" />Show selection marks</label>
+    <Combobox label="Windowed" virtual :options="longOptions.slice(0, 30)">
+      <template #optionLeading="{ option }"><span data-marker>{{ option.value }}</span></template>
+      <template #optionTrailing="{ option }"><span data-suffix>{{ option.label }}</span></template>
+    </Combobox>
+    <Select label="Full list" :virtual="false" :options="longOptions" />
     <output id="closed">{{ closed }}</output>
   </main>
 </template>

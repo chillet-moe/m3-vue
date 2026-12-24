@@ -76,7 +76,20 @@ For a subtree, call `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref
 application defaults → `true`. `provideM3Defaults` inherits omitted fields; refs remain reactive and setting
 a preference or prop to `undefined` restores inheritance.
 
-## External virtual lists
+## Virtual lists {#external-virtual-lists}
+
+Select and Combobox automatically virtualize long lists. Pass all options as usual. Only rows near the viewport
+are mounted, so a selected option may have no DOM element. Filtering and keyboard navigation still use all
+matching options. Virtual rows skip the list-wide filtering transition and keep individual selection animations.
+
+Use `virtual` to force virtualization or `:virtual="false"` to render every matching row. The list mounts on open
+and unmounts after the closing animation.
+
+<DemoContainer :src="SelectVirtualSrc"><SelectVirtual /></DemoContainer>
+
+### Custom lists
+
+Providing the `list` slot overrides the built-in renderer, including the `virtual` setting.
 
 The `list` slot replaces only the option rendering. Select retains the Menu surface, scroll container,
 selection, filtering, keyboard navigation, and close lifecycle. Render `SelectItem` with each entry's `option`
@@ -92,22 +105,8 @@ The slot provides:
 - `activeIndex`: the active index in the filtered collection, independent of selection.
 - `setScrollToIndex(callback)`: register a virtualizer scroll callback and unregister with `undefined` on unmount.
 
-Keep the full logical result set in `options`. Do not pass only the mounted window. The virtualizer owns row
-measurement and placement; it should not add a second scroll container or selection state. Virtual rows do not
-use the built-in list's filtering transitions, and remounting a selected row does not replay selection keyframes.
-Use `list` for custom lists with either Select or Combobox. TanStack is used only in this example, not by the library.
-
-<DemoContainer :src="SelectVirtualSrc"><SelectVirtual /></DemoContainer>
-
-<details><summary>Shared virtual-list component</summary>
-
-<<< ../demos/select/VirtualSelectList.vue
-
-<<< ../demos/shared/useVirtualRows.ts
-
-<<< ../demos/shared/virtualRows.css
-
-</details>
+Keep the full logical result set in `options`. A custom virtualizer owns row measurement and placement.
+Reuse the menu scroll container and let Select manage selection.
 
 ## Search results and selected labels
 

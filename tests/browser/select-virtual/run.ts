@@ -32,6 +32,8 @@ try {
   const scrollport = longMenu.locator('[data-part=scrollport]');
   await scrollport.evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
   await longMenu.locator('[aria-posinset="101"]').waitFor();
+  assert.equal(await longMenu.locator('[aria-posinset="1"]').count(), 0, 'rows above the window unmount');
+  assert.equal(await long.getAttribute('aria-activedescendant'), null);
   await scrollport.evaluate((el) => (el.scrollTop = el.scrollHeight));
   const last = longMenu.locator('[aria-posinset="200"]');
   await last.waitFor();
@@ -57,6 +59,31 @@ try {
   );
   await long.press('Escape');
   await longRows.first().waitFor({ state: 'detached' });
+
+  const windowed = page.getByRole('combobox', { name: 'Windowed' });
+  const windowedMenu = page.getByRole('listbox', { name: 'Windowed' });
+  await windowed.click();
+  await windowedMenu.getByRole('option').first().waitFor();
+  assert((await windowedMenu.getByRole('option').count()) < 30, 'virtual forces windowing for short lists');
+  await windowed.press('End');
+  const destination = windowedMenu.locator('[aria-posinset="30"]');
+  await destination.waitFor();
+  assert.equal(await destination.locator('[data-marker]').textContent(), '29');
+  assert.equal(await destination.locator('[data-suffix]').textContent(), 'Option 29');
+  await windowed.fill('no such option');
+  await windowedMenu.locator('[data-part="empty"]').waitFor();
+  assert.equal(await windowed.getAttribute('aria-activedescendant'), null);
+  await windowed.fill('Option 2');
+  const firstMatch = windowedMenu.locator('[aria-posinset="1"]');
+  await firstMatch.waitFor();
+  assert.equal(await firstMatch.getAttribute('aria-setsize'), '11');
+  assert.equal(await windowed.getAttribute('aria-activedescendant'), await firstMatch.getAttribute('id'));
+  await windowed.press('Escape');
+
+  const full = page.getByRole('combobox', { name: 'Full list' });
+  await full.click();
+  assert.equal(await page.getByRole('listbox', { name: 'Full list' }).getByRole('option').count(), 200);
+  await full.press('Escape');
 
   const coffee = page.getByRole('combobox', { name: 'Coffee', exact: true });
   await coffee.click();

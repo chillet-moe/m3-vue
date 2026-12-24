@@ -57,10 +57,10 @@ Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external`
 
 ## Virtual lists and external search
 
-Combobox forwards `list`, `v-model:query`, `filterMode`, and `resolveLabel` to Select. Use the same `SelectItem`
-composition for virtual rows; filtering and navigation operate on the complete logical result set while focus
-stays in the input. See [external virtual lists](./select#external-virtual-lists) and
-[selected label resolution](./select#search-results-and-selected-labels).
+Combobox automatically virtualizes long lists. Use `virtual` to force virtualization or `:virtual="false"`
+to keep every match mounted while open. Filtering and keyboard navigation use the full result set while
+focus stays in the input. See [virtual lists and custom rendering](./select#external-virtual-lists) and
+[external search and selected labels](./select#search-results-and-selected-labels).
 
 ## Examples
 

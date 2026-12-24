@@ -101,6 +101,7 @@
   },
   "dependencies": {
     "@chillet/material-color-utilities": "^0.4.0",
+    "@tanstack/vue-virtual": "^3.14.0",
     "@vueuse/core": "^15.1.0",
     "vue": "^3.5.47"
   },
@@ -108,7 +109,6 @@
     "@chillet/postcss-custom-mixins": "^0.3.0",
     "@chillet/vue-scope-boundary": "^0.2.0",
     "@emnapi/core": "^1.11.3",
-    "@tanstack/vue-virtual": "^3.14.0",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vitest/coverage-v8": "catalog:",
@@ -131,13 +131,11 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "unplugin-vue-components": "^32.1.0",
-    "virtua": "0.56.1",
     "vite": "catalog:",
     "vitepress": "2.0.0-alpha.21",
     "vitest": "catalog:",
     "vue-component-meta": "^3.4.2",
     "vue-tsc": "^3.4.2",
-    "vue-virtual-scroller": "3.0.5",
     "wrangler": "^4.173.1"
   },
   "peerDependencies": {

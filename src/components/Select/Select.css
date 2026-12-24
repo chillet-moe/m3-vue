@@ -63,19 +63,6 @@
     transform: rotate(180deg);
   }
 
-  .m3-select-placeholder {
-    block-size: var(--md-menus-menu-item-height, var(--_row-height));
-  }
-
-  .m3-select-placeholder[data-supporting] {
-    min-block-size: var(--md-menus-menu-item-height, var(--_row-height));
-    block-size: calc(
-      var(--md-menus-menu-item-top-space, var(--_row-padding)) + var(--_menus-menu-item-label-text-line-height) +
-        var(--_menus-menu-item-supporting-gap) + var(--_menus-menu-item-supporting-text-line-height) +
-        var(--md-menus-menu-item-bottom-space, var(--_row-padding))
-    );
-  }
-
   .m3-select-menu .m3-menu-container {
     min-inline-size: 100%;
     max-inline-size: none;

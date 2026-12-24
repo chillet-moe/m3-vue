@@ -53,7 +53,7 @@ Combobox 封装了 Select，并共享其 `select` scope。详见 [Select Anatomy
 
 ## 虚拟列表与外部搜索
 
-Combobox 会将 `list`、`v-model:query`、`filterMode` 和 `resolveLabel` 转发给 Select。虚拟行使用相同的 `SelectItem`；筛选和导航针对完整逻辑结果集进行，焦点仍保留在输入框中。详见[外部虚拟列表](./select#外部虚拟列表)和[搜索结果与选中标签](./select#搜索结果与选中标签)。
+Combobox 会自动对长列表使用虚拟滚动。使用 `virtual` 强制启用虚拟滚动，或用 `:virtual="false"` 在打开时挂载所有匹配项。筛选和键盘导航使用完整结果集，焦点仍保留在输入框中。详见[虚拟列表与自定义渲染](./select#外部虚拟列表)和[外部搜索与选中标签](./select#搜索结果与选中标签)。
 
 ## 示例
 

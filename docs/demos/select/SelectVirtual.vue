@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 import { Select, type SelectModelValue } from '@/components/Select';
 import { Combobox } from '@/components/Combobox';
-import VirtualSelectList from './VirtualSelectList.vue';
 
 const options = Array.from({ length: 10000 }, (_, index) => ({
   value: index,
@@ -17,12 +16,8 @@ const multiple = ref<SelectModelValue>([1, 500]);
 
 <template>
   <div class="virtual-select-demo">
-    <Select v-model="single" label="Layer" :options="options" clearable>
-      <template #list="list"><VirtualSelectList :list="list" /></template>
-    </Select>
-    <Combobox v-model="multiple" label="Find layers" :options="options" multiple clearable>
-      <template #list="list"><VirtualSelectList :list="list" /></template>
-    </Combobox>
+    <Select v-model="single" label="Layer" :options="options" clearable />
+    <Combobox v-model="multiple" label="Find layers" :options="options" multiple clearable />
   </div>
 </template>
 

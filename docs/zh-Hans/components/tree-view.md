@@ -65,7 +65,7 @@ const props = ref({});
 
 <<< @/demos/tree-view/TreeVirtualRows.vue
 
-此示例使用应用中的 TanStack Virtual 实例呈现 10,000 个文件。TanStack 仅作为文档示例依赖；组件库不会导入它，也不负责滚动容器。
+此示例使用应用中的 TanStack Virtual 实例呈现 10,000 个文件。应用负责滚动容器，并向 TreeView 提供虚拟行。
 
 - 呈现 `tree.visibleItems.value` 的窗口，并以 `entry.node.value` 作为 key。`tree.visibleIndexes.value` 会将节点值映射到行索引。
 - 使用 `focusRequest(value)` 将对应索引滚动到视口中。此同步通知会在库聚焦该行之前运行；如果行尚未挂载，则会在 Vue 下一次渲染后聚焦。无头用法则使用 `onFocusRequest`。将焦点索引保留在 TanStack 的 `rangeExtractor` 中，避免手动滚动时卸载活动行及其尾随控件。

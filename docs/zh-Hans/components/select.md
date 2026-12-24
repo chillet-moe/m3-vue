@@ -66,7 +66,17 @@ Select 提供锚定菜单以供选择一个或多个选项，并支持可选图�
 
 如需设置应用级默认值，可使用 `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`。如需设置子树默认值，可在 setup 中调用 `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })`。也可直接使用公开的 `selectContextKey` 提供默认值。优先级为：实例 prop → 子树默认值 → 应用默认值 → `true`。`provideM3Defaults` 会继承未指定的字段；ref 保持响应性，将偏好值或 prop 设为 `undefined` 即可恢复继承。
 
-## 外部虚拟列表
+## 虚拟列表 {#外部虚拟列表}
+
+Select 和 Combobox 会自动对长列表使用虚拟滚动。照常传入所有选项即可。只有视口附近的行会挂载，因此已选选项可能没有对应的 DOM 元素。筛选和键盘导航仍使用所有匹配选项。虚拟行会跳过列表整体的筛选过渡，并保留各行的选中动画。
+
+使用 `virtual` 强制启用虚拟滚动，或用 `:virtual="false"` 渲染所有匹配行。列表在打开时挂载，在关闭动画结束后卸载。
+
+<DemoContainer :src="SelectVirtualSrc"><SelectVirtual /></DemoContainer>
+
+### 自定义列表
+
+提供 `list` 插槽会覆盖内置渲染器，包括 `virtual` 设置。
 
 `list` 插槽只替换选项的呈现方式。Select 仍负责菜单界面、滚动容器、选择、筛选、键盘导航和关闭生命周期。使用每个条目的 `option` 及其在**筛选结果中的索引**渲染 `SelectItem`，并以 `option.value` 作为 key。选项值必须唯一且稳定。`SelectItem` 与内置列表使用相同的 MenuItem 呈现方式，包括图标、选中动效和首尾选项的形状。其 `default`、`leading` 和 `trailing` 插槽会接收 `{ option, selected }`。
 
@@ -78,19 +88,7 @@ Select 提供锚定菜单以供选择一个或多个选项，并支持可选图�
 - `activeIndex`：筛选结果集合中的活动索引，独立于选中状态。
 - `setScrollToIndex(callback)`：注册虚拟器滚动回调；卸载时传入 `undefined` 注销。
 
-请在 `options` 中保留完整逻辑结果集，不要只传入当前挂载窗口。虚拟列表负责测量行高和定位，不应额外创建滚动容器或维护选择状态。虚拟行不会使用内置列表的筛选过渡效果；重新挂载已选行也不会重播选中动画。Select 和 Combobox 的自定义列表均可使用 `list`。TanStack 仅用于本示例，并非组件库依赖。
-
-<DemoContainer :src="SelectVirtualSrc"><SelectVirtual /></DemoContainer>
-
-<details><summary>共享虚拟列表组件</summary>
-
-<<< ../../demos/select/VirtualSelectList.vue
-
-<<< ../../demos/shared/useVirtualRows.ts
-
-<<< ../../demos/shared/virtualRows.css
-
-</details>
+请在 `options` 中保留完整逻辑结果集。自定义虚拟列表负责测量行和定位。复用菜单的滚动容器，并由 Select 管理选择。
 
 ## 搜索结果与选中标签
 

@@ -65,7 +65,7 @@ The application owns requests, caches, cancellation, and errors. Observe the exp
 
 <<< @/demos/tree-view/TreeVirtualRows.vue
 
-This example uses the application's TanStack Virtual instance to render 10,000 files. TanStack is only a documentation/example dependency; the component library neither imports it nor owns the scroll container.
+This example uses the application's TanStack Virtual instance to render 10,000 files. The application owns the scroll container and supplies the virtual rows to TreeView.
 
 The integration has three responsibilities:
 

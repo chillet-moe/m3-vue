@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, useSlots, shallowRef, toValue } from 'vue';
-import { rowSizeContextKey } from '@/styles/rowSize';
+import { computed, inject, useSlots } from 'vue';
 import MenuItem from '@/components/Menu/MenuItem.vue';
 import Icon from '@/components/Icon/Icon.vue';
 import type { SelectOption } from './Select.vue';
@@ -15,25 +14,6 @@ export type SelectItemProps = {
 const { option, index } = defineProps<SelectItemProps>();
 const context = inject(selectItemContextKey);
 if (!context) throw new Error('SelectItem must be rendered inside Select or Combobox.');
-const rowSize = inject(rowSizeContextKey, undefined);
-const { reveal: vReveal, activeIndex, externalWindow } = context;
-const revealed = shallowRef(false);
-function reveal() {
-  revealed.value = true;
-}
-
-// A 24rem menu holds up to 16 dense rows. Mount the first page and keyboard
-// destination synchronously, then keep each row once it approaches the scrollport.
-const pageRows = 16;
-const visible = computed<boolean>(
-  (previous) =>
-    previous ||
-    externalWindow.value ||
-    revealed.value ||
-    index < pageRows ||
-    Math.abs(activeIndex.value - index) < pageRows,
-);
-
 const slots = useSlots();
 const showSelectedIcon = context.showSelectedIcon;
 const selected = computed(() => context.isOptionSelected(option));
@@ -49,16 +29,7 @@ defineSlots<{
 </script>
 
 <template>
-  <div
-    v-if="!visible"
-    v-reveal="reveal"
-    :data-size="toValue(rowSize)"
-    class="m3-row-size m3-select-placeholder"
-    :data-supporting="option.supportingText ? '' : undefined"
-    aria-hidden="true"
-  />
   <MenuItem
-    v-else
     :key="option.value"
     v-bind="optionProps()"
     role="option"
