@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref, useSlots, watch } from 'vue';
+import { computed, inject, useSlots } from 'vue';
 import MenuItem from '@/components/Menu/MenuItem.vue';
 import Icon from '@/components/Icon/Icon.vue';
 import type { SelectOption } from './Select.vue';
@@ -21,14 +21,6 @@ const optionProps = context.useOptionProps(
   () => index,
   () => option,
 );
-// A recycled/just-mounted virtual row is already selected; only a subsequent
-// selection change should run MenuItem's selection keyframes.
-const animateSelection = ref(!context.customList);
-if (context.customList) {
-  watch([() => option.value, selected], ([value], [previousValue]) => {
-    animateSelection.value = value === previousValue;
-  });
-}
 defineSlots<{
   default(props: { option: SelectOption; selected: boolean }): any;
   leading(props: { option: SelectOption; selected: boolean }): any;
@@ -38,6 +30,7 @@ defineSlots<{
 
 <template>
   <MenuItem
+    :key="option.value"
     v-bind="optionProps()"
     role="option"
     :tabindex="-1"
@@ -47,7 +40,6 @@ defineSlots<{
     data-part="option"
     :data-has-option-leading="option.leadingIcon || slots.leading ? 'true' : undefined"
     :data-show-selected-icon="showSelectedIcon ? 'true' : undefined"
-    :data-selection-motion="animateSelection ? undefined : 'none'"
     :disabled="option.disabled"
     :label="option.label"
     :selected="selected"

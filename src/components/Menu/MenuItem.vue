@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vActivationMotion } from '@/internal/activationMotion';
 import { vFocusRing } from '@/directives/FocusRing';
 import { useShape, type M3Shape } from '@/styles/shape';
 import { provideRowSize, type RowSize } from '@/styles/rowSize';
@@ -179,6 +180,7 @@ const shape = useShape(() => shapeProp);
     :aria-disabled="link.ariaDisabled"
     :tabindex="link.tabIndex"
     :type="link.type"
+    v-activation-motion="[slotProps.selected, selectionValue]"
     :data-selected="slotProps.selected ? 'true' : undefined"
     :data-menu-owner="menuItemOwner?.id"
     :data-close-on-select="closeOnSelect ? undefined : 'false'"

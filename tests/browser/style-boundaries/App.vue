@@ -10,6 +10,8 @@ import {
   ListItem,
   Menu,
   MenuDivider,
+  NavigationRail,
+  NavigationRailItem,
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -21,6 +23,7 @@ import {
 } from '@/index';
 
 const options = [{ label: 'Option', value: 'one' }];
+const selected = ref(true);
 const cardSubmissions = ref(0);
 const skeletonSubmissions = ref(0);
 </script>
@@ -70,6 +73,10 @@ const skeletonSubmissions = ref(0);
     <span>Selection content</span>
   </SelectionGroup>
   <ButtonGroup data-testid="button-group"><Button>Action</Button></ButtonGroup>
+  <NavigationRail :state="selected ? 'expanded' : 'collapsed'">
+    <NavigationRailItem data-testid="rail-item" icon="home" label="Home" />
+  </NavigationRail>
+  <Chip v-model="selected" data-testid="selected-chip">Selected</Chip>
   <ChipGroup data-testid="chip-group"><Chip>Filter</Chip></ChipGroup>
 
   <form @submit.prevent="cardSubmissions++">

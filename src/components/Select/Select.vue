@@ -299,7 +299,6 @@ provide(selectItemContextKey, {
   showSelectedIcon,
   useOptionProps: select.useOptionProps,
   isOptionSelected: select.isOptionSelected,
-  customList: Boolean(slots.list),
 });
 
 const textFieldPlaceholder = computed(() => {

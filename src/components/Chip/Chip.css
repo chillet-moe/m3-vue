@@ -1391,7 +1391,6 @@
     --_chip-leading-icon-color: var(--md-chip-leading-icon-color, var(--_chip-selected-leading-color));
     --_chip-trailing-icon-color: var(--md-chip-trailing-icon-color, var(--_chip-selected-trailing-color));
     --md-state-layer-color: var(--_chip-selected-hover-state-layer-color);
-    animation: m3-chip-select 280ms var(--md-timing-function-fast-spatial);
   }
 
   .m3-chip[data-selected='true'][data-elevated='true'][data-variant='filter'] {
@@ -1599,12 +1598,18 @@
     opacity: var(--_chip-avatar-disabled-opacity, 0.38);
   }
 
-  .m3-chip[data-selected='true']:is([data-variant='filter'], [data-variant='input']) .m3-chip-leading {
-    animation: m3-chip-leading-select 220ms var(--md-timing-function-fast-spatial);
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .m3-chip[data-activating]:is([data-variant='filter'], [data-variant='input']) {
+      animation: m3-chip-select 280ms var(--md-timing-function-fast-spatial);
+    }
 
-  .m3-chip[data-selected='true'][data-variant='filter'][data-leading-source='selected-icon'] .m3-chip-content {
-    animation: m3-chip-content-select 220ms var(--md-timing-function-fast-spatial);
+    .m3-chip[data-activating]:is([data-variant='filter'], [data-variant='input']) .m3-chip-leading {
+      animation: m3-chip-leading-select 220ms var(--md-timing-function-fast-spatial);
+    }
+
+    .m3-chip[data-activating][data-variant='filter'][data-leading-source='selected-icon'] .m3-chip-content {
+      animation: m3-chip-content-select 220ms var(--md-timing-function-fast-spatial);
+    }
   }
 
   @keyframes m3-chip-select {
@@ -1692,7 +1697,6 @@
     .m3-chip-leading,
     .m3-chip-trailing {
       transition-duration: 0ms;
-      animation-duration: 0ms;
     }
   }
 }

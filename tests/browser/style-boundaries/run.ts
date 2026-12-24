@@ -19,9 +19,47 @@ function readStyle(locator: Locator, properties: string[], pseudo?: string) {
 
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome-stable' });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.addInitScript('window.__name = (fn) => fn');
   await openFixture(page, new URL('/tests/browser/style-boundaries/', server.resolvedUrls!.local[0]).href);
+  const railLabel = page.getByTestId('rail-item').locator('[data-part="label"]:not([aria-hidden])');
+  const railMotion = () => railLabel.evaluate((el) => getComputedStyle(el).animationName);
+  assert.equal(await railMotion(), 'none');
+  const chip = page.getByTestId('selected-chip');
+  const chipMotion = () =>
+    chip.evaluate((el) =>
+      [el, el.querySelector('[data-part="leading"]')!, el.querySelector('[data-part="content"]')!].map(
+        (part) => getComputedStyle(part).animationName,
+      ),
+    );
+  assert.deepEqual(await chipMotion(), ['none', 'none', 'none']);
+  await chip.click();
+  await chip.press('Space');
+  assert.equal(await railMotion(), 'm3-navigation-rail-item-expanded-label-in');
+  assert.equal(
+    await railLabel.evaluate((el) => {
+      const fade = el.getAnimations().find((animation) => animation instanceof CSSAnimation)!;
+      return (fade.effect as KeyframeEffect).getKeyframes()[0]!.opacity;
+    }),
+    '0',
+  );
+  assert.deepEqual(await chipMotion(), ['m3-chip-select', 'm3-chip-leading-select', 'm3-chip-content-select']);
+  const hiddenDisplay = await chip.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished));
+    el.style.display = 'none';
+    const display = getComputedStyle(el).display;
+    el.style.removeProperty('display');
+    return display;
+  });
+  assert.equal(hiddenDisplay, 'none');
+  assert.deepEqual(await chipMotion(), ['none', 'none', 'none']);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await chip.click();
+  await chip.press('Space');
+  assert.equal(await railLabel.evaluate((el) => getComputedStyle(el).animationDelay), '0s');
+  assert.equal(await chip.evaluate((el) => getComputedStyle(el).animationDuration), '0s');
+
   const inside = page.getByTestId('inside');
   const outside = page.getByTestId('outside');
 

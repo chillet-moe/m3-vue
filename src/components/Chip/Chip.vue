@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vActivationMotion } from '@/internal/activationMotion';
 import { vFocusRing } from '@/directives/FocusRing';
 import { useShape, type M3Shape } from '@/styles/shape';
 import { vStateLayer } from '@/components/StateLayer/state-layer';
@@ -114,6 +115,7 @@ const shape = useShape(() => props.shape);
     :data-shape="shape"
     :data-size="size"
     :data-variant="variant"
+    v-activation-motion="[isSelected, props.value]"
     :data-selected="isSelected ? 'true' : 'false'"
     :data-elevated="elevated ? 'true' : 'false'"
     :data-with-trailing="hasTrailing ? 'true' : 'false'"

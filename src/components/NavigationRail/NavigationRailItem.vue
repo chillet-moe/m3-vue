@@ -4,6 +4,7 @@ import { useShape, type M3Shape } from '@/styles/shape';
 import { provideRowSize, type RowSize } from '@/styles/rowSize';
 import { vStateLayer } from '@/components/StateLayer/state-layer';
 import { Icon } from '@/components/Icon';
+import { vActivationMotion } from '@/internal/activationMotion';
 import { useNavigationItem } from '@/composables/useNavigationItem';
 import { computed, inject } from 'vue';
 import { navigationRailContextKey } from './NavigationRailContext';
@@ -123,6 +124,7 @@ const shape = useShape(() => props.shape);
 
       <span
         v-if="props.label || slots.default"
+        v-activation-motion="[isExpanded, props.value]"
         class="m3-navigation-rail-item-label m3-navigation-rail-item-label-expanded m3-text-morph"
         data-part="label"
         :aria-hidden="isExpanded ? undefined : 'true'"

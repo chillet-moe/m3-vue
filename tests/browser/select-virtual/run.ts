@@ -77,6 +77,7 @@ try {
   assert(coffeeDescendant);
   await listbox.locator(`[id="${coffeeDescendant}"] > .m3-focus-ring:popover-open`).waitFor();
   assert.equal(await rows.nth(0).getAttribute('aria-selected'), 'true');
+  assert.equal(await rows.first().evaluate((el) => getComputedStyle(el, '::before').animationName), 'none');
   await coffee.press('Enter');
   assert.equal(await rows.nth(1).getAttribute('aria-selected'), 'true');
   const animation = await rows.nth(1).evaluate((el) => ({

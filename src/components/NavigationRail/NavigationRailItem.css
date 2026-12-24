@@ -290,7 +290,6 @@
     overflow-wrap: normal;
     text-align: start;
     white-space: nowrap;
-    animation: none;
   }
 
   .m3-navigation-rail-item-label-collapsed {
@@ -330,11 +329,9 @@
   .m3-navigation-rail-item[data-state='expanded'] .m3-navigation-rail-item-label-expanded {
     flex: 1 1 auto;
     inline-size: auto;
-    opacity: 0;
+    opacity: 1;
     overflow: visible;
     text-align: start;
-    animation: m3-navigation-rail-item-expanded-label-in var(--md-duration-fast) var(--md-timing-function-fast) 120ms
-      forwards;
   }
 
   .m3-navigation-rail-item[data-state='expanded'] .m3-navigation-rail-item-label-collapsed {
@@ -357,9 +354,16 @@
     opacity: var(--_navigation-rail-item-disabled-opacity);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .m3-navigation-rail-item-label-expanded[data-activating] {
+      animation: m3-navigation-rail-item-expanded-label-in var(--md-duration-fast) var(--md-timing-function-fast) 120ms
+        backwards;
+    }
+  }
+
   @keyframes m3-navigation-rail-item-expanded-label-in {
-    to {
-      opacity: 1;
+    from {
+      opacity: 0;
     }
   }
 
@@ -370,11 +374,6 @@
     .m3-navigation-rail-item-icon,
     .m3-navigation-rail-item-label {
       transition-duration: 0ms;
-    }
-
-    .m3-navigation-rail-item-label-expanded {
-      animation-delay: 0ms;
-      animation-duration: 0ms;
     }
   }
 }
