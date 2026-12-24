@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { installPopoverPolyfill } from '../../../tests/unit/popover';
 import { describe, expect, it } from 'vitest';
 import { createApp, defineComponent, h, nextTick, ref } from 'vue';
 import { M3VuePlugin } from '@/plugin';
@@ -12,6 +13,7 @@ import type { SelectListSlot } from '@/composables/selectTypes';
 const options = [{ value: 'a', label: 'Alpha' }];
 
 describe('Select checkmark defaults', () => {
+  installPopoverPolyfill();
   it.each(['plugin', 'context'] as const)(
     'inherits reactive %s, subtree and instance defaults for all list compositions',
     async (mode) => {
@@ -23,11 +25,11 @@ describe('Select checkmark defaults', () => {
           provideM3Defaults({ selectDefaults: { showSelectedIcon: subtree } });
           return () =>
             h('section', { id: 'subtree' }, [
-              h(Select, { options, modelValue: 'a', showSelectedIcon: instance.value }),
-              h(Combobox, { options, modelValue: 'a', showSelectedIcon: instance.value }),
+              h(Select, { open: true, options, modelValue: 'a', showSelectedIcon: instance.value }),
+              h(Combobox, { open: true, options, modelValue: 'a', showSelectedIcon: instance.value }),
               h(
                 Select,
-                { options, modelValue: 'a', showSelectedIcon: instance.value },
+                { open: true, options, modelValue: 'a', showSelectedIcon: instance.value },
                 {
                   list: (list: SelectListSlot) =>
                     list.entries.map(({ option }, index) => h(SelectItem, { key: option.value, option, index })),
@@ -37,7 +39,11 @@ describe('Select checkmark defaults', () => {
         },
       });
       const app = createApp(() =>
-        h('main', [h(Select, { options, modelValue: 'a' }), h(Combobox, { options, modelValue: 'a' }), h(Subtree)]),
+        h('main', [
+          h(Select, { open: true, options, modelValue: 'a' }),
+          h(Combobox, { open: true, options, modelValue: 'a' }),
+          h(Subtree),
+        ]),
       );
       if (mode === 'plugin') app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: application } });
       else app.provide(selectContextKey, { showSelectedIcon: application });
@@ -79,10 +85,15 @@ describe('Select checkmark defaults', () => {
     const container = document.createElement('div');
     const app = createApp(() =>
       h('main', [
-        h(Select, { options: [{ ...options[0]!, leadingIcon: 'coffee' }], modelValue: 'a', showSelectedIcon: false }),
+        h(Select, {
+          open: true,
+          options: [{ ...options[0]!, leadingIcon: 'coffee' }],
+          modelValue: 'a',
+          showSelectedIcon: false,
+        }),
         h(
           Combobox,
-          { options, modelValue: ['a'], multiple: true, showSelectedIcon: false },
+          { open: true, options, modelValue: ['a'], multiple: true, showSelectedIcon: false },
           { optionLeading: () => h('span', 'Custom leading') },
         ),
       ]),

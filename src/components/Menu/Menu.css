@@ -131,6 +131,7 @@
       --md-menus-menu-item-label-text-weight,
       var(--md-sys-typescale-label-large-weight)
     );
+    --_menus-menu-item-supporting-gap: 0.125rem;
     --_menus-menu-item-supporting-text-font: var(
       --md-menus-menu-item-supporting-text-font,
       var(--md-sys-typescale-body-small-font)

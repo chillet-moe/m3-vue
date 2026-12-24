@@ -184,9 +184,11 @@ describe('Select', () => {
     await nextTick();
 
     const menu = container.querySelector<HTMLElement>('[role="listbox"]');
-    const menuItems = container.querySelectorAll<HTMLButtonElement>('button[role="option"]');
-
+    expect(getCurrentMenuItems(container)).toHaveLength(0);
     expect(getSelectInput(container)?.value).toBe('');
+    container.querySelector<HTMLElement>('.m3-select-trigger')!.click();
+    await nextTick();
+    const menuItems = getCurrentMenuItems(container);
 
     menuItems[1]?.click();
     await nextTick();
@@ -219,12 +221,12 @@ describe('Select', () => {
 
     const trigger = container.querySelector<HTMLElement>('.m3-select-trigger');
     const menu = container.querySelector<HTMLElement>('[role="listbox"]');
-    const items = getCurrentMenuItems(container);
 
     trigger?.dispatchEvent(createMousePointerEvent('pointerdown', 10, 10));
     document.dispatchEvent(createMousePointerEvent('pointermove', 20, 20));
     expect(isPopoverOpen(menu)).toBe(true);
-    items[1]?.dispatchEvent(createMousePointerEvent('pointerup', 30, 30));
+    await nextTick();
+    getCurrentMenuItems(container)[1]!.dispatchEvent(createMousePointerEvent('pointerup', 30, 30));
     await nextTick();
 
     expect(value.value).toBe('pour-over');
@@ -705,6 +707,9 @@ describe('Select', () => {
     await nextTick();
 
     expect(onClosed).toHaveBeenCalledOnce();
+    expect(getCurrentMenuItems(container)).toHaveLength(0);
+    trigger?.click();
+    await nextTick();
     expect(getCurrentMenuItems(container)).toHaveLength(stateOptions.length);
 
     app.unmount();

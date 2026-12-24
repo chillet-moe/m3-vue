@@ -240,6 +240,8 @@ const isDisabled = () => props.disabled || textFieldRef.value?.el?.matches(':dis
 // An empty query can also be an intentional edit (for example, deleting the selected label).
 const hasEditedFilter = ref(false);
 const closingFilter = ref<string>();
+// Keep the current results mounted until the popover finishes its exit.
+const renderList = ref(open.value);
 const queryFromClosingMenu = computed(() => closingFilter.value !== undefined && query.value === closingFilter.value);
 const filterQuery = computed({
   get() {
@@ -253,6 +255,7 @@ const filterQuery = computed({
 });
 
 watch([open, queryFromClosingMenu], ([isOpen, hasClosingQuery], [wasOpen]) => {
+  if (isOpen) renderList.value = true;
   if (wasOpen && !isOpen) {
     closingFilter.value = !props.multiple && hasEditedFilter.value ? query.value : undefined;
     hasEditedFilter.value = false;
@@ -295,7 +298,37 @@ watch(missingSelection, (missing) => {
   if (!missing) validationMessage.value = '';
 });
 
+// A custom virtualizer already decides which rows to mount and measure.
+const externalWindow = ref(false);
+const setScrollToIndex: SelectListSlot['setScrollToIndex'] = (callback) => {
+  externalWindow.value = !!callback;
+  select.list.value.setScrollToIndex(callback);
+};
+
+const pendingRows = new Map<Element, () => void>();
+let observer: IntersectionObserver | undefined;
+
 provide(selectItemContextKey, {
+  externalWindow,
+  activeIndex: select.activeIndex,
+  reveal: {
+    mounted(row, { value }) {
+      observer ??= new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) pendingRows.get(entry.target)?.();
+          }
+        },
+        { root: containerRef.value?.scrollElement, rootMargin: '384px 0px' },
+      );
+      pendingRows.set(row, value);
+      observer.observe(row);
+    },
+    beforeUnmount(row) {
+      observer?.unobserve(row);
+      pendingRows.delete(row);
+    },
+  },
   showSelectedIcon,
   useOptionProps: select.useOptionProps,
   isOptionSelected: select.isOptionSelected,
@@ -310,6 +343,7 @@ const textFieldPlaceholder = computed(() => {
 });
 
 function handleMenuClosed() {
+  renderList.value = false;
   closingFilter.value = undefined;
   select.handleMenuClosed();
 }
@@ -434,6 +468,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  observer?.disconnect();
   releaseAnchorName?.();
   cleanupPressDrag?.();
 });
@@ -570,7 +605,7 @@ provideShape(() => props.shape);
       @closed="handleMenuClosed"
     >
       <MenuContainer ref="containerRef" scrollable>
-        <slot name="list" v-bind="select.list.value">
+        <slot v-if="renderList" name="list" v-bind="select.list.value" :setScrollToIndex="setScrollToIndex">
           <!-- Local edits still update the transition group when the results are equivalent. -->
           <TransitionGroup
             v-memo="[

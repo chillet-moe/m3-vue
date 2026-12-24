@@ -22,6 +22,42 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await openFixture(page, new URL('/tests/browser/select-virtual/', server.resolvedUrls!.local[0]).href);
+  const long = page.getByRole('combobox', { name: 'Long list' });
+  const longMenu = page.locator(`[id="${await long.getAttribute('aria-controls')}"]`);
+  const longRows = longMenu.locator('[role=option]');
+  assert.equal(await longRows.count(), 0);
+  await long.click();
+  await longRows.first().waitFor();
+  assert((await longRows.count()) < 200);
+  const scrollport = longMenu.locator('[data-part=scrollport]');
+  await scrollport.evaluate((el) => (el.scrollTop = el.scrollHeight / 2));
+  await longMenu.locator('[aria-posinset="101"]').waitFor();
+  await scrollport.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const last = longMenu.locator('[aria-posinset="200"]');
+  await last.waitFor();
+  assert(
+    await scrollport.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop <= 1),
+    'Revealing supporting text must keep the list at the bottom',
+  );
+  await long.press('Escape');
+  await longRows.first().waitFor({ state: 'detached' });
+
+  await long.click();
+  await longRows.first().waitFor();
+  assert.equal(await last.count(), 0);
+  await long.press('End');
+  await last.waitFor();
+  assert.equal(await long.getAttribute('aria-activedescendant'), await last.getAttribute('id'));
+  assert(
+    await last.evaluate((el) => {
+      const viewport = el.closest('[data-part=scrollport]')!.getBoundingClientRect();
+      const bounds = el.getBoundingClientRect();
+      return bounds.top >= viewport.top && bounds.bottom <= viewport.bottom + 1;
+    }),
+  );
+  await long.press('Escape');
+  await longRows.first().waitFor({ state: 'detached' });
+
   const coffee = page.getByRole('combobox', { name: 'Coffee', exact: true });
   await coffee.click();
   // Sample actual rendering across frames, including the opening transform and scroll geometry.

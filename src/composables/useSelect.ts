@@ -169,7 +169,9 @@ export function useSelect(opts: UseSelectOptions) {
         break;
       }
     }
-    revealActive();
+    // An external virtualizer needs the destination now. Ordinary rows may mount in this update.
+    if (scrollToIndex) revealActive();
+    else void nextTick(revealActive);
   }
   function handleFilterKeydown(event: KeyboardEvent) {
     if (opts.disabled() || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;

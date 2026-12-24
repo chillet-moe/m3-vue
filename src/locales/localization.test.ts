@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { installPopoverPolyfill } from '../../tests/unit/popover';
 import { createApp, defineComponent, h, nextTick, shallowRef } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import DatePicker from '@/components/DatePicker/DatePicker.vue';
@@ -64,6 +65,7 @@ describe('localization', () => {
   });
 
   it('localizes picker, text field, and select accessibility text and keeps explicit props', async () => {
+    installPopoverPolyfill();
     const locale = shallowRef<M3LocaleDefinition>(zhHans);
     const Root = defineComponent({
       setup() {
@@ -91,6 +93,7 @@ describe('localization', () => {
               label: '生日',
             }),
             h(Select, {
+              open: true,
               modelValue: undefined,
               options: [],
               filterable: true,
