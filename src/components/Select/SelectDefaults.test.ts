@@ -5,7 +5,8 @@ import { M3VuePlugin } from '@/plugin';
 import Combobox from '@/components/Combobox/Combobox.vue';
 import Select from './Select.vue';
 import SelectItem from './SelectItem.vue';
-import { provideSelectDefaults, selectContextKey } from './SelectContext';
+import { provideM3Defaults } from '@/defaults';
+import { selectContextKey } from './SelectContext';
 import type { SelectListSlot } from '@/composables/selectTypes';
 
 const options = [{ value: 'a', label: 'Alpha' }];
@@ -19,7 +20,7 @@ describe('Select checkmark defaults', () => {
       const instance = ref<boolean | undefined>();
       const Subtree = defineComponent({
         setup() {
-          provideSelectDefaults({ showSelectedIcon: subtree });
+          provideM3Defaults({ selectDefaults: { showSelectedIcon: subtree } });
           return () =>
             h('section', { id: 'subtree' }, [
               h(Select, { options, modelValue: 'a', showSelectedIcon: instance.value }),

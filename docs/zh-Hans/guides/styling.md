@@ -79,20 +79,24 @@ app.use(M3VuePlugin, {
 | `datePickerDefaults`、`timePickerDefaults` | 日期与时间选择器偏好                                                                     |
 | `snackbarDefaults`                         | 程序化 [Snackbar](../components/snackbar) 偏好                                           |
 
-对于一个子树，可使用现有 defaults helper。未指定的字段会继承，值也可使用 ref 或 computed：
+在祖先组件的 setup 中调用 `provideM3Defaults`，为子树设置默认值。`M3DefaultsOptions` 与插件共用预设、样式和组件默认值选项，不含语言、Snackbar 和指令配置。预设只为子树提供组件默认值，预设入口导入的 CSS 仍在全局生效。
+
+未指定的字段继承上层配置。使用 ref 或 computed 可响应式更新默认值。
 
 ```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { provideButtonDefaults, provideSliderDefaults } from '@chillet/m3-vue';
+import { provideM3Defaults } from '@chillet/m3-vue';
 
 const compact = ref(true);
-provideButtonDefaults({ size: computed(() => (compact.value ? 'small' : undefined)) });
-provideSliderDefaults({ wheel: false });
+provideM3Defaults({
+  buttonDefaults: { size: computed(() => (compact.value ? 'small' : undefined)) },
+  sliderDefaults: { wheel: false },
+});
 </script>
 ```
 
-直接调用 `provide(contextKey, value)` 会替换整个上下文对象。若要保留未指定字段，请使用 defaults helper。
+直接调用 `provide(contextKey, value)` 会替换整个上下文对象。若要保留未指定字段，请使用 `provideM3Defaults`。
 
 ### 行尺寸 {#row-sizes}
 
@@ -108,15 +112,15 @@ CommandPalette 结果、Menu、TreeView、NavigationDrawer 和 NavigationRail �
 
 以上是在密度为 `0`、根字号为 16px 时的参考高度。仅更改行尺寸不会改变文字或图标尺寸；排版和密度仍会影响各自对应的尺寸。多行内容和附加控件可能使行高增加。折叠状态的 NavigationRail 也会为堆叠显示的图标和标签预留空间。
 
-可在插件中设置 `rowSize` 作为应用默认值，也可在某个区域的现有祖先中使用 `provideRowSize`：
+可在插件中设置 `rowSize` 作为应用默认值，也可在某个区域的现有祖先中使用 `provideM3Defaults`：
 
 ```ts
-import { provideRowSize } from '@chillet/m3-vue';
+import { provideM3Defaults } from '@chillet/m3-vue';
 
-provideRowSize('extra-small');
+provideM3Defaults({ rowSize: 'extra-small' });
 ```
 
-该 helper 也接受 ref 或 getter。容器的 `size` 会覆盖继承值；`MenuItem`、`TreeItem`、`NavigationDrawerItem`、`NavigationDrawerSection` 或 `NavigationRailItem` 可以单独覆盖自身尺寸。子菜单继承其菜单的尺寸；`MenuSubMenu.size` 可为其触发项和内容设置不同尺寸。省略 `size` 或将其设为 `undefined` 时会继承。
+`rowSize` 也接受 ref 或 getter。容器的 `size` 会覆盖继承值；`MenuItem`、`TreeItem`、`NavigationDrawerItem`、`NavigationDrawerSection` 或 `NavigationRailItem` 可以单独覆盖自身尺寸。子菜单继承其菜单的尺寸；`MenuSubMenu.size` 可为其触发项和内容设置不同尺寸。省略 `size` 或将其设为 `undefined` 时会继承。
 
 请先选择行尺寸，再使用 `--md-density` 微调垂直留白。自定义面板的 **Components → Row size** 控件与 **Code** 预览使用相同的应用选项。
 
@@ -280,15 +284,15 @@ await writeFile('src/color-themes.css', css);
 以上数值以根字号 16px 为前提。形状不会改变尺寸、密度或排版。
 
 ```ts
-import { M3VuePlugin, provideShape } from '@chillet/m3-vue';
+import { M3VuePlugin, provideM3Defaults } from '@chillet/m3-vue';
 
 app.use(M3VuePlugin, { shape: 'minimal' });
 
 // 在现有祖先组件的 setup 中，为一个区域设置覆盖值：
-provideShape('sharp');
+provideM3Defaults({ shape: 'sharp' });
 ```
 
-`provideShape` 接受普通值、ref 或 getter。组件未指定 `shape` 时会继承最近的共享默认值；组件专属的上下文偏好和显式属性优先级更高。`Menu`、`MenuSubMenu`、`TreeView`、`NavigationRail`、`Select` 和 `Combobox` 会将自己的形状传给其拥有的后代。`ButtonGroup` 和 `NavigationDrawer` 会通过组件上下文设置其成员的默认值。Card 或 Dialog 的局部形状只会改变其表面；若要改变整个区域，请使用 `provideShape`。
+`shape` 接受普通值、ref 或 getter。组件未指定 `shape` 时会继承最近的共享默认值；组件专属的上下文偏好和显式属性优先级更高。`Menu`、`MenuSubMenu`、`TreeView`、`NavigationRail`、`Select` 和 `Combobox` 会将自己的形状传给其拥有的后代。`ButtonGroup` 和 `NavigationDrawer` 会通过组件上下文设置其成员的默认值。Card 或 Dialog 的局部形状只会改变其表面；若要改变整个区域，请使用 `provideM3Defaults({ shape })`。
 
 支持形状设置的组件包括 Button、IconButton、ButtonGroup、ListItem、TextField、Select、Combobox、InputOtp、CheckBox、Chip、Card、FloatingActionButton 及其菜单、Menu/MenuItem、TreeView/TreeItem、导航抽屉/导航栏条目、Popover、Dialog、Snackbar、BottomSheet、SideSheet、DatePicker、DateRangePicker 和 TimePicker。Radio 圆形、switch 拨钮、进度指示器、钟面和头像会保留其语义形状。
 

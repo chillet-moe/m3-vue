@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { createApp, defineComponent, h, nextTick, provide, ref } from 'vue';
-import { Button, Select, Combobox, fieldContextKey, provideShape, type M3Shape } from '@/index';
+import { Button, Select, Combobox, fieldContextKey, provideM3Defaults, type M3Shape } from '@/index';
 
 it('preserves component defaults and explicit field shapes across reactive subtree changes', async () => {
   const mode = ref<M3Shape>();
@@ -14,7 +14,7 @@ it('preserves component defaults and explicit field shapes across reactive subtr
   });
   const Root = defineComponent({
     setup() {
-      provideShape(mode);
+      provideM3Defaults({ shape: mode });
       return () =>
         h('div', [
           h(Select, { id: 'select', options }),

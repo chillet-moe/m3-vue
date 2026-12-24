@@ -74,7 +74,7 @@ when they need more emphasis than an outline.
 ### Sizes
 
 The `size` prop overrides inherited defaults, with `small` as the library default. Set `buttonDefaults.size` in
-`M3VuePlugin` for an application default, or call `provideButtonDefaults({ size: 'small' })` in an ancestor
+`M3VuePlugin` for an application default, or call `provideM3Defaults({ buttonDefaults: { size: 'small' } })` in an ancestor
 for a subtree default. `pressShapeMorph` defaults to `true` and can also be set through `buttonDefaults` or the
 helper. `ButtonGroup` inherits its parent's `pressShapeMorph` when its own prop is omitted. See
 [component defaults](/getting-started#component-defaults).

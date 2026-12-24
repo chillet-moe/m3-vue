@@ -79,20 +79,24 @@ The customization panel preserves explicit component overrides when switching pr
 | `datePickerDefaults`, `timePickerDefaults` | Picker preferences                                                                                             |
 | `snackbarDefaults`                         | Programmatic [Snackbar](../components/snackbar) preferences                                                    |
 
-For one subtree, use the existing defaults helpers. They inherit fields you omit and accept refs or computed values:
+Call `provideM3Defaults` in an ancestor's setup to set subtree defaults. `M3DefaultsOptions` shares the plugin's preset, style and component defaults, excluding locale, Snackbar and directive options. A preset supplies component defaults to the subtree. CSS imported by the preset entry remains global.
+
+Omitted fields inherit from the parent. Use refs or computed values for reactive defaults.
 
 ```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { provideButtonDefaults, provideSliderDefaults } from '@chillet/m3-vue';
+import { provideM3Defaults } from '@chillet/m3-vue';
 
 const compact = ref(true);
-provideButtonDefaults({ size: computed(() => (compact.value ? 'small' : undefined)) });
-provideSliderDefaults({ wheel: false });
+provideM3Defaults({
+  buttonDefaults: { size: computed(() => (compact.value ? 'small' : undefined)) },
+  sliderDefaults: { wheel: false },
+});
 </script>
 ```
 
-Direct `provide(contextKey, value)` replaces that context object; use a defaults helper when you want to retain unspecified fields.
+Direct `provide(contextKey, value)` replaces that context object; `provideM3Defaults` retains unspecified fields.
 
 ### Row sizes
 
@@ -109,15 +113,15 @@ Menu, TreeView, NavigationDrawer and NavigationRail share a `size` scale:
 These are reference heights at density `0` with a 16px root font size. Changing row size alone does not change text or icon sizes; typography and density still affect their respective dimensions.
 Multiline content and accessories can grow the row. Collapsed rails also reserve room for their stacked icon and label.
 
-Set `rowSize` in the plugin for application defaults, or use `provideRowSize` in an existing ancestor for one region:
+Set `rowSize` in the plugin for application defaults, or use `provideM3Defaults` in an existing ancestor for one region:
 
 ```ts
-import { provideRowSize } from '@chillet/m3-vue';
+import { provideM3Defaults } from '@chillet/m3-vue';
 
-provideRowSize('extra-small');
+provideM3Defaults({ rowSize: 'extra-small' });
 ```
 
-The helper also accepts a ref or getter. A container's `size` overrides the inherited size; a
+`rowSize` also accepts a ref or getter. A container's `size` overrides the inherited size; a
 `MenuItem`, `TreeItem`, `NavigationDrawerItem`, `NavigationDrawerSection` or `NavigationRailItem` can override
 its own size. Submenus inherit their menu's size; `MenuSubMenu.size` sets a different size for its trigger and contents.
 An omitted or `undefined` size inherits.
@@ -303,19 +307,19 @@ To use minimal corners without button press morphing, set
 Values above assume a 16px root font size. Shape does not change size, density or typography.
 
 ```ts
-import { M3VuePlugin, provideShape } from '@chillet/m3-vue';
+import { M3VuePlugin, provideM3Defaults } from '@chillet/m3-vue';
 
 app.use(M3VuePlugin, { shape: 'minimal' });
 
 // In an existing ancestor component's setup, override one region:
-provideShape('sharp');
+provideM3Defaults({ shape: 'sharp' });
 ```
 
-`provideShape` accepts a value, ref or getter. An omitted component `shape` inherits the nearest shared default;
+`shape` accepts a value, ref or getter. An omitted component `shape` inherits the nearest shared default;
 component-specific context preferences and explicit props take precedence. `Menu`, `MenuSubMenu`, `TreeView`,
 `NavigationRail`, `Select` and `Combobox` pass their shape to their owned descendants. `ButtonGroup` and
 `NavigationDrawer` set their members' defaults through their component contexts. A Card or Dialog's local shape
-changes its surface; use `provideShape` when the whole region should change.
+changes its surface; use `provideM3Defaults({ shape })` when the whole region should change.
 
 Shape-aware components include Button, IconButton, ButtonGroup, ListItem, TextField, Select, Combobox, InputOtp,
 CheckBox, Chip, Card, FloatingActionButton and its menu, Menu/MenuItem, TreeView/TreeItem, navigation drawer/rail items,

@@ -9,8 +9,8 @@ and a density together; it does not change component props.
 
 ## Row sizing ownership
 
-`RowSize` and `provideRowSize` own the shared application/subtree/container/item preference. The plugin's `rowSize`
-installs that same context. Row geometry is declared once in `src/styles/row-size.css`: 32/40/48/56/64dp for
+Set `rowSize` through `M3VuePlugin` for the application or `provideM3Defaults` for a subtree.
+Containers and items use the internal `provideRowSize` helper to resolve and pass on the nearest size. Row geometry is declared once in `src/styles/row-size.css`: 32/40/48/56/64dp for
 extra-small through extra-large, with medium as the default. Components consume those metrics and retain their
 public geometry token overrides. Typography and icons remain component-owned. Collapsed rail layout adds room for
 its stacked contents; it does not redefine the single-line scale.

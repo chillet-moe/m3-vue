@@ -71,9 +71,9 @@ Button 用于触发主要、次要或低强调操作，并采用 Material 3 视�
 
 ### 尺寸
 
-`size` 属性优先于子树和应用默认值，内置回退值为 `small`。应用级尺寸通过 `buttonDefaults.size` 设置；子树可在 setup 中调用 `provideButtonDefaults()`。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
+`size` 属性优先于子树和应用默认值，内置回退值为 `small`。应用级尺寸通过 `buttonDefaults.size` 设置；子树可在 setup 中调用 `provideM3Defaults({ buttonDefaults: { size: 'small' } })`。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
 
-`pressShapeMorph` 的应用默认值为 `true`，可通过 `buttonDefaults.pressShapeMorph` 或 `provideButtonDefaults()` 覆盖。ButtonGroup 未显式设置该字段时会继承父级 Button context；单个 Button 的显式属性优先级最高。
+`pressShapeMorph` 的应用默认值为 `true`，可通过 `buttonDefaults.pressShapeMorph` 或 `provideM3Defaults({ buttonDefaults: { pressShapeMorph: false } })` 覆盖。ButtonGroup 未显式设置该字段时会继承父级 Button context；单个 Button 的显式属性优先级最高。
 
 <DemoContainer :src="ButtonSizesSrc">
   <ButtonSizes />

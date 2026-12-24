@@ -28,8 +28,8 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 
 **引入新的可配置偏好。** 当现有选项无法表达实际用途时，需要接通以下入口。
 
-1. 在拥有该偏好的模块定义类型和公开的 `InjectionKey`。应用安装和子树覆盖使用同一个 key。直接 `provide(key, object)` 会替换最近的整个对象。需要让子树只覆盖个别属性时，按字段继承父级偏好。可参照 [SliderContext](../src/components/Slider/SliderContext.ts)。
-2. 接入 [M3VuePlugin](../src/plugin.ts) 的选项和相应安装函数。样式和字段配置见[样式默认值](../src/styles/context.ts)，交互配置见[组件默认值](../src/defaults.ts)。新增对象形式的配置组时，更新插件的预设合并逻辑，使应用只覆盖其中一项时仍保留预设中的其他项。
+1. 在拥有该偏好的模块定义类型和公开的 `InjectionKey`。应用安装和子树覆盖使用同一个 key。直接 `provide(key, object)` 会替换最近的整个对象。对象形式的配置组使用 [provideDefaultsGroup](../src/internal/defaultsGroup.ts) 按字段继承父级偏好。
+2. 将 [M3VuePlugin](../src/plugin.ts) 和 `provideM3Defaults` 共享的配置接入相应安装函数。样式和字段配置见[样式默认值](../src/styles/context.ts)，交互配置见[组件默认值](../src/defaults.ts)。新增对象形式的配置组时，更新 `src/defaults.ts` 的预设合并逻辑，使应用只覆盖其中一项时仍保留预设中的其他项。
 3. 确认 default 和 compact 下的有效值。预设有意改变组件偏好时，在[预设定义](../src/presets/definitions.ts)中声明差异。沿用兜底值时可省略该项。排版、密度和颜色通过主题 CSS 生效，Vue 组件默认值通过插件安装预设生效。字段几何与密度的关系见[尺寸规则](density.md)。
 4. 若文档站的定制面板提供这个新选项，核对其控件、预设值读取、子树预览及代码导出。面板已有的共享选项可直接用于新组件。[定制面板的选项映射](../docs/.vitepress/customization/defaults.ts)
 

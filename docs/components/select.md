@@ -71,9 +71,9 @@ leading content, and selection semantics. Rows without leading content reserve n
 does not shift on selection. This also applies to `SelectItem` rows in a custom `list` slot.
 
 For an application default, use `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`.
-For a subtree, call `provideSelectDefaults({ showSelectedIcon: ref(false) })` in setup. The public
+For a subtree, call `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })` in setup. The public
 `selectContextKey` is also available for direct provision. Precedence is instance prop → subtree defaults →
-application defaults → `true`. `provideSelectDefaults` inherits omitted fields; refs remain reactive and setting
+application defaults → `true`. `provideM3Defaults` inherits omitted fields; refs remain reactive and setting
 a preference or prop to `undefined` restores inheritance.
 
 ## External virtual lists

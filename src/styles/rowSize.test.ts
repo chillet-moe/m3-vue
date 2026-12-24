@@ -13,7 +13,7 @@ import {
   NavigationRail,
   NavigationRailItem,
   M3VuePlugin,
-  provideRowSize,
+  provideM3Defaults,
   type RowSize,
 } from '@/index';
 
@@ -23,7 +23,7 @@ it('resolves reactive application, subtree, container and item row sizes', async
   const menuSize = ref<RowSize>();
   const Region = defineComponent({
     setup() {
-      provideRowSize(localSize);
+      provideM3Defaults({ rowSize: () => localSize.value });
       return () =>
         h('section', [
           h(Menu, { id: 'menu', size: menuSize.value }, () => [

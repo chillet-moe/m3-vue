@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, provide, ref, unref, useTemplateRef, watch } from 'vue';
+import { computed, inject, ref, unref, useTemplateRef, watch } from 'vue';
 import { useData } from 'vitepress';
 import {
   Button,
@@ -18,10 +18,7 @@ import {
   Tab,
   TabPanel,
   fieldContextKey,
-  provideButtonDefaults,
-  iconButtonContextKey,
-  provideSliderDefaults,
-  rowSizeContextKey,
+  provideM3Defaults,
 } from '@/index';
 import { customizationPanelId as panelId, useDocsCustomization } from '../customization/state';
 import { defaultSettings, fieldGapSettings, iconSettings, typeProperties, typeRoles } from '../customization/catalog';
@@ -49,13 +46,15 @@ const {
   storageError,
 } = customization;
 // Keep editor dimensions and slider interaction stable; inherit the remaining theme preferences.
-provide(rowSizeContextKey, 'small');
 const fieldDefaults = inject(fieldContextKey, undefined);
 const externalLabels = computed(() => unref(fieldDefaults?.labelBehavior) === 'external');
-provide(fieldContextKey, { ...fieldDefaults, size: 'small' });
-provideButtonDefaults({ size: 'small' });
-provide(iconButtonContextKey, { ...inject(iconButtonContextKey, undefined), size: 'small' });
-provideSliderDefaults({ size: 'small', wheel: false, valueIndicator: false });
+provideM3Defaults({
+  rowSize: 'small',
+  fieldSize: 'small',
+  buttonDefaults: { size: 'small' },
+  iconButtonSize: 'small',
+  sliderDefaults: { size: 'small', wheel: false, valueIndicator: false },
+});
 
 const open = ref(false);
 const section = ref('theme');

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, defineComponent, h, nextTick, ref } from 'vue';
 import ListItem, { type ListItemSize } from './ListItem.vue';
 import { M3VuePlugin } from '@/plugin';
-import { provideListItemDefaults } from './ListItemContext';
+import { provideM3Defaults } from '@/defaults';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -160,13 +160,13 @@ it('inherits row sizes per field without inheriting Button size defaults', async
   const instanceSize = ref<ListItemSize>();
   const Child = defineComponent({
     setup() {
-      provideListItemDefaults({ appearance: 'expressive' });
+      provideM3Defaults({ listItemDefaults: { appearance: 'expressive' } });
       return () => h(ListItem, { size: instanceSize.value, title: 'Row' });
     },
   });
   const Root = defineComponent({
     setup() {
-      provideListItemDefaults({ size: subtreeSize });
+      provideM3Defaults({ listItemDefaults: { size: subtreeSize } });
       return () => h(Child);
     },
   });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import {
-  provideRowSize,
+  provideM3Defaults,
   type RowSize,
   Button,
   Menu,
@@ -39,7 +39,7 @@ import {
   NavigationRailItem,
 } from '@/index';
 const rowSize = ref<RowSize>('medium');
-provideRowSize(rowSize);
+provideM3Defaults({ rowSize });
 const open = ref(false);
 const dateOpen = ref(false);
 const rangeOpen = ref(false);

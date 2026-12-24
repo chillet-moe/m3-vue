@@ -64,7 +64,7 @@ Select 提供锚定菜单以供选择一个或多个选项，并支持可选图�
 
 在 Select 或 Combobox 上设置 `:show-selected-icon="false"`，可隐藏选中标记，同时保留选中背景、前置内容和选择语义。没有前置内容的行不会预留选中标记的空间，选中时文本也不会偏移。使用自定义 `list` 插槽中的 `SelectItem` 行时同样适用。
 
-如需设置应用级默认值，可使用 `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`。如需设置子树默认值，可在 setup 中调用 `provideSelectDefaults({ showSelectedIcon: ref(false) })`。也可直接使用公开的 `selectContextKey` 提供默认值。优先级为：实例 prop → 子树默认值 → 应用默认值 → `true`。`provideSelectDefaults` 会继承未指定的字段；ref 保持响应性，将偏好值或 prop 设为 `undefined` 即可恢复继承。
+如需设置应用级默认值，可使用 `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`。如需设置子树默认值，可在 setup 中调用 `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })`。也可直接使用公开的 `selectContextKey` 提供默认值。优先级为：实例 prop → 子树默认值 → 应用默认值 → `true`。`provideM3Defaults` 会继承未指定的字段；ref 保持响应性，将偏好值或 prop 设为 `undefined` 即可恢复继承。
 
 ## 外部虚拟列表
 

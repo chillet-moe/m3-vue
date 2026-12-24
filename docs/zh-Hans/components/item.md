@@ -41,7 +41,7 @@ ListItem 提供丰富的列表项布局。默认情况下它可交互，并渲�
 
 ## 尺寸
 
-`size` 独立于 `appearance`，用于选择行几何尺寸。它继承自 `listItemDefaults.size` 或 `provideListItemDefaults({ size })`，库默认值为 `medium`（56px）。Helper 会响应式地合并字段；设为 `undefined` 可恢复继承。Button 尺寸默认值不会控制列表行。
+`size` 独立于 `appearance`，用于选择行几何尺寸。它继承自 `listItemDefaults.size` 或 `provideM3Defaults({ listItemDefaults: { size } })`，库默认值为 `medium`（56px）。`provideM3Defaults` 会响应式地合并字段；设为 `undefined` 可恢复继承。Button 尺寸默认值不会控制列表行。
 
 | 尺寸          | 最小高度 | 块方向内边距 | 行内方向内边距 | 图标间距 | 图标尺寸 |
 | ------------- | -------- | ------------ | -------------- | -------- | -------- |
@@ -73,7 +73,7 @@ ListItem 提供丰富的列表项布局。默认情况下它可交互，并渲�
 
 ## 外观
 
-`appearance="standard"` 是默认值：活动指示器固定为整行宽度、转角紧凑，并且不会展开高亮或执行按压形状变换。`appearance="expressive"` 保留展开式指示器和按压形状变换。外观不会改变按钮/链接/展示语义、插槽或布局 Token。应用级外观可通过 `listItemDefaults.appearance` 设置，子树可在 setup 中调用 `provideListItemDefaults()`；实例的 `appearance` 属性优先级更高。
+`appearance="standard"` 是默认值：活动指示器固定为整行宽度、转角紧凑，并且不会展开高亮或执行按压形状变换。`appearance="expressive"` 保留展开式指示器和按压形状变换。外观不会改变按钮/链接/展示语义、插槽或布局 Token。应用级外观可通过 `listItemDefaults.appearance` 设置，子树可在 setup 中调用 `provideM3Defaults({ listItemDefaults: { appearance: 'expressive' } })`；实例的 `appearance` 属性优先级更高。
 
 <DemoContainer :src="ItemAppearancesSrc"><ItemAppearances /></DemoContainer>
 

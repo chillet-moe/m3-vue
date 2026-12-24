@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
+import { presets } from './presets/definitions';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp, defineComponent, h, nextTick, provide, ref } from 'vue';
 import {
   Button,
   ButtonGroup,
   ListItem,
-  provideButtonDefaults,
-  provideSliderDefaults,
-  provideListItemDefaults,
   IconButton,
   Slider,
   Menu,
@@ -16,6 +14,7 @@ import {
   DatePicker,
   TimePicker,
   M3VuePlugin,
+  provideM3Defaults,
   buttonContextKey,
   iconButtonContextKey,
   sliderContextKey,
@@ -180,17 +179,21 @@ it('merges nested preferences per field, reacts to undefined, and preserves expl
     ]);
   const Inner = defineComponent({
     setup() {
-      provideSliderDefaults({ size: 'small' });
-      provideButtonDefaults({ size: 'small' });
-      provideListItemDefaults({ appearance: undefined });
+      provideM3Defaults({
+        sliderDefaults: { size: 'small' },
+        buttonDefaults: { size: 'small' },
+        listItemDefaults: { appearance: undefined },
+      });
       return () => h('div', [controls('inner'), controls('explicit', true)]);
     },
   });
   const Outer = defineComponent({
     setup() {
-      provideSliderDefaults({ valueIndicator: localIndicator });
-      provideButtonDefaults({ pressShapeMorph: localMorph });
-      provideListItemDefaults({ appearance: localAppearance });
+      provideM3Defaults({
+        sliderDefaults: { valueIndicator: localIndicator },
+        buttonDefaults: { pressShapeMorph: localMorph },
+        listItemDefaults: { appearance: localAppearance },
+      });
       return () => h(Inner);
     },
   });
@@ -247,6 +250,45 @@ it('merges nested preferences per field, reacts to undefined, and preserves expl
     await nextTick();
     expect(root('inner', 'item').dataset.appearance).toBe('expressive');
     expect(root('inner', 'button').dataset.pressShapeMorph).toBe('false');
+  } finally {
+    app.unmount();
+  }
+});
+
+it('scopes preset defaults and inherits individual fields through nested overrides', async () => {
+  const behavior = ref<'floating' | undefined>('floating');
+  const Inner = defineComponent({
+    setup() {
+      provideM3Defaults({ fieldLabelBehavior: behavior });
+      return () => h(TextField, { modelValue: '' });
+    },
+  });
+  const Outer = defineComponent({
+    setup() {
+      provideM3Defaults({
+        preset: presets.compact,
+        shape: 'sharp',
+        buttonDefaults: { pressShapeMorph: false },
+      });
+      return () => h('section', [h(Inner), h(Button), h(Button, { size: 'medium' })]);
+    },
+  });
+  const app = createApp(() => h('main', [h(Button), h(Outer)]));
+  app.use(M3VuePlugin, { buttonDefaults: { size: 'large' } });
+  const container = document.createElement('div');
+  app.mount(container);
+
+  try {
+    const buttons = container.querySelectorAll<HTMLElement>('[data-scope="button"][data-part="root"]');
+    expect(Array.from(buttons, (button) => button.dataset.size)).toEqual(['large', 'small', 'medium']);
+    const field = container.querySelector<HTMLElement>('[data-scope="text-field"]')!;
+    expect(field.dataset.size).toBe('small');
+    expect(field.dataset.shape).toBe('sharp');
+    expect(field.dataset.labelBehavior).toBe('floating');
+
+    behavior.value = undefined;
+    await nextTick();
+    expect(field.dataset.labelBehavior).toBe('external');
   } finally {
     app.unmount();
   }

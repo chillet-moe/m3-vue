@@ -115,7 +115,7 @@ Mouse-wheel changes are opt-in: set `wheel` to enable them.
 ### Sizes
 
 The `size` prop overrides inherited defaults, with `medium` as the library default. Set `sliderDefaults.size` in
-`M3VuePlugin` for an application default, or call `provideSliderDefaults({ size: 'large' })` in an ancestor
+`M3VuePlugin` for an application default, or call `provideM3Defaults({ sliderDefaults: { size: 'large' } })` in an ancestor
 for a subtree default. The other defaults are `appearance="standard"`, `wheel=false`, and `valueIndicator=true`;
 all can be set in `sliderDefaults` or through the helper. See [component defaults](/getting-started#component-defaults).
 
@@ -159,7 +159,7 @@ In compact parameter panels, use [SliderField](./slider-field) to adjust a value
 
 Add `wheel` to instances that should retain mouse-wheel value changes.
 
-Set `appearance="expressive"` per instance, call `provideSliderDefaults({ appearance: 'expressive' })` for a subtree, or set `sliderDefaults.appearance` in `M3VuePlugin` to retain the previous appearance. For choosing appearance and density together, see [Styling](../guides/styling).
+Set `appearance="expressive"` per instance, call `provideM3Defaults({ sliderDefaults: { appearance: 'expressive' } })` for a subtree, or set `sliderDefaults.appearance` in `M3VuePlugin` to retain the previous appearance. For choosing appearance and density together, see [Styling](../guides/styling).
 
 ## Reference
 

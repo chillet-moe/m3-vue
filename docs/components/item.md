@@ -46,7 +46,7 @@ other elements and components.
 ## Sizes
 
 `size` selects row geometry independently of `appearance`. It inherits from `listItemDefaults.size` or
-`provideListItemDefaults({ size })`, with `medium` (56px) as the library default. Helpers merge fields reactively;
+`provideM3Defaults({ listItemDefaults: { size } })`, with `medium` (56px) as the library default. Helpers merge fields reactively;
 `undefined` restores inheritance. Button size defaults do not control list rows.
 
 | Size          | Minimum height | Block padding | Inline padding | Icon gap | Icon size |
@@ -84,7 +84,7 @@ When `ListItem` is acting as navigation, use `RouterLink custom` and feed its `h
 
 ## Appearance
 
-`appearance="standard"` is the default: a fixed whole-row active indicator, compact corners, and no expanding highlight or press shape morph. `appearance="expressive"` retains the expanding indicator and press morph. Appearance does not change button/link/presentation semantics, slots, or layout tokens. Set `listItemDefaults.appearance` in `M3VuePlugin` for an application default, or call `provideListItemDefaults({ appearance: 'expressive' })` for a subtree. An explicit `appearance` prop takes precedence.
+`appearance="standard"` is the default: a fixed whole-row active indicator, compact corners, and no expanding highlight or press shape morph. `appearance="expressive"` retains the expanding indicator and press morph. Appearance does not change button/link/presentation semantics, slots, or layout tokens. Set `listItemDefaults.appearance` in `M3VuePlugin` for an application default, or call `provideM3Defaults({ listItemDefaults: { appearance: 'expressive' } })` for a subtree. An explicit `appearance` prop takes precedence.
 
 <DemoContainer :src="ItemAppearancesSrc"><ItemAppearances /></DemoContainer>
 

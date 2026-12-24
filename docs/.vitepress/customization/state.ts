@@ -2,7 +2,7 @@ import { switchSizeContextKey, type SwitchSize } from '@/components/Switch';
 import { computed, inject, onMounted, onScopeDispose, provide, reactive, ref, watch, type InjectionKey } from 'vue';
 import {
   appearanceContextKey,
-  provideShape,
+  provideM3Defaults,
   type M3Shape,
   rowSizeContextKey,
   type RowSize,
@@ -83,7 +83,7 @@ export function provideDocsCustomization() {
   const choice = <T>(name: string) => computed(() => resolvedDefaults.value[name] as T | undefined);
   const boolean = (name: string) =>
     computed(() => (resolvedDefaults.value[name] === undefined ? undefined : resolvedDefaults.value[name] === 'true'));
-  provideShape(choice<M3Shape>('shape'));
+  provideM3Defaults({ shape: choice<M3Shape>('shape') });
   provide(chipSizeContextKey, choice<TextFieldSize>('chipSize'));
   provide(switchSizeContextKey, choice<SwitchSize>('switchSize'));
   provide(rowSizeContextKey, choice<RowSize>('rowSize'));

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import {
-  provideShape,
+  provideM3Defaults,
   CheckBox,
   type M3Shape,
   Button,
@@ -42,7 +42,7 @@ import {
   TimePicker,
 } from '@/index';
 const shape = ref<M3Shape>('rounded');
-provideShape(shape);
+provideM3Defaults({ shape });
 const options = [{ value: 'one', label: 'One' }];
 const items = [{ value: 'node', label: 'Node' }];
 </script>

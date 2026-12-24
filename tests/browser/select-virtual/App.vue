@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Select, provideSelectDefaults, type SelectModelValue } from '@/components/Select';
+import { provideM3Defaults } from '@/defaults';
+import { Select, type SelectModelValue } from '@/components/Select';
 import { Combobox } from '@/components/Combobox';
 import SelectVirtual from '../../../docs/demos/select/SelectVirtual.vue';
 import { coffeeOptions } from '../../../docs/demos/shared/selectOptions';
@@ -12,7 +13,7 @@ const longOptions = Array.from({ length: 200 }, (_, index) => ({
   supportingText: index % 5 === 0 ? 'Additional information' : undefined,
 }));
 const showSelectedIcon = ref(true);
-provideSelectDefaults({ showSelectedIcon });
+provideM3Defaults({ selectDefaults: { showSelectedIcon } });
 </script>
 <template>
   <main>
