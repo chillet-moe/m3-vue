@@ -591,23 +591,7 @@ provideShape(() => props.shape);
               <slot name="optionTrailing" v-bind="slotProps" />
             </template>
           </SelectVirtualList>
-          <!-- Local edits still update the transition group when the results are equivalent. -->
-          <TransitionGroup
-            v-else
-            v-memo="[
-              select.filteredOptionEntries.value,
-              props.filterable && props.filterMode !== 'external' ? filterQuery : undefined,
-              select.selectedOptions.value,
-              props.filterable,
-              filterNoResultsText,
-              slots.optionLeading,
-              slots.optionTrailing,
-            ]"
-            tag="div"
-            name="m3-select-options"
-            class="m3-select-options"
-            data-part="options"
-          >
+          <TransitionGroup v-else tag="div" name="m3-select-options" class="m3-select-options" data-part="options">
             <SelectItem
               v-for="({ option }, index) in select.filteredOptionEntries.value"
               :key="option.value"
