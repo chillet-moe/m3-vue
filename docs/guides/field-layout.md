@@ -29,7 +29,7 @@ See the filters-and-actions row in [Preset preview](./presets) to compare contro
 - `floating` renders the built-in floating label and outline notch. This is the component and default preset behavior.
 - `external` renders neither, and reserves no floating-label clearance. The compact preset selects this behavior.
 
-Use `fieldLabelBehavior` in `M3VuePlugin` for an application default, or `provide(fieldContextKey, { labelBehavior })` for a subtree. Both accept reactive refs. A component's `label-behavior` prop wins. This setting is independent of size, typography and density. `labelClearance` and `alwaysFloatLabel` only apply to floating labels.
+Use `fieldDefaults.labelBehavior` in `M3VuePlugin` for an application default, or `provideM3Defaults({ fieldDefaults: { labelBehavior } })` for a subtree. Both accept reactive refs. A component's `label-behavior` prop wins. This setting is independent of size, typography and density. `labelClearance` and `alwaysFloatLabel` only apply to floating labels.
 
 External labels belong to the parent layout. Arrange them above or beside fields, and connect a native `<label>` with the field's `id`. For custom label elements, use `aria-labelledby`. Without a visible label, pass `label` or `aria-label` for an accessible name; a placeholder alone is not a label. In external mode, `label` supplies an `aria-label` fallback only when neither `aria-label` nor `aria-labelledby` is provided. It is not rendered as a placeholder.
 
@@ -62,7 +62,7 @@ A toolbar can show just the current value, such as `mm`, and reveal the field’
 <Select v-model="unit" :options="units" label="Coordinate unit" label-behavior="external" label-tooltip />
 ```
 
-Label tooltips are off by default in both presets. Set `fieldLabelTooltip: true` in `M3VuePlugin` for the application, or override the default for one subtree with `provide(fieldContextKey, { ...inject(fieldContextKey, {}), labelTooltip: true })`. Spreading the inherited context preserves its other field settings. Both defaults accept a boolean or a reactive ref. An instance can enable the tooltip with `label-tooltip` or disable an inherited tooltip with `:label-tooltip="false"`.
+Label tooltips are off by default in both presets. Set `{ fieldDefaults: { labelTooltip: true } }` in `M3VuePlugin` for the application, or override the default for one subtree with `provideM3Defaults({ fieldDefaults: { labelTooltip: true } })`. Both defaults accept a boolean or a reactive ref. An instance can enable the tooltip with `label-tooltip` or disable an inherited tooltip with `:label-tooltip="false"`.
 
 Only external labels use this tooltip. Its text comes from the first nonblank value of `label` and the explicit `aria-label`. If both are blank, the field skips the tooltip. The accessible naming rules above still apply.
 
@@ -132,18 +132,18 @@ the rhythm between all children, while label clearance only compensates a field'
 
 ## Providing a subtree default
 
-Provide `fieldContextKey` from any existing ancestor when a component subtree shares the same clearance. The value may
+Call `provideM3Defaults` from an existing ancestor when a component subtree shares the same clearance. The value may
 be a string, `ref`, or `computed`; an explicit component prop overrides it.
 
 ```vue
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue';
-import { fieldContextKey } from '@chillet/m3-vue';
+import { computed, ref } from 'vue';
+import { provideM3Defaults } from '@chillet/m3-vue';
 
 const compact = ref(true);
 const labelClearance = computed(() => (compact.value ? '0.5rem' : '0.75rem'));
 
-provide(fieldContextKey, { labelClearance });
+provideM3Defaults({ fieldDefaults: { labelClearance } });
 </script>
 ```
 

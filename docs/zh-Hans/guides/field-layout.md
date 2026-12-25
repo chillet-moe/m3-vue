@@ -29,7 +29,7 @@ compact 预设选择 small 字段和 small 按钮：在根字号为 16px 时，�
 - `floating` 会显示内置浮动标签和描边缺口。这是组件及默认预设的行为。
 - `external` 不显示内置标签和缺口，也不为浮动标签预留净空。紧凑预设会选择此行为。
 
-使用 `M3VuePlugin` 的 `fieldLabelBehavior` 设置应用默认值，或使用 `provide(fieldContextKey, { labelBehavior })` 设置子树默认值。两者都接受响应式 ref。组件的 `label-behavior` 属性优先。此设置独立于尺寸、排版和密度。`labelClearance` 和 `alwaysFloatLabel` 仅适用于浮动标签。
+使用 `M3VuePlugin` 的 `fieldDefaults.labelBehavior` 设置应用默认值，或使用 `provideM3Defaults({ fieldDefaults: { labelBehavior } })` 设置子树默认值。两者都接受响应式 ref。组件的 `label-behavior` 属性优先。此设置独立于尺寸、排版和密度。`labelClearance` 和 `alwaysFloatLabel` 仅适用于浮动标签。
 
 外部标签由父级布局负责。将标签放在字段上方或旁边，并将原生 `<label>` 的 `for` 与字段的 `id` 关联。自定义标签元素可使用 `aria-labelledby`。没有可见标签时，传入 `label` 或 `aria-label` 提供无障碍名称；占位符不能替代标签。在 external 模式下，仅当未提供 `aria-label` 或 `aria-labelledby` 时，`label` 才作为 `aria-label` 的回退值；它不会渲染为占位符。
 
@@ -62,7 +62,7 @@ compact 预设选择 small 字段和 small 按钮：在根字号为 16px 时，�
 <Select v-model="unit" :options="units" label="坐标单位" label-behavior="external" label-tooltip />
 ```
 
-两种预设中的标签工具提示默认均为关闭。可在 `M3VuePlugin` 中设置 `fieldLabelTooltip: true` 作为应用默认值，或使用 `provide(fieldContextKey, { ...inject(fieldContextKey, {}), labelTooltip: true })` 为子树覆盖默认值。展开继承的上下文可保留其他字段设置。两个默认值都接受布尔值或响应式 ref。实例可通过 `label-tooltip` 启用工具提示，或通过 `:label-tooltip="false"` 禁用继承的工具提示。
+两种预设中的标签工具提示默认均为关闭。可在 `M3VuePlugin` 中设置 `{ fieldDefaults: { labelTooltip: true } }` 作为应用默认值，或使用 `provideM3Defaults({ fieldDefaults: { labelTooltip: true } })` 为子树覆盖默认值。两个默认值都接受布尔值或响应式 ref。实例可通过 `label-tooltip` 启用工具提示，或通过 `:label-tooltip="false"` 禁用继承的工具提示。
 
 此工具提示仅用于外部标签。其文本取自 `label` 和显式设置的 `aria-label` 中第一个非空白值。两者都为空时，字段不会显示工具提示。以上无障碍命名规则仍然适用。
 
@@ -124,17 +124,17 @@ compact 预设选择 small 字段和 small 按钮：在根字号为 16px 时，�
 
 ## 为子树提供默认值
 
-如果某个组件子树共用相同的留白，可从任意现有祖先 provide `fieldContextKey`。值可以是字符串、`ref` 或 `computed`；显式组件属性优先级更高。
+如果某个组件子树共用相同的留白，可在现有祖先中调用 `provideM3Defaults`。值可以是字符串、`ref` 或 `computed`；显式组件属性优先级更高。
 
 ```vue
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue';
-import { fieldContextKey } from '@chillet/m3-vue';
+import { computed, ref } from 'vue';
+import { provideM3Defaults } from '@chillet/m3-vue';
 
 const compact = ref(true);
 const labelClearance = computed(() => (compact.value ? '0.5rem' : '0.75rem'));
 
-provide(fieldContextKey, { labelClearance });
+provideM3Defaults({ fieldDefaults: { labelClearance } });
 </script>
 ```
 

@@ -56,15 +56,15 @@ default from `fieldContextKey`; it is additive with any parent gap. See the
   </div>
 </DemoContainer>
 
-Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` as an accessible-name fallback. Enable `label-tooltip` to show the external label on hover or focus. See [Field layout](../guides/field-layout#label-behavior) for labeling and tooltip defaults.
+Labels follow the shared `fieldDefaults.labelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` as an accessible-name fallback. Enable `label-tooltip` to show the external label on hover or focus. See [Field layout](../guides/field-layout#label-behavior) for labeling and tooltip defaults.
 
 ## Examples
 
 ### Sizes and toolbar alignment
 
 Single-line fields support `extra-small` (32px), `small` (40px), and `medium` (56px), matching Button size names.
-The `size` prop overrides `fieldContextKey`'s `size`, with `medium` as the fallback. Set `fieldSize` in `M3VuePlugin`
-for an application default, or provide the context for a subtree. See [component defaults](/getting-started#component-defaults).
+The `size` prop overrides `fieldContextKey`'s `size`, with `medium` as the fallback. Set `fieldDefaults.size` in `M3VuePlugin`
+for an application default, or use `provideM3Defaults` for a subtree. See [component defaults](/getting-started#component-defaults).
 
 Leading and trailing icon slots preserve the selected container height. Multiline fields always use `medium`;
 content and `rows` determine their final height.

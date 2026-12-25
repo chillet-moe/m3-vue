@@ -72,8 +72,8 @@ The container changes by 2dp per density step independently of icon sizing, reta
 
 ### Sizes
 
-The `size` prop overrides `iconButtonContextKey`'s `size`, with `small` as the fallback. Set `iconButtonSize` in
-`M3VuePlugin` for an application default, or provide the context for a subtree. See [component defaults](/getting-started#component-defaults).
+The `size` prop overrides `iconButtonContextKey`'s `size`, with `small` as the fallback. Set `iconButtonDefaults.size` in
+`M3VuePlugin` for an application default, or use `provideM3Defaults` for a subtree. See [component defaults](/getting-started#component-defaults).
 
 <DemoContainer :src="IconButtonSizesSrc" :viewport="false">
   <IconButtonSizes />

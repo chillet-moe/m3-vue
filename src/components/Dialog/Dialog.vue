@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useShape, type M3Shape } from '@/styles/shape';
 import { useNativeDialog } from '@/composables/useNativeDialog';
-import { computed, type CSSProperties, useId, useTemplateRef } from 'vue';
+import { provideM3Defaults } from '@/defaults';
+import { defineComponent, computed, type CSSProperties, useId, useTemplateRef } from 'vue';
 
 export type DialogProps = {
   /** Corner style; inherits the shared shape default. */
@@ -48,6 +49,13 @@ defineSlots<{
   /** Action buttons row. */
   actions(): any;
 }>();
+
+const DialogActions = defineComponent({
+  setup(_, { slots }) {
+    provideM3Defaults({ buttonDefaults: { variant: 'text' } });
+    return () => slots.default?.();
+  },
+});
 
 const dialogRef = useTemplateRef<HTMLDialogElement>('dialog');
 const surfaceRef = useTemplateRef<HTMLElement>('surface');
@@ -119,7 +127,7 @@ const shape = useShape(() => props.shape);
       </div>
 
       <div v-if="$slots.actions" ref="actions" :class="'m3-dialog-actions'" data-part="actions">
-        <slot name="actions" />
+        <DialogActions><slot name="actions" /></DialogActions>
       </div>
     </div>
   </dialog>

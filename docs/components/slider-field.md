@@ -26,7 +26,7 @@ Use `lower-limit` and `upper-limit` to restrict the values users can select or e
 
 ## Size
 
-Use `size="extra-small"`, `size="small"`, or `size="medium"` to align with a single-line TextField of the same size. Set `fieldSize` in `M3VuePlugin` for the application or provide `fieldContextKey` with a `size` for a subtree. An explicit `size` on the field takes precedence. The fallback is `extra-small`; the compact preset supplies `small` with compact typography and spacing.
+Use `size="extra-small"`, `size="small"`, or `size="medium"` to align with a single-line TextField of the same size. Set `fieldDefaults.size` in `M3VuePlugin` for the application or use `provideM3Defaults({ fieldDefaults: { size } })` for a subtree. An explicit `size` on the field takes precedence. The fallback is `extra-small`; the compact preset supplies `small` with compact typography and spacing.
 
 Use `shape` to choose `rounded`, `square`, `minimal`, or `sharp`. SliderField uses the field shape, then the shared shape default, and falls back to `square`. Its resting border follows the same size and color tokens as an outlined Button.
 

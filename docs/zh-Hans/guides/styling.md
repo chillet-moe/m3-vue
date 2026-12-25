@@ -56,32 +56,31 @@ app.use(M3VuePlugin, {
 });
 ```
 
-这会保留 compact 的按钮尺寸，同时改变按压行为。嵌套默认值按属性合并；`undefined` 表示继承，显式的 `false` 会覆盖继承值。优先级为**组件属性 → 子树默认值 → 应用覆盖项 → 预设 → 组件默认值**。响应式 ref 会继续保持响应性。
+这会保留 compact 的按钮尺寸，同时改变按压行为。嵌套默认值按属性合并；`undefined` 表示继承，显式的 `false` 会覆盖继承值。优先级为**组件属性 → 最近子树覆盖值 → 本层预设 → 父级配置 → 应用覆盖值 → 应用预设 → 组件默认值**。响应式 ref 会继续保持响应性。
 
 定制面板在切换预设时会保留显式组件覆盖项。继承设置会显示预设值；移除覆盖项即可重新跟随所选预设。仅选择排版不会改变组件默认值。重置会恢复默认预设。
 
-| 选项                                       | 适用范围                                                                                 |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `shape`                                    | 共享组件形状                                                                             |
-| `rowSize`                                  | CommandPalette 结果、菜单行（包括 Select/Combobox 菜单）、TreeView 和导航抽屉/导航栏条目 |
-| `fieldSize`                                | 单行 TextField、NumberField、Select、Combobox、ColorField 和 SliderField                 |
-| `chipSize`                                 | 通过 `chipSizeContextKey` 在子树中继承的 Chip 尺寸                                       |
-| `fieldLabelBehavior`                       | TextField、Select 和 Combobox 的标签呈现方式（`floating` / `external`）                  |
-| `fieldLabelTooltip`                        | 悬停或聚焦时显示外部字段标签（默认 `false`）                                             |
-| `buttonDefaults`                           | Button 尺寸和按压形变；ButtonGroup 继承按压形变设置                                      |
-| `switchSize`                               | Switch（`small` / `medium`）                                                             |
-| `iconButtonSize`                           | IconButton                                                                               |
-| `sliderDefaults`                           | Slider 尺寸、外观、滚轮输入和数值指示器                                                  |
-| `listItemDefaults`                         | ListItem 尺寸和外观                                                                      |
-| `selectDefaults`                           | Select 和 Combobox 的选中标记（`showSelectedIcon`）                                      |
-| `appearance`                               | Slider 和 ListItem 的共享外观                                                            |
-| `menuColor`                                | Menu、Select 和 Combobox 菜单                                                            |
-| `datePickerDefaults`、`timePickerDefaults` | 日期与时间选择器偏好                                                                     |
-| `snackbarDefaults`                         | 程序化 [Snackbar](../components/snackbar) 偏好                                           |
+| 选项                                       | 适用范围                                                    |
+| ------------------------------------------ | ----------------------------------------------------------- |
+| `shape`                                    | 共享组件形状                                                |
+| `rowSize`                                  | CommandPalette 结果、菜单行、TreeView 和导航抽屉/导航栏条目 |
+| `fieldDefaults`                            | 字段尺寸、形状、标签行为、工具提示和留白                    |
+| `chipDefaults`                             | Chip 尺寸、形状、浮起效果和选中图标                         |
+| `buttonDefaults`                           | Button 尺寸、变体、形状和按压形变                           |
+| `switchSize`                               | Switch（`small` / `medium`）                                |
+| `iconButtonDefaults`                       | IconButton 尺寸、宽度、变体和形状                           |
+| `cardDefaults`                             | Card 颜色                                                   |
+| `sliderDefaults`                           | Slider 尺寸、外观、滚轮输入和数值指示器                     |
+| `listItemDefaults`                         | ListItem 尺寸、形状和外观                                   |
+| `selectDefaults`                           | Select 和 Combobox 的选中标记（`showSelectedIcon`）         |
+| `appearance`                               | Slider 和 ListItem 的共享外观                               |
+| `menuColor`                                | Menu、Select 和 Combobox 菜单                               |
+| `datePickerDefaults`、`timePickerDefaults` | 日期与时间选择器偏好                                        |
+| `snackbarDefaults`                         | 程序化 [Snackbar](../components/snackbar) 偏好              |
 
 在祖先组件的 setup 中调用 `provideM3Defaults`，为子树设置默认值。`M3DefaultsOptions` 与插件共用预设、样式和组件默认值选项，不含语言、Snackbar 和指令配置。预设只为子树提供组件默认值，预设入口导入的 CSS 仍在全局生效。
 
-未指定的字段继承上层配置。使用 ref 或 computed 可响应式更新默认值。
+在 setup 中集中调用一次，设置子树默认值。未指定的字段继承上层配置。ref 或 computed 的值为 `undefined` 时，依次回退到本层预设和父级。组件专属形状优先于共享的 `shape`。
 
 ```vue
 <script setup lang="ts">
@@ -90,7 +89,8 @@ import { provideM3Defaults } from '@chillet/m3-vue';
 
 const compact = ref(true);
 provideM3Defaults({
-  buttonDefaults: { size: computed(() => (compact.value ? 'small' : undefined)) },
+  shape: 'rounded',
+  buttonDefaults: { variant: 'tonal', size: computed(() => (compact.value ? 'small' : undefined)) },
   sliderDefaults: { wheel: false },
 });
 </script>

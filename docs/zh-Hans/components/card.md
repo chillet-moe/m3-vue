@@ -32,6 +32,8 @@ Card 为分组内容提供灵活的容器表面，并支持悬浮、填充、描
   </Card>
 </DemoContainer>
 
+可通过 `cardDefaults.color` 设置应用默认颜色，或使用 `provideM3Defaults({ cardDefaults: { color: 'outlined' } })` 设置子树默认值。显式设置的 `color` 属性优先。
+
 ## 示例
 
 ### 默认

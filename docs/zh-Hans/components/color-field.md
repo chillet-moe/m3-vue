@@ -38,7 +38,7 @@ Hex 可带可不带 `#`，支持 3、4、6 或 8 位数字，alpha 位于末尾�
 
 为每个字段设置描述性 `label`，例如“填充颜色”。按 Tab 聚焦色块后，按 Enter 或 Space 可打开选择器并聚焦示意图。Escape 会先取消正在编辑的文本草稿。在设置菜单中按 Escape 会返回设置按钮；在面板中按 Escape 会将焦点返回色块。点击外部会保留已提交的编辑。
 
-字段沿用 TextField 的标签、辅助文本、错误消息和尺寸行为。设置 `readonly` 可允许用户选中并复制 Hex 值。使用 `size` 可使字段与其他单行字段对齐。它会继承插件的 `fieldSize`，或最近 `fieldContextKey` 提供器的 `size`。默认尺寸为 `medium`，compact 预设提供 `small`。
+字段沿用 TextField 的标签、辅助文本、错误消息和尺寸行为。设置 `readonly` 可允许用户选中并复制 Hex 值。使用 `size` 可使字段与其他单行字段对齐。它会继承插件的 `fieldDefaults.size`，或最近 `fieldContextKey` 提供器的 `size`。默认尺寸为 `medium`，compact 预设提供 `small`。
 
 ## 参考
 

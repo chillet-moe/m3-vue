@@ -18,7 +18,6 @@ export type ButtonGroupProps = SelectionGroupProps & {
 const props = withDefaults(defineProps<ButtonGroupProps>(), {
   type: 'standard',
   variant: 'tonal',
-  size: 'small',
   pressShapeMorph: undefined,
   disabled: false,
   selectionMode: 'single',
@@ -28,9 +27,10 @@ const modelValue = defineModel<SelectionGroupModelValue>('modelValue');
 const selection = { modelValue };
 const parentButtonContext = inject(buttonContextKey, undefined);
 
+const size = toRef(() => props.size ?? unref(parentButtonContext?.size) ?? 'small');
 const shape = useShape(() => props.shape ?? unref(parentButtonContext?.shape));
 provide(buttonContextKey, {
-  size: toRef(() => props.size),
+  size,
   variant: toRef(() => props.variant),
   pressShapeMorph: toRef(() => props.pressShapeMorph ?? unref(parentButtonContext?.pressShapeMorph)),
   toggleable: toRef(() => true),

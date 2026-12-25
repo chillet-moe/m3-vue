@@ -25,7 +25,7 @@ const open = ref(false);
 
 Dialog 基于原生 `<dialog>` 元素构建模态界面，并提供标题、正文、图标和操作插槽。
 
-Dialog 中的所有操作都使用文本按钮，包括主要、确认、最终和破坏性操作。请通过清晰的文案、顺序和位置体现操作层级，不要使用填充、色调或描边容器来强调。
+Dialog 操作默认使用文本按钮，包括主要、确认、最终和破坏性操作。请通过清晰的文案、顺序和位置体现操作层级，不要使用填充、色调或描边容器来强调。
 
 <DemoContainer :viewport="false">
   <Button @click="open = true">打开对话框</Button>

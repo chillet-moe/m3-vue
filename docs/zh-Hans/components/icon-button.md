@@ -71,7 +71,7 @@ IconButton 提供紧凑、以图标为主的操作，并沿用组件库的 Mater
 
 ### 尺寸
 
-`size` 属性优先于 `iconButtonContextKey` 中的 `size`，内置回退值为 `small`。可在 `M3VuePlugin` 中设置 `iconButtonSize` 作为应用默认值，或通过上下文配置子树。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
+`size` 属性优先于 `iconButtonContextKey` 中的 `size`，内置回退值为 `small`。可在 `M3VuePlugin` 中设置 `iconButtonDefaults.size` 作为应用默认值，或使用 `provideM3Defaults` 设置子树默认值。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
 
 <DemoContainer :src="IconButtonSizesSrc" :viewport="false">
   <IconButtonSizes />

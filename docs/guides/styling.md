@@ -56,32 +56,31 @@ app.use(M3VuePlugin, {
 });
 ```
 
-This keeps compact's button size while changing press behavior. Nested defaults merge by property; `undefined` inherits and explicit `false` overrides. Priority is **component prop → subtree default → application override → preset → component default**. Reactive refs remain reactive.
+This keeps compact's button size while changing press behavior. Nested defaults merge by property; `undefined` inherits and explicit `false` overrides. Priority is **component prop → nearest subtree override → that layer’s preset → parent layers → application override → application preset → component default**. Reactive refs remain reactive.
 
 The customization panel preserves explicit component overrides when switching presets. An inherited choice displays the preset value; remove an override to follow the selected preset again. Choosing typography alone does not change the component defaults. Reset returns all settings to the default preset.
 
-| Option                                     | Applies to                                                                                                     |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `shape`                                    | Shared component shapes                                                                                        |
-| `rowSize`                                  | CommandPalette results, Menu rows (including Select/Combobox menus), TreeView and navigation drawer/rail items |
-| `fieldLabelBehavior`                       | TextField, Select and Combobox label presentation (`floating` / `external`)                                    |
-| `fieldLabelTooltip`                        | Show external field labels on hover or focus (default `false`)                                                 |
-| `fieldSize`                                | Single-line TextField, NumberField, Select, Combobox, ColorField and SliderField                               |
-| `chipSize`                                 | Chip size inherited by a subtree through `chipSizeContextKey`                                                  |
-| `buttonDefaults`                           | Button size and press shape morph; ButtonGroup inherits press morph                                            |
-| `switchSize`                               | Switch (`small` / `medium`)                                                                                    |
-| `iconButtonSize`                           | IconButton                                                                                                     |
-| `sliderDefaults`                           | Slider size, appearance, wheel input and value indicator                                                       |
-| `listItemDefaults`                         | ListItem size and appearance                                                                                   |
-| `selectDefaults`                           | Select and Combobox selected checkmarks (`showSelectedIcon`)                                                   |
-| `appearance`                               | Shared Slider and ListItem appearance                                                                          |
-| `menuColor`                                | Menu and Select/Combobox menus                                                                                 |
-| `datePickerDefaults`, `timePickerDefaults` | Picker preferences                                                                                             |
-| `snackbarDefaults`                         | Programmatic [Snackbar](../components/snackbar) preferences                                                    |
+| Option                                     | Applies to                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| `shape`                                    | Shared component shapes                                                      |
+| `rowSize`                                  | CommandPalette results, Menu rows, TreeView and navigation drawer/rail items |
+| `fieldDefaults`                            | Field size, shape, label behavior, tooltip and clearance                     |
+| `chipDefaults`                             | Chip size, shape, elevation and selected icon                                |
+| `buttonDefaults`                           | Button size, variant, shape and press shape morph                            |
+| `switchSize`                               | Switch (`small` / `medium`)                                                  |
+| `iconButtonDefaults`                       | IconButton size, width, variant and shape                                    |
+| `cardDefaults`                             | Card color                                                                   |
+| `sliderDefaults`                           | Slider size, appearance, wheel input and value indicator                     |
+| `listItemDefaults`                         | ListItem size, shape and appearance                                          |
+| `selectDefaults`                           | Select and Combobox selected checkmarks (`showSelectedIcon`)                 |
+| `appearance`                               | Shared Slider and ListItem appearance                                        |
+| `menuColor`                                | Menu and Select/Combobox menus                                               |
+| `datePickerDefaults`, `timePickerDefaults` | Picker preferences                                                           |
+| `snackbarDefaults`                         | Programmatic [Snackbar](../components/snackbar) preferences                  |
 
 Call `provideM3Defaults` in an ancestor's setup to set subtree defaults. `M3DefaultsOptions` shares the plugin's preset, style and component defaults, excluding locale, Snackbar and directive options. A preset supplies component defaults to the subtree. CSS imported by the preset entry remains global.
 
-Omitted fields inherit from the parent. Use refs or computed values for reactive defaults.
+Call the helper once in setup with all defaults for the subtree. Omitted fields inherit from the parent. A ref or computed value that resolves to `undefined` falls back to the same layer’s preset, then the parent. Component-specific shapes take precedence over the shared `shape`.
 
 ```vue
 <script setup lang="ts">
@@ -90,7 +89,8 @@ import { provideM3Defaults } from '@chillet/m3-vue';
 
 const compact = ref(true);
 provideM3Defaults({
-  buttonDefaults: { size: computed(() => (compact.value ? 'small' : undefined)) },
+  shape: 'rounded',
+  buttonDefaults: { variant: 'tonal', size: computed(() => (compact.value ? 'small' : undefined)) },
   sliderDefaults: { wheel: false },
 });
 </script>

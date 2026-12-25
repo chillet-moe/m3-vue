@@ -32,6 +32,8 @@ Cards provide a flexible surface for grouped content, with elevated, filled, out
   </Card>
 </DemoContainer>
 
+Set `cardDefaults.color` for an application default or use `provideM3Defaults({ cardDefaults: { color: 'outlined' } })` for a subtree. An explicit `color` prop takes precedence.
+
 ## Examples
 
 ### Default

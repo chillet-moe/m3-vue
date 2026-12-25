@@ -54,7 +54,7 @@ TimePicker 的数字显示、键盘输入、时段控件及周围间距会继承
 
 `format` 选择 `12h` 或 `24h`；`inputMode` 选择 `clock` 或 `keyboard`。显式属性优先于 `timePickerContextKey` 中对应的值。未设置格式偏好时，独立 TimePicker 遵循配置的区域设置或浏览器区域设置，TextField 内嵌的时间选择器使用 `24h`。未设置输入模式偏好时，12 小时制选择器默认使用时钟，24 小时制选择器默认使用键盘输入。用户可在选择器打开时切换模式。
 
-可通过 `M3VuePlugin` 设置 `timePickerDefaults.format` 和 `timePickerDefaults.inputMode`，或通过上下文配置子树。独立和 TextField 内嵌的时间选择器都会继承这些偏好。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
+可通过 `M3VuePlugin` 设置 `timePickerDefaults.format` 和 `timePickerDefaults.inputMode`，或使用 `provideM3Defaults` 设置子树默认值。独立和 TextField 内嵌的时间选择器都会继承这些偏好。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
 
 ## 示例
 

@@ -80,13 +80,13 @@ it('applies the preset label behavior and emits only explicit differences', asyn
     expect(host.querySelector('label')).toBeNull();
     expect(host.querySelector('input')?.getAttribute('aria-label')).toBe('Name');
     expect(customizationCode(customization.state, customization.resolvedTokens.value, {}).setup).not.toContain(
-      'fieldLabelBehavior',
+      'labelBehavior',
     );
     customization.setDefault('fieldLabelBehavior', 'floating');
     await nextTick();
     expect(host.querySelector('label')?.textContent).toBe('Name');
     expect(customizationCode(customization.state, customization.resolvedTokens.value, {}).setup).toContain(
-      '"fieldLabelBehavior": "floating"',
+      '"labelBehavior": "floating"',
     );
     customization.setDefault('fieldLabelBehavior', '');
     await nextTick();

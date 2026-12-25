@@ -235,6 +235,8 @@ async function sample() {
         <template #prefix>Hex</template>
         <template #trailing>
           <IconButton
+            variant="standard"
+            width="default"
             icon="content_copy"
             size="extra-small"
             :title="names.copyHex"
@@ -244,6 +246,8 @@ async function sample() {
         </template>
       </TextField>
       <IconButton
+        variant="standard"
+        width="default"
         v-if="sampler"
         icon="colorize"
         size="extra-small"
@@ -252,6 +256,8 @@ async function sample() {
         @click="sample"
       />
       <IconButton
+        variant="standard"
+        width="default"
         v-if="defaultValue"
         icon="restart_alt"
         size="extra-small"
@@ -285,6 +291,7 @@ async function sample() {
       <Button
         v-dropdown="settings?.menuRef"
         class="m3-color-settings"
+        variant="text"
         size="extra-small"
         trailing-icon="tune"
         aria-haspopup="menu"

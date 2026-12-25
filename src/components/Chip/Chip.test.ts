@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { createApp, h, nextTick, provide, ref } from 'vue';
+import { createApp, h, nextTick, ref } from 'vue';
 
 import { ChipGroup } from '@/components/ChipGroup';
 import { SelectionGroup } from '@/components/SelectionGroup';
 import type { SelectionGroupModelValue } from '@/components/SelectionGroup/SelectionGroupContext';
-import { M3VuePlugin, chipSizeContextKey, type TextFieldSize } from '@/index';
+import { M3VuePlugin, provideM3Defaults, type TextFieldSize } from '@/index';
 import Chip from './Chip.vue';
 
 afterEach(() => {
@@ -18,12 +18,12 @@ describe('Chip', () => {
     const localSize = ref<TextFieldSize>('medium');
     const subtree = {
       setup() {
-        provide(chipSizeContextKey, localSize);
+        provideM3Defaults({ chipDefaults: { size: localSize } });
         return () => h('div', [h(Chip), h(Chip, { size: 'extra-small' })]);
       },
     };
     const app = createApp(() => h('div', [h(Chip), h(subtree)]));
-    app.use(M3VuePlugin, { chipSize: appSize });
+    app.use(M3VuePlugin, { chipDefaults: { size: appSize } });
     const host = document.createElement('div');
     app.mount(host);
     try {

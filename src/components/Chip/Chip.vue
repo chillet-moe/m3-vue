@@ -3,7 +3,7 @@ import { vActivationMotion } from '@/internal/activationMotion';
 import { vFocusRing } from '@/directives/FocusRing';
 import { useShape, type M3Shape } from '@/styles/shape';
 import { vStateLayer } from '@/components/StateLayer/state-layer';
-import { chipSizeContextKey } from './ChipContext';
+import { chipContextKey } from './ChipContext';
 import { computed, inject, unref } from 'vue';
 
 import { usePressShapeMorphAttrs } from '@/composables/usePressShapeMorph';
@@ -51,11 +51,11 @@ export type ChipProps = {
 
 const props = withDefaults(defineProps<ChipProps>(), {
   variant: 'filter',
-  elevated: false,
+  elevated: undefined,
   leadingIcon: undefined,
   trailingIcon: undefined,
   avatarSrc: undefined,
-  selectedIcon: 'check',
+  selectedIcon: undefined,
   disabled: false,
   name: undefined,
   value: undefined,
@@ -63,6 +63,12 @@ const props = withDefaults(defineProps<ChipProps>(), {
 });
 
 const selected = defineModel<boolean>({ default: false });
+
+const defaults = inject(chipContextKey, undefined);
+const size = computed(() => props.size ?? unref(defaults?.size) ?? 'extra-small');
+const shape = useShape(() => props.shape ?? unref(defaults?.shape));
+const elevated = computed(() => props.elevated ?? unref(defaults?.elevated) ?? false);
+const selectedIcon = computed(() => props.selectedIcon ?? unref(defaults?.selectedIcon) ?? 'check');
 
 const selectableVariant = computed(() => {
   return props.variant === 'filter' || props.variant === 'input';
@@ -82,7 +88,7 @@ const isSelected = computed(() => selectable.value && selectionItem.isSelected.v
 const leadingSource = computed(() => {
   if (props.variant === 'input' && props.avatarSrc) return 'avatar';
   if (props.leadingIcon) return 'icon';
-  if (props.variant === 'filter' && isSelected.value && props.selectedIcon) return 'selected-icon';
+  if (props.variant === 'filter' && isSelected.value && selectedIcon.value) return 'selected-icon';
   return undefined;
 });
 const hasTrailing = computed(() => selectableVariant.value && Boolean(props.trailingIcon));
@@ -98,9 +104,6 @@ defineSlots<{
   /** Main chip label. */
   default(): any;
 }>();
-const inheritedSize = inject(chipSizeContextKey, undefined);
-const size = computed(() => props.size ?? unref(inheritedSize) ?? 'extra-small');
-const shape = useShape(() => props.shape);
 </script>
 
 <template>

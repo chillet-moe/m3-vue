@@ -26,7 +26,7 @@ const props = ref({ min: 0, max: 100, step: 1 });
 
 ## 尺寸
 
-使用 `size="extra-small"`、`size="small"` 或 `size="medium"`，可与相同尺寸的单行 TextField 对齐。在 `M3VuePlugin` 中设置 `fieldSize` 作为应用默认值，或通过 `fieldContextKey` 为子树提供 `size`。字段上显式设置的 `size` 优先级最高。默认回退尺寸为 `extra-small`；compact 预设提供 `small`，并搭配紧凑排版和间距。
+使用 `size="extra-small"`、`size="small"` 或 `size="medium"`，可与相同尺寸的单行 TextField 对齐。在 `M3VuePlugin` 中设置 `fieldDefaults.size` 作为应用默认值，或使用 `provideM3Defaults({ fieldDefaults: { size } })` 设置子树默认值。字段上显式设置的 `size` 优先级最高。默认回退尺寸为 `extra-small`；compact 预设提供 `small`，并搭配紧凑排版和间距。
 
 使用 `shape` 选择 `rounded`、`square`、`minimal` 或 `sharp`。SliderField 会依次采用字段的形状设置、共享形状默认值；如果都未设置，则回退为 `square`。其静止状态边框使用与 outlined Button 相同的尺寸和颜色 token。
 

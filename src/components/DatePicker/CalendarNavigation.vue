@@ -27,6 +27,7 @@ const list = computed(() =>
     <IconButton
       icon="chevron_left"
       variant="standard"
+      width="default"
       size="small"
       :disabled="!picker.canGoPreviousMonth.value"
       :aria-label="messages.previousMonth"
@@ -50,6 +51,7 @@ const list = computed(() =>
     <IconButton
       icon="chevron_right"
       variant="standard"
+      width="default"
       size="small"
       :disabled="!picker.canGoNextMonth.value"
       :aria-label="messages.nextMonth"
@@ -60,6 +62,7 @@ const list = computed(() =>
     <IconButton
       icon="chevron_left"
       variant="standard"
+      width="default"
       size="small"
       :disabled="!picker.canGoPreviousYear.value"
       :aria-label="messages.previousYear"
@@ -83,6 +86,7 @@ const list = computed(() =>
     <IconButton
       icon="chevron_right"
       variant="standard"
+      width="default"
       size="small"
       :disabled="!picker.canGoNextYear.value"
       :aria-label="messages.nextYear"

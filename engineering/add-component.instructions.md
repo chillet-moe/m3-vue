@@ -12,24 +12,24 @@ Material 组件的规范、视觉状态和动画可参考 [Material Components f
 
 ## 2. 接入可覆盖的默认值
 
-对上一步确定为应用或子树偏好的属性，先从[定制指南](../docs/zh-Hans/guides/styling.md)找到对应的插件选项，再沿着同类组件找到公开的 context key 和读取逻辑。库的覆盖顺序从高到低为 **实例 prop → 子树默认值 → 应用显式插件选项 → 所选预设的 defaults → 组件兜底值**。
+对上一步确定为应用或子树偏好的属性，先从[定制指南](../docs/zh-Hans/guides/styling.md)找到对应的插件选项，再沿着同类组件找到公开的 context key 和读取逻辑。库的覆盖顺序从高到低为 **实例 prop → 当前子树覆盖值 → 本层预设 → 父级配置 → 应用显式插件选项 → 应用预设 → 组件兜底值**。
 
-**复用已有偏好。** 单行字段共享 `fieldSize` 和 `fieldContextKey`，菜单项和导航行共享 `rowSize`。新组件属于这些家族时，直接消费相同的配置，并使用对应的尺寸样式。下表以单行字段为例。
+**复用已有偏好。** 单行字段共享 `fieldDefaults.size` 和 `fieldContextKey`，菜单项和导航行共享 `rowSize`。新组件属于这些家族时，直接消费相同的配置，并使用对应的尺寸样式。下表以单行字段为例。
 
-| 使用场景                                              | 尺寸由谁决定                                                                                         |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 未安装插件，或使用没有指定字段尺寸的 default 预设     | `useFieldSize` 返回字段的兜底值。普通单行字段为 `medium`，SliderField 传入自己的兜底值 `extra-small` |
-| 安装 compact 预设                                     | 预设提供 `fieldSize: 'small'`，同一面板里的字段随之对齐                                              |
-| 安装 compact 并显式指定插件选项 `fieldSize: 'medium'` | 插件把显式值提供给应用中的字段                                                                       |
-| 面板提供 `fieldContextKey`，其中 `size` 为 `small`    | 面板内的字段使用最近的配置                                                                           |
-| 面板中的某个字段显式传入 `size="extra-small"`         | 该实例使用自己的 prop                                                                                |
+| 使用场景                                                            | 尺寸由谁决定                                                                                         |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 未安装插件，或使用没有指定字段尺寸的 default 预设                   | `useFieldSize` 返回字段的兜底值。普通单行字段为 `medium`，SliderField 传入自己的兜底值 `extra-small` |
+| 安装 compact 预设                                                   | 预设提供 `fieldDefaults: { size: 'small' }`，同一面板里的字段随之对齐                                |
+| 安装 compact 并显式指定插件选项 `fieldDefaults: { size: 'medium' }` | 插件把显式值提供给应用中的字段                                                                       |
+| 面板调用 `provideM3Defaults({ fieldDefaults: { size: 'small' } })`  | 面板内的字段使用最近的配置                                                                           |
+| 面板中的某个字段显式传入 `size="extra-small"`                       | 该实例使用自己的 prop                                                                                |
 
 组件保留 prop 的“未指定”状态，把兜底值放在读取上下文之后。对允许继承的布尔 prop，区分省略和显式 `false`。上下文接受 ref 时保留响应性。字段尺寸的现成实现见 [useFieldSize](../src/components/TextField/FieldContext.ts)、[SliderField](../src/components/SliderField/SliderField.vue) 和[字段尺寸样式](../src/styles/field-size.css)。
 
 **引入新的可配置偏好。** 当现有选项无法表达实际用途时，需要接通以下入口。
 
 1. 在拥有该偏好的模块定义类型和公开的 `InjectionKey`。应用安装和子树覆盖使用同一个 key。直接 `provide(key, object)` 会替换最近的整个对象。对象形式的配置组使用 [provideDefaultsGroup](../src/internal/defaultsGroup.ts) 按字段继承父级偏好。
-2. 将 [M3VuePlugin](../src/plugin.ts) 和 `provideM3Defaults` 共享的配置接入相应安装函数。样式和字段配置见[样式默认值](../src/styles/context.ts)，交互配置见[组件默认值](../src/defaults.ts)。新增对象形式的配置组时，更新 `src/defaults.ts` 的预设合并逻辑，使应用只覆盖其中一项时仍保留预设中的其他项。
+2. 将 [M3VuePlugin](../src/plugin.ts) 和 `provideM3Defaults` 共享的配置接入相应安装函数。在[组件默认值](../src/defaults.ts) 中将配置和对应预设一起传给 `provideDefaultsGroup`，按字段继承。
 3. 确认 default 和 compact 下的有效值。预设有意改变组件偏好时，在[预设定义](../src/presets/definitions.ts)中声明差异。沿用兜底值时可省略该项。排版、密度和颜色通过主题 CSS 生效，Vue 组件默认值通过插件安装预设生效。字段几何与密度的关系见[尺寸规则](density.md)。
 4. 若文档站的定制面板提供这个新选项，核对其控件、预设值读取、子树预览及代码导出。面板已有的共享选项可直接用于新组件。[定制面板的选项映射](../docs/.vitepress/customization/defaults.ts)
 

@@ -58,7 +58,7 @@ values in `timePickerContextKey`. Without a format preference, standalone TimePi
 browser locale, while TextField's embedded time picker uses `24h`. Without an input-mode preference, 12-hour pickers
 start with the clock and 24-hour pickers start with keyboard input. Users can switch modes within an open picker.
 
-Set `timePickerDefaults.format` and `timePickerDefaults.inputMode` through `M3VuePlugin`, or provide the context for
+Set `timePickerDefaults.format` and `timePickerDefaults.inputMode` through `M3VuePlugin`, or use `provideM3Defaults` for
 a subtree. Both standalone and TextField time pickers inherit these preferences. See
 [component defaults](/getting-started#component-defaults).
 

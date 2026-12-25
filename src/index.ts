@@ -10,7 +10,6 @@ export * from './locales';
 // Shapes
 export * from './shapes/animatable';
 export * from './shapes/animatableSmall';
-export * from './styles/context';
 export * from './styles/appearance';
 
 // Composables
@@ -102,7 +101,6 @@ export { M3VueResolver } from './resolver';
 export { M3VuePlugin } from './plugin';
 
 export type { M3VuePluginOptions } from './plugin';
-export type { M3FieldOptions, M3ShapeOptions } from './styles/context';
 export { provideM3Defaults, type M3DefaultsOptions, type M3ComponentDefaultsOptions } from './defaults';
 
 export { createOverlayHost, provideOverlayHost, useOverlayHost } from './internal/overlayHost/overlayHost';

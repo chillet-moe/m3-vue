@@ -50,9 +50,9 @@ const fieldDefaults = inject(fieldContextKey, undefined);
 const externalLabels = computed(() => unref(fieldDefaults?.labelBehavior) === 'external');
 provideM3Defaults({
   rowSize: 'small',
-  fieldSize: 'small',
+  fieldDefaults: { size: 'small' },
   buttonDefaults: { size: 'small' },
-  iconButtonSize: 'small',
+  iconButtonDefaults: { size: 'small' },
   sliderDefaults: { size: 'small', wheel: false, valueIndicator: false },
 });
 

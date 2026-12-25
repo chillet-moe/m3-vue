@@ -48,5 +48,6 @@ const app = createApp({
       ]);
   },
 });
-if (new URLSearchParams(location.search).has('tooltips')) app.use(M3VuePlugin, { fieldLabelTooltip: true });
+if (new URLSearchParams(location.search).has('tooltips'))
+  app.use(M3VuePlugin, { fieldDefaults: { labelTooltip: true } });
 app.mount('#app');

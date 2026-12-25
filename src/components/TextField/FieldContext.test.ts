@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
-import { createApp, defineComponent, h, inject, nextTick, provide, ref } from 'vue';
+import { createApp, defineComponent, h, nextTick, ref } from 'vue';
 import {
   fieldContextKey,
+  provideM3Defaults,
   type FieldContext,
   TextField,
   SliderField,
@@ -46,14 +47,14 @@ describe('field size defaults', () => {
       ];
       const Subtree = defineComponent({
         setup() {
-          const inherited = inject(fieldContextKey, {});
-          provide(fieldContextKey, { ...inherited, size: subtreeSize });
+          provideM3Defaults({ fieldDefaults: { size: subtreeSize } });
           return () => h('section', [...controls('local'), ...controls('explicit', true)]);
         },
       });
       const app = createApp(() => h('div', [...controls('app'), h(Subtree)]));
       if (installation === 'provide') app.provide(fieldContextKey, { size, shape, labelClearance });
-      if (installation === 'plugin') app.use(M3VuePlugin, { fieldSize: size, shape });
+      if (installation === 'plugin')
+        app.use(M3VuePlugin, { fieldDefaults: { size, shape, labelClearance }, shape: 'sharp' });
       const container = document.createElement('div');
       document.body.appendChild(container);
       app.mount(container);
@@ -78,11 +79,10 @@ describe('field size defaults', () => {
         expectSizes('explicit', 'extra-small');
         if (installation !== 'unconfigured') {
           expect(element('local-input').dataset.shape).toBe('rounded');
-          shape.value = 'square';
-        }
-        if (installation === 'provide') {
           expect(element('local-input').style.marginBlockStart).toBe('0.5rem');
           expect(element('local-select').style.marginBlockStart).toBe('0.5rem');
+
+          shape.value = 'square';
           labelClearance.value = '1rem';
         }
         size.value = 'extra-small';
@@ -91,8 +91,11 @@ describe('field size defaults', () => {
         expectSizes('app', installation === 'unconfigured' ? undefined : size.value);
         expectSizes('local', 'small');
         expectSizes('explicit', 'extra-small');
-        if (installation !== 'unconfigured') expect(element('local-input').dataset.shape).toBe('square');
-        if (installation === 'provide') expect(element('local-select').style.marginBlockStart).toBe('1rem');
+        if (installation !== 'unconfigured') {
+          expect(element('local-input').dataset.shape).toBe('square');
+          expect(element('local-select').style.marginBlockStart).toBe('1rem');
+        }
+
         size.value = undefined;
         explicitSize.value = undefined;
         await nextTick();
@@ -105,7 +108,7 @@ describe('field size defaults', () => {
   );
 
   it('exports typed field and plugin configuration', () => {
-    expectTypeOf<FieldContext['size']>().toEqualTypeOf<M3VuePluginOptions['fieldSize']>();
+    expectTypeOf<FieldContext>().toEqualTypeOf<NonNullable<M3VuePluginOptions['fieldDefaults']>>();
     expectTypeOf<'large'>().not.toExtend<NonNullable<FieldContext['size']>>();
   });
 });

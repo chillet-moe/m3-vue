@@ -1,23 +1,26 @@
-import { computed, inject, provide, unref, type App, type InjectionKey } from 'vue';
+import { computed, inject, isRef, provide, unref, type App, type InjectionKey } from 'vue';
 
-/** Group fields are MaybeRefs. Preserve unrelated context fields supplied by parent components. */
+/** Preserve composition state and resolve reactive overrides before the local preset and parent. */
 export function provideDefaultsGroup<T extends object>(
   app: App | undefined,
   key: InjectionKey<T>,
   defaults: T | undefined,
+  preset?: T,
 ) {
-  if (defaults === undefined) return;
-  if (app) {
-    app.provide(key, defaults);
-    return;
+  if (!defaults && !preset) return;
+
+  const parent = app ? undefined : inject(key, undefined);
+  const context = { ...parent };
+  for (const field of Object.keys({ ...preset, ...defaults }) as Array<keyof T>) {
+    const value = defaults?.[field] ?? preset?.[field];
+    if (value === undefined) continue;
+
+    const resolved = isRef(value)
+      ? computed(() => unref(defaults?.[field]) ?? unref(preset?.[field]) ?? unref(parent?.[field]))
+      : value;
+    Object.assign(context, { [field]: resolved });
   }
 
-  const inherited = inject(key, undefined);
-  const context = { ...inherited };
-  for (const field of Object.keys(defaults) as Array<keyof T>) {
-    if (defaults[field] === undefined) continue;
-    Object.assign(context, { [field]: computed(() => unref(defaults[field]) ?? unref(inherited?.[field])) });
-  }
-
-  provide(key, context as T);
+  if (app) app.provide(key, context as T);
+  else provide(key, context as T);
 }

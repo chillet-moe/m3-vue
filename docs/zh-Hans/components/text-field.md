@@ -51,13 +51,13 @@ TextField 涵盖 Material 3 的基础输入场景，包括辅助文本、验证�
   </div>
 </DemoContainer>
 
-标签遵循共享的 `fieldLabelBehavior` 默认值（`floating`；compact 中为 `external`）。可用 `label-behavior` 覆盖。External 模式不显示内置标签和描边缺口，不应用 `labelClearance`，并将 `label` 用作无障碍名称的回退值。启用 `label-tooltip` 后，悬停或聚焦时会显示外部标签。有关标签和工具提示默认值，请参阅[字段布局](../guides/field-layout#标签行为)。
+标签遵循共享的 `fieldDefaults.labelBehavior` 默认值（`floating`；compact 中为 `external`）。可用 `label-behavior` 覆盖。External 模式不显示内置标签和描边缺口，不应用 `labelClearance`，并将 `label` 用作无障碍名称的回退值。启用 `label-tooltip` 后，悬停或聚焦时会显示外部标签。有关标签和工具提示默认值，请参阅[字段布局](../guides/field-layout#标签行为)。
 
 ## 示例
 
 ### 尺寸与工具栏对齐
 
-单行字段支持 `extra-small`（32px）、`small`（40px）和 `medium`（56px），与 Button 的尺寸名称一致。`size` 属性优先于 `fieldContextKey` 中的 `size`，内置回退值为 `medium`。可在 `M3VuePlugin` 中设置 `fieldSize` 作为应用默认值，或通过上下文配置子树。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。前置和后置图标插槽会保持相应的容器高度。多行字段始终使用 `medium`；最终高度仍由内容和 `rows` 决定。
+单行字段支持 `extra-small`（32px）、`small`（40px）和 `medium`（56px），与 Button 的尺寸名称一致。`size` 属性优先于 `fieldContextKey` 中的 `size`，内置回退值为 `medium`。可在 `M3VuePlugin` 中设置 `fieldDefaults.size` 作为应用默认值，或使用 `provideM3Defaults` 设置子树默认值。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。前置和后置图标插槽会保持相应的容器高度。多行字段始终使用 `medium`；最终高度仍由内容和 `rows` 决定。
 
 前缀和后缀内容使用输入文本的排版，并保持所选单行字段的高度。
 

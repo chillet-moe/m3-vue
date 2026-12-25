@@ -83,6 +83,8 @@ helper. `ButtonGroup` inherits its parent's `pressShapeMorph` when its own prop 
   <ButtonSizes />
 </DemoContainer>
 
+Set `buttonDefaults.variant` and `buttonDefaults.shape` for application defaults, or use these fields in `provideM3Defaults({ buttonDefaults: { variant: 'tonal', shape: 'rounded' } })` for a subtree.
+
 ### Shapes
 
 <DemoContainer :src="ButtonShapesSrc">

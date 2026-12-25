@@ -207,7 +207,7 @@ try {
   assert((await setupCode.textContent())?.includes('presets/compact'));
   assert((await setupCode.textContent())?.includes('"size": "extra-small"'));
   assert((await setupCode.textContent())?.includes('"rowSize": "extra-small"'));
-  assert((await setupCode.textContent())?.includes('"fieldLabelBehavior": "floating"'));
+  assert((await setupCode.textContent())?.includes('"labelBehavior": "floating"'));
   assert((await setupCode.textContent())?.includes('"shape": "minimal"'));
   assert((await panel.locator('.customization-code').last().textContent())?.includes('--md-density: 3;'));
   const cssCode = await panel.locator('.customization-code').last().textContent();

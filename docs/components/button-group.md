@@ -42,6 +42,8 @@ watch(
 
 Button groups keep a related set of options visually connected while preserving single- or multi-selection behavior.
 
+Set the group’s `variant` prop to change its appearance. It defaults to `tonal`. Group size, shape and press shape morph inherit from `buttonDefaults` unless overridden.
+
 <DemoContainer :viewport="false">
   <ButtonGroup v-bind="props" v-model="modelValue" name="button-group-docs">
     <ButtonGroupItem value="option-1">Option 1</ButtonGroupItem>

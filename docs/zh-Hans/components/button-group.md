@@ -42,6 +42,8 @@ watch(
 
 ButtonGroup 将相关选项以视觉方式组合在一起，同时支持单选或多选。
 
+通过组的 `variant` 属性设置变体，默认值为 `tonal`。组的尺寸、形状和按压形变在未覆盖时继承 `buttonDefaults`。
+
 <DemoContainer :viewport="false">
   <ButtonGroup v-bind="props" v-model="modelValue" name="button-group-docs">
     <ButtonGroupItem value="option-1">选项 1</ButtonGroupItem>

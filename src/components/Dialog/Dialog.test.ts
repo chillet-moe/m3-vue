@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref } from 'vue';
+import { Button } from '@/components/Button';
+import { provideM3Defaults } from '@/defaults';
 import Dialog from './Dialog.vue';
 
 function installDialogPolyfill() {
@@ -225,4 +227,30 @@ describe('Dialog', () => {
 
     app.unmount();
   });
+});
+
+it('defaults only action buttons to text and preserves the inherited size', () => {
+  const app = createApp({
+    setup() {
+      provideM3Defaults({ buttonDefaults: { variant: 'outlined', size: 'extra-small' } });
+      return () =>
+        h(
+          Dialog,
+          {},
+          {
+            default: () => h(Button, {}, () => 'Edit'),
+            actions: () => h(Button, {}, () => 'OK'),
+          },
+        );
+    },
+  });
+  const host = document.createElement('div');
+  app.mount(host);
+  try {
+    const buttons = host.querySelectorAll<HTMLElement>('[data-scope="button"]');
+    expect(buttons[0]!.dataset.variant).toBe('outlined');
+    expect(buttons[1]!.dataset).toMatchObject({ variant: 'text', size: 'extra-small' });
+  } finally {
+    app.unmount();
+  }
 });

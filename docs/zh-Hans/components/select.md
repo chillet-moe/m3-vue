@@ -54,17 +54,17 @@ Select 提供锚定菜单以供选择一个或多个选项，并支持可选图�
 
 <ApiTable component="Select" v-model="props" :exclude="['options', 'multiple']" />
 
-标签遵循共享的 `fieldLabelBehavior` 默认值（`floating`；compact 中为 `external`）。可用 `label-behavior` 覆盖。External 模式不显示内置标签和描边缺口，不应用 `labelClearance`，并将 `label` 用作无障碍名称的回退值。启用 `label-tooltip` 后，悬停或聚焦时会显示外部标签。有关标签和工具提示默认值，请参阅[字段布局](../guides/field-layout#标签行为)。
+标签遵循共享的 `fieldDefaults.labelBehavior` 默认值（`floating`；compact 中为 `external`）。可用 `label-behavior` 覆盖。External 模式不显示内置标签和描边缺口，不应用 `labelClearance`，并将 `label` 用作无障碍名称的回退值。启用 `label-tooltip` 后，悬停或聚焦时会显示外部标签。有关标签和工具提示默认值，请参阅[字段布局](../guides/field-layout#标签行为)。
 
 ## 菜单外观
 
-`menuColor` 会覆盖共享的 Menu 颜色偏好，内置回退值为 `standard`。可通过插件的 `menuColor` 配置，或提供 `menuDefaultsContextKey`，让菜单共享调色板。详见[Menu 颜色](./menu#颜色)。
+`menuColor` 会覆盖共享的 Menu 颜色偏好，内置回退值为 `standard`。可通过插件的 `menuColor` 配置，或使用 `provideM3Defaults({ menuColor })` 让菜单共享调色板。详见[Menu 颜色](./menu#颜色)。
 
 ### 选中标记
 
 在 Select 或 Combobox 上设置 `:show-selected-icon="false"`，可隐藏选中标记，同时保留选中背景、前置内容和选择语义。没有前置内容的行不会预留选中标记的空间，选中时文本也不会偏移。使用自定义 `list` 插槽中的 `SelectItem` 行时同样适用。
 
-如需设置应用级默认值，可使用 `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`。如需设置子树默认值，可在 setup 中调用 `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })`。也可直接使用公开的 `selectContextKey` 提供默认值。优先级为：实例 prop → 子树默认值 → 应用默认值 → `true`。`provideM3Defaults` 会继承未指定的字段；ref 保持响应性，将偏好值或 prop 设为 `undefined` 即可恢复继承。
+如需设置应用级默认值，可使用 `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`。如需设置子树默认值，可在 setup 中调用 `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })`。直接通过 `selectContextKey` 提供值会替换整个上下文对象。优先级为：实例 prop → 子树默认值 → 应用默认值 → `true`。`provideM3Defaults` 会继承未指定的字段；ref 保持响应性，将偏好值或 prop 设为 `undefined` 即可恢复继承。
 
 ## 虚拟列表 {#外部虚拟列表}
 
@@ -106,7 +106,7 @@ Select 和 Combobox 会自动对长列表使用虚拟滚动。照常传入所有
 
 ### 尺寸与工具栏对齐
 
-Select 和 Combobox 与 TextField 使用相同的触发器尺寸：`extra-small`（32px）、`small`（40px）和 `medium`（56px）。`size` 属性优先于 `fieldContextKey` 中的 `size`，内置回退值为 `medium`。可通过 `M3VuePlugin` 配置 `fieldSize`，或通过上下文配置子树。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
+Select 和 Combobox 与 TextField 使用相同的触发器尺寸：`extra-small`（32px）、`small`（40px）和 `medium`（56px）。`size` 属性优先于 `fieldContextKey` 中的 `size`，内置回退值为 `medium`。可通过 `M3VuePlugin` 配置 `fieldDefaults.size`，或使用 `provideM3Defaults` 设置子树默认值。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
 
 <DemoContainer :src="FieldSizesSrc">
   <FieldSizes />

@@ -5,6 +5,9 @@ import { createApp, defineComponent, h, nextTick, provide, ref } from 'vue';
 import {
   Button,
   ButtonGroup,
+  ButtonGroupItem,
+  Card,
+  Chip,
   ListItem,
   IconButton,
   Slider,
@@ -79,7 +82,7 @@ describe('component defaults', () => {
       const app = createApp(() => h('main', [controls('app'), controls('explicit', true), h(Subtree)]));
       const options = {
         buttonDefaults: { size },
-        iconButtonSize: size,
+        iconButtonDefaults: { size },
         sliderDefaults: { size, appearance },
         menuColor: color,
         datePickerDefaults: { firstDayOfWeek },
@@ -259,7 +262,7 @@ it('scopes preset defaults and inherits individual fields through nested overrid
   const behavior = ref<'floating' | undefined>('floating');
   const Inner = defineComponent({
     setup() {
-      provideM3Defaults({ fieldLabelBehavior: behavior });
+      provideM3Defaults({ fieldDefaults: { labelBehavior: behavior } });
       return () => h(TextField, { modelValue: '' });
     },
   });
@@ -289,6 +292,119 @@ it('scopes preset defaults and inherits individual fields through nested overrid
     behavior.value = undefined;
     await nextTick();
     expect(field.dataset.labelBehavior).toBe('external');
+  } finally {
+    app.unmount();
+  }
+});
+
+it('inherits Button preferences across variant overrides while groups own their variant', async () => {
+  const size = ref<'medium' | undefined>('medium');
+  const variant = ref<'text' | undefined>('text');
+  const Inner = defineComponent({
+    setup() {
+      provideM3Defaults({ buttonDefaults: { variant } });
+      const item = () => h(ButtonGroupItem, { value: 'a' }, () => 'A');
+      return () =>
+        h('section', [
+          h(Button),
+          h(ButtonGroup, { name: 'default' }, item),
+          h(
+            ButtonGroup,
+            { name: 'explicit', variant: 'outlined', size: 'large', shape: 'square', pressShapeMorph: true },
+            item,
+          ),
+        ]);
+    },
+  });
+  const app = createApp({
+    setup() {
+      provideM3Defaults({ preset: presets.compact, shape: 'rounded', buttonDefaults: { size, variant: 'tonal' } });
+      return () => h(Inner);
+    },
+  });
+  app.use(M3VuePlugin, {
+    shape: 'minimal',
+    buttonDefaults: { size: 'extra-small', variant: 'outlined', pressShapeMorph: false },
+  });
+  const host = document.createElement('div');
+  app.mount(host);
+  try {
+    const buttons = host.querySelectorAll<HTMLElement>('[data-scope="button"]');
+    const group = host.querySelector<HTMLElement>('[data-scope="button-group"]')!;
+    expect(buttons[0]!.dataset).toMatchObject({
+      variant: 'text',
+      size: 'medium',
+      shape: 'rounded',
+      pressShapeMorph: 'false',
+    });
+    expect(group.dataset.size).toBe('medium');
+    expect(buttons[1]!.dataset).toMatchObject({
+      variant: 'tonal',
+      size: 'medium',
+      shape: 'rounded',
+      pressShapeMorph: 'false',
+    });
+    expect(buttons[2]!.dataset).toMatchObject({
+      variant: 'outlined',
+      size: 'large',
+      shape: 'square',
+      pressShapeMorph: 'true',
+    });
+
+    size.value = undefined;
+    variant.value = undefined;
+    await nextTick();
+    expect(buttons[0]!.dataset).toMatchObject({ size: 'small', variant: 'tonal' });
+    expect(group.dataset.size).toBe('small');
+    expect(buttons[1]!.dataset.size).toBe('small');
+  } finally {
+    app.unmount();
+  }
+});
+
+it('keeps component shapes independent and allows explicit chip overrides', () => {
+  const app = createApp({
+    setup() {
+      provideM3Defaults({
+        shape: 'minimal',
+        iconButtonDefaults: { width: 'narrow' },
+        chipDefaults: { selectedIcon: false },
+      });
+      return () =>
+        h('div', [
+          h(Button),
+          h(ListItem),
+          h(Card),
+          h(IconButton, { icon: 'add' }),
+          h(Chip, { modelValue: true }),
+          h(Chip, { modelValue: true, selectedIcon: 'check', elevated: false }),
+        ]);
+    },
+  });
+  app.use(M3VuePlugin, {
+    preset: presets.compact,
+    buttonDefaults: { shape: 'rounded' },
+    cardDefaults: { color: 'outlined' },
+    iconButtonDefaults: { variant: 'tonal', shape: 'square' },
+    chipDefaults: { shape: 'sharp', elevated: true },
+  });
+  const host = document.createElement('div');
+  app.mount(host);
+  try {
+    const root = (scope: string) => host.querySelector<HTMLElement>(`[data-scope="${scope}"][data-part="root"]`)!;
+    expect(root('button').dataset.shape).toBe('rounded');
+    expect(root('item').dataset.shape).toBe('minimal');
+    expect(root('card').dataset.color).toBe('outlined');
+    expect(root('icon-button').dataset).toMatchObject({
+      size: 'extra-small',
+      width: 'narrow',
+      variant: 'tonal',
+      shape: 'square',
+    });
+    const chips = host.querySelectorAll<HTMLElement>('[data-scope="chip"]');
+    expect(chips[0]!.dataset).toMatchObject({ shape: 'sharp', elevated: 'true', selected: 'true' });
+    expect(chips[0]!.querySelector('[data-part="leading"]')).toBeNull();
+    expect(chips[1]!.dataset).toMatchObject({ elevated: 'false', leadingSource: 'selected-icon' });
   } finally {
     app.unmount();
   }

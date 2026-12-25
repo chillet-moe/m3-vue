@@ -94,7 +94,7 @@ it('compact installs external labels, while application and component overrides 
         h(Combobox, { label: 'Material', options: [] }),
       ]),
     );
-    app.use(M3VuePlugin, { preset: presets.compact, fieldLabelBehavior: override });
+    app.use(M3VuePlugin, { preset: presets.compact, fieldDefaults: { labelBehavior: override } });
     app.mount(host);
     try {
       expect(host.querySelectorAll('label')).toHaveLength(override ? 3 : 0);

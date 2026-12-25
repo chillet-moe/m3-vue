@@ -13,4 +13,4 @@ export interface ButtonContext {
 export const buttonContextKey: InjectionKey<ButtonContext> = Symbol('ButtonContext');
 
 /** Application/subtree preferences, excluding action semantics and state. */
-export type ButtonDefaults = Pick<ButtonContext, 'size' | 'pressShapeMorph'>;
+export type ButtonDefaults = Pick<ButtonContext, 'size' | 'variant' | 'shape' | 'pressShapeMorph'>;

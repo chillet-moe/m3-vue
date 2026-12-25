@@ -155,8 +155,7 @@ See [Row sizes](../guides/styling#row-sizes) for the scale, shared `rowSize` def
 ### Color
 
 `color` selects the `standard` or `vibrant` palette. An explicit prop overrides `menuDefaultsContextKey`'s `color`,
-with `standard` as the fallback. Set `menuColor` through `M3VuePlugin` for an application default, or provide the
-context for a subtree. See [component defaults](/getting-started#component-defaults).
+with `standard` as the fallback. Set `menuColor` through `M3VuePlugin` for an application default, or use `provideM3Defaults` for a subtree. See [component defaults](/getting-started#component-defaults).
 
 Submenus inherit their parent menu's resolved color unless explicitly overridden. Select and Combobox menus use the
 same shared preference, with their `menuColor` prop taking precedence.

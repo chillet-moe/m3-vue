@@ -54,7 +54,7 @@ DatePicker 和 DateRangePicker 继承 `--md-density`。日期单元格保持等�
 
 `firstDayOfWeek` 使用 `0` 表示星期日，`6` 表示星期六。显式属性优先于 `datePickerContextKey` 中的 `firstDayOfWeek`；否则根据配置的区域设置或浏览器区域设置确定星期起始日。
 
-可通过 `M3VuePlugin` 设置 `datePickerDefaults.firstDayOfWeek`，或通过上下文配置子树。TextField 内嵌的日期选择器会继承相同偏好。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
+可通过 `M3VuePlugin` 设置 `datePickerDefaults.firstDayOfWeek`，或使用 `provideM3Defaults` 设置子树默认值。TextField 内嵌的日期选择器会继承相同偏好。详见[组件默认值](/zh-Hans/getting-started#组件默认值)。
 
 ## 示例
 

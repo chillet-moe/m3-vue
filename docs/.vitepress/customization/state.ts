@@ -1,22 +1,5 @@
-import { switchSizeContextKey, type SwitchSize } from '@/components/Switch';
+import { provideM3Defaults, type M3Shape, type RowSize, type SwitchSize, type TextFieldSize } from '@/index';
 import { computed, inject, onMounted, onScopeDispose, provide, reactive, ref, watch, type InjectionKey } from 'vue';
-import {
-  appearanceContextKey,
-  provideM3Defaults,
-  type M3Shape,
-  rowSizeContextKey,
-  type RowSize,
-  fieldContextKey,
-  buttonContextKey,
-  chipSizeContextKey,
-  type TextFieldSize,
-  iconButtonContextKey,
-  listItemContextKey,
-  sliderContextKey,
-  menuDefaultsContextKey,
-  datePickerContextKey,
-  timePickerContextKey,
-} from '@/index';
 import { defaultSettings, tokenNames } from './catalog';
 import { themePresets, typographyPresets, type Preset } from '@/theme/presets';
 
@@ -83,43 +66,45 @@ export function provideDocsCustomization() {
   const choice = <T>(name: string) => computed(() => resolvedDefaults.value[name] as T | undefined);
   const boolean = (name: string) =>
     computed(() => (resolvedDefaults.value[name] === undefined ? undefined : resolvedDefaults.value[name] === 'true'));
-  provideM3Defaults({ shape: choice<M3Shape>('shape') });
-  provide(chipSizeContextKey, choice<TextFieldSize>('chipSize'));
-  provide(switchSizeContextKey, choice<SwitchSize>('switchSize'));
-  provide(rowSizeContextKey, choice<RowSize>('rowSize'));
-  provide(appearanceContextKey, { appearance: choice<'standard' | 'expressive'>('appearance') });
-  provide(fieldContextKey, {
-    size: choice<'extra-small' | 'small' | 'medium'>('fieldSize'),
-    labelBehavior: choice<'floating' | 'external'>('fieldLabelBehavior'),
-  });
-  provide(buttonContextKey, {
-    size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('buttonSize'),
-    pressShapeMorph: boolean('pressShapeMorph'),
-  });
-  provide(iconButtonContextKey, {
-    size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('iconButtonSize'),
-  });
-  provide(listItemContextKey, {
-    size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('listSize'),
-    appearance: choice<'standard' | 'expressive'>('listAppearance'),
-  });
-  provide(sliderContextKey, {
-    size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('sliderSize'),
-    appearance: choice<'standard' | 'expressive'>('sliderAppearance'),
-    wheel: boolean('sliderWheel'),
-    valueIndicator: boolean('valueIndicator'),
-  });
-  provide(menuDefaultsContextKey, { color: choice<'standard' | 'vibrant'>('menuColor') });
-  provide(datePickerContextKey, {
-    firstDayOfWeek: computed(() =>
-      resolvedDefaults.value.firstDayOfWeek === undefined
-        ? undefined
-        : (Number(resolvedDefaults.value.firstDayOfWeek) as 0 | 1 | 2 | 3 | 4 | 5 | 6),
-    ),
-  });
-  provide(timePickerContextKey, {
-    format: choice<'12h' | '24h'>('timeFormat'),
-    inputMode: choice<'clock' | 'keyboard'>('timeInputMode'),
+  provideM3Defaults({
+    shape: choice<M3Shape>('shape'),
+    chipDefaults: { size: choice<TextFieldSize>('chipSize') },
+    switchSize: choice<SwitchSize>('switchSize'),
+    rowSize: choice<RowSize>('rowSize'),
+    appearance: choice<'standard' | 'expressive'>('appearance'),
+    fieldDefaults: {
+      size: choice<'extra-small' | 'small' | 'medium'>('fieldSize'),
+      labelBehavior: choice<'floating' | 'external'>('fieldLabelBehavior'),
+    },
+    buttonDefaults: {
+      size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('buttonSize'),
+      pressShapeMorph: boolean('pressShapeMorph'),
+    },
+    iconButtonDefaults: {
+      size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('iconButtonSize'),
+    },
+    listItemDefaults: {
+      size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('listSize'),
+      appearance: choice<'standard' | 'expressive'>('listAppearance'),
+    },
+    sliderDefaults: {
+      size: choice<'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'>('sliderSize'),
+      appearance: choice<'standard' | 'expressive'>('sliderAppearance'),
+      wheel: boolean('sliderWheel'),
+      valueIndicator: boolean('valueIndicator'),
+    },
+    menuColor: choice<'standard' | 'vibrant'>('menuColor'),
+    datePickerDefaults: {
+      firstDayOfWeek: computed(() =>
+        resolvedDefaults.value.firstDayOfWeek === undefined
+          ? undefined
+          : (Number(resolvedDefaults.value.firstDayOfWeek) as 0 | 1 | 2 | 3 | 4 | 5 | 6),
+      ),
+    },
+    timePickerDefaults: {
+      format: choice<'12h' | '24h'>('timeFormat'),
+      inputMode: choice<'clock' | 'keyboard'>('timeInputMode'),
+    },
   });
 
   const setSourceColor = (value: string) => {

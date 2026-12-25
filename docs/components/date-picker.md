@@ -56,7 +56,7 @@ DatePicker and DateRangePicker inherit `--md-density`. Date cells keep equal wid
 `firstDayOfWeek` uses `0` for Sunday through `6` for Saturday. An explicit prop overrides `datePickerContextKey`'s
 `firstDayOfWeek`; otherwise the configured or browser locale determines the first day.
 
-Set `datePickerDefaults.firstDayOfWeek` through `M3VuePlugin`, or provide the context for a subtree. TextField's
+Set `datePickerDefaults.firstDayOfWeek` through `M3VuePlugin`, or use `provideM3Defaults` for a subtree. TextField's
 embedded date pickers inherit the same preference. See [component defaults](/getting-started#component-defaults).
 
 ## Examples

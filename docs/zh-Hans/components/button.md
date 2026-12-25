@@ -79,6 +79,8 @@ Button 用于触发主要、次要或低强调操作，并采用 Material 3 视�
   <ButtonSizes />
 </DemoContainer>
 
+可通过 `buttonDefaults.variant` 和 `buttonDefaults.shape` 设置应用默认值，或使用 `provideM3Defaults({ buttonDefaults: { variant: 'tonal', shape: 'rounded' } })` 设置子树默认值。
+
 ### 形状
 
 <DemoContainer :src="ButtonShapesSrc">

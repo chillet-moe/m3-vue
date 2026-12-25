@@ -99,9 +99,9 @@ describe('M3VuePlugin', () => {
 
   it('installs field size without requiring or changing other component defaults', () => {
     const provide = vi.fn();
-    M3VuePlugin.install({ directive: vi.fn(), provide } as unknown as App, { fieldSize: 'small' });
+    M3VuePlugin.install({ directive: vi.fn(), provide } as unknown as App, { fieldDefaults: { size: 'small' } });
     expect(provide.mock.calls.filter(([key]) => key === fieldContextKey)).toEqual([
-      [fieldContextKey, { size: 'small', labelBehavior: undefined }],
+      [fieldContextKey, { size: 'small' }],
     ]);
     expect(provide.mock.calls.some(([key]) => key === buttonContextKey || key === iconButtonContextKey)).toBe(false);
   });

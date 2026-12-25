@@ -35,7 +35,7 @@ The settings button shows the active numeric space. It offers sRGB, Linear sRGB 
 
 Give each field a descriptive `label`, such as “Fill color”. Tab to the swatch and press Enter or Space to open the picker and focus the diagram. Escape cancels an active text draft first. Escape in the settings menu returns to its button. Escape in the panel returns focus to the swatch. Clicking outside keeps committed edits.
 
-The field uses TextField labels, supporting text, error messages and sizing. Set `readonly` to allow selection and copying of the Hex value. Use `size` to align it with other single-line fields. It inherits `fieldSize` from the plugin or `size` from the nearest `fieldContextKey` provider. The default is `medium` and the compact preset supplies `small`.
+The field uses TextField labels, supporting text, error messages and sizing. Set `readonly` to allow selection and copying of the Hex value. Use `size` to align it with other single-line fields. It inherits `fieldDefaults.size` from the plugin or `size` from the nearest `fieldContextKey` provider. The default is `medium` and the compact preset supplies `small`.
 
 ## Reference
 

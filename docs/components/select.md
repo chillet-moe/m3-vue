@@ -57,12 +57,12 @@ default from `fieldContextKey`; it adds to any parent gap. See the
 
 <ApiTable component="Select" v-model="props" :exclude="['options', 'multiple']" />
 
-Labels follow the shared `fieldLabelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` as an accessible-name fallback. Enable `label-tooltip` to show the external label on hover or focus. See [Field layout](../guides/field-layout#label-behavior) for labeling and tooltip defaults.
+Labels follow the shared `fieldDefaults.labelBehavior` default (`floating`, or `external` in compact). Override it with `label-behavior`. External mode omits the visible label and notch, ignores `labelClearance`, and uses `label` as an accessible-name fallback. Enable `label-tooltip` to show the external label on hover or focus. See [Field layout](../guides/field-layout#label-behavior) for labeling and tooltip defaults.
 
 ## Menu Appearance
 
 `menuColor` overrides the shared Menu color preference, with `standard` as the fallback. Configure the plugin's
-`menuColor` or provide `menuDefaultsContextKey` to share a palette across menus. See [Menu](./menu#color).
+`menuColor` or use `provideM3Defaults({ menuColor })` to share a palette across menus. See [Menu](./menu#color).
 
 ### Selected checkmarks
 
@@ -71,8 +71,7 @@ leading content, and selection semantics. Rows without leading content reserve n
 does not shift on selection. This also applies to `SelectItem` rows in a custom `list` slot.
 
 For an application default, use `app.use(M3VuePlugin, { selectDefaults: { showSelectedIcon: false } })`.
-For a subtree, call `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })` in setup. The public
-`selectContextKey` is also available for direct provision. Precedence is instance prop → subtree defaults →
+For a subtree, call `provideM3Defaults({ selectDefaults: { showSelectedIcon: ref(false) } })` in setup. Direct provision through `selectContextKey` replaces the context object. Precedence is instance prop → subtree defaults →
 application defaults → `true`. `provideM3Defaults` inherits omitted fields; refs remain reactive and setting
 a preference or prop to `undefined` restores inheritance.
 
@@ -135,8 +134,8 @@ change its option list or dimensions mid-animation.
 ### Sizes and toolbar alignment
 
 Select and Combobox use the same `extra-small` (32px), `small` (40px), and `medium` (56px) trigger sizes as TextField.
-The `size` prop overrides `fieldContextKey`'s `size`, with `medium` as the fallback. Configure `fieldSize` through
-`M3VuePlugin` or provide the context for a subtree. See [component defaults](/getting-started#component-defaults).
+The `size` prop overrides `fieldContextKey`'s `size`, with `medium` as the fallback. Configure `fieldDefaults.size` through
+`M3VuePlugin` or use `provideM3Defaults` for a subtree. See [component defaults](/getting-started#component-defaults).
 
 <DemoContainer :src="FieldSizesSrc">
   <FieldSizes />

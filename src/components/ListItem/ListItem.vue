@@ -57,7 +57,7 @@ const appearance = computed(
   () => props.appearance ?? unref(defaults?.appearance) ?? unref(appearanceDefaults?.appearance) ?? 'standard',
 );
 const size = computed(() => props.size ?? unref(defaults?.size) ?? 'medium');
-const shape = useShape(() => props.shape ?? unref(context?.shape), 'rounded');
+const shape = useShape(() => props.shape ?? unref(defaults?.shape), 'rounded');
 const disabled = computed(() => props.disabled ?? unref(context?.disabled) ?? false);
 
 const link = useLinkTag({

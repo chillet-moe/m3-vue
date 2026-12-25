@@ -11,3 +11,5 @@ export interface IconButtonContext {
 }
 
 export const iconButtonContextKey: InjectionKey<IconButtonContext> = Symbol('IconButtonContext');
+
+export type IconButtonDefaults = Pick<IconButtonContext, 'size' | 'variant' | 'shape' | 'width'>;

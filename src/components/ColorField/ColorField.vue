@@ -106,6 +106,8 @@ watch(locked, (off) => {
   >
     <template #trailing>
       <IconButton
+        variant="standard"
+        width="default"
         size="extra-small"
         data-scope="color-field"
         data-part="trigger"
